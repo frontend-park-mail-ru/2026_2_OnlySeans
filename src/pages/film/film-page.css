@@ -8,7 +8,7 @@
 .film-page > .back-link {
   display: none;
 }
-.film-page--from-search > .back-link {
+.film-page--with-return > .back-link {
   display: inline-flex;
 }
 .film-page > .empty-state--request-error {

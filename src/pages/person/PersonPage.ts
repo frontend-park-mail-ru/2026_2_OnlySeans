@@ -36,7 +36,7 @@ export class PersonPage extends Component {
         return new PersonProfile({
           ...data,
           query: this.props.query,
-          searchReturnUrl: this.props.searchReturnUrl,
+          searchReturnUrl: this.props.detailReturnUrl,
           onRetry: () => this.update(),
         });
       },
@@ -60,8 +60,8 @@ export class PersonPage extends Component {
                 : 'Попробуйте ещё раз через некоторое время.',
           onRetry:
             error instanceof ApiError && error.status === HttpStatus.NOT_FOUND ? undefined : retry,
-          href: this.props.searchReturnUrl ?? '/search',
-          linkText: this.props.searchReturnUrl ? 'К результатам поиска' : 'Найти человека',
+          href: this.props.detailReturnUrl ?? '/search',
+          linkText: this.props.detailReturnUrl ? 'К результатам поиска' : 'Найти человека',
           homeLink: error instanceof ApiError && error.status === HttpStatus.NOT_FOUND,
         }),
     });

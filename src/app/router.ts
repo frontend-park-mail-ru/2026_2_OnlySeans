@@ -8,7 +8,7 @@ export interface PageProps {
   params: Record<string, string>;
   query: URLSearchParams;
   restoreScroll: number | null;
-  searchReturnUrl?: string;
+  detailReturnUrl?: string;
   navigate: Navigate;
   type?: 'movie' | 'series';
   mode?: 'login' | 'register';
@@ -53,6 +53,11 @@ export class Router {
   #approvedPop = false;
   #checkingPop = false;
 
+  get #detailReturnUrl(): string | undefined {
+    // Уже открытые карточки из поиска могут иметь запись истории предыдущей версии.
+    return history.state?.detailReturnUrl ?? history.state?.searchReturnUrl;
+  }
+
   constructor({ routes, layouts, notFound, root, checkSession }: RouterOptions) {
     if (!root) throw new Error('Не найден контейнер приложения.');
     this.#routes = routes.map((route) => ({ ...route, pattern: toPattern(route.path || '/') }));
@@ -84,10 +89,15 @@ export class Router {
     else {
       const fromSearch =
         /^\/search\/?$/.test(location.pathname) && /^\/(film|person)\/[^/]+\/?$/.test(target.pathname);
+      const fromGenre =
+        /^\/genres\/?$/.test(location.pathname) &&
+        /^\/film\/[^/]+\/?$/.test(target.pathname) &&
+        new URLSearchParams(location.search).get('genre')?.trim();
       history.pushState(
         {
           framePosition: ++this.#position,
-          searchReturnUrl: fromSearch ? location.pathname + location.search + location.hash : undefined,
+          detailReturnUrl:
+            fromSearch || fromGenre ? location.pathname + location.search + location.hash : undefined,
         },
         '',
         path,
@@ -144,7 +154,7 @@ export class Router {
     if (url.origin !== location.origin) return;
     event.preventDefault();
     const path = url.pathname + url.search + url.hash;
-    if (path === history.state?.searchReturnUrl) history.back();
+    if (path === this.#detailReturnUrl) history.back();
     else this.navigate(path);
   }
 
@@ -216,7 +226,7 @@ export class Router {
       params,
       query: new URLSearchParams(location.search),
       restoreScroll,
-      searchReturnUrl: history.state?.searchReturnUrl,
+      detailReturnUrl: this.#detailReturnUrl,
       navigate: this.navigate,
     });
 

@@ -167,10 +167,22 @@ test('возвраты сохраняют прокрутку; поздний м�
   const search = '/search?q=test&tab=movie&age=12&age=16&sort=newest';
   await router.navigate(search);
   await router.navigate('/film/2');
-  assert.equal(shown.props.searchReturnUrl, search);
+  assert.equal(shown.props.detailReturnUrl, search);
   await router.navigate('/film/3');
-  assert.equal(shown.props.searchReturnUrl, undefined);
+  assert.equal(shown.props.detailReturnUrl, undefined);
   history.go(-1);
   await new Promise(setImmediate);
-  assert.equal(shown.props.searchReturnUrl, search);
+  assert.equal(shown.props.detailReturnUrl, search);
+
+  const genre = '/genres?' + new URLSearchParams({
+    genre: 'драма',
+    type: 'movie',
+    yearFrom: '2010',
+    yearTo: '2014',
+    view: 'grid',
+    sort: 'rating',
+  });
+  await router.navigate(genre);
+  await router.navigate('/film/6');
+  assert.equal(shown.props.detailReturnUrl, genre);
 });
