@@ -32,7 +32,9 @@ export class FilmPage extends Component {
     document.title = 'Фильм | Frame';
     const href = this.props.detailReturnUrl;
     if (href) {
-      const text = href.startsWith('/genres') ? 'К жанру' : 'К результатам поиска';
+      const labels: Record<string, string> = { '/genres': 'К жанру', '/upcoming': 'К расписанию' };
+      const source = new URL(href, location.origin).pathname.replace(/\/$/, '');
+      const text = labels[source] ?? 'К результатам поиска';
       this.insert('back', new BackLink({ href, text }));
     }
     this.#load();

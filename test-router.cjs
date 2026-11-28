@@ -185,4 +185,9 @@ test('возвраты сохраняют прокрутку; поздний м�
   await router.navigate(genre);
   await router.navigate('/film/6');
   assert.equal(shown.props.detailReturnUrl, genre);
+
+  const schedule = '/upcoming?month=2026-12&region=russia&view=list&date=2026-12-17';
+  await router.navigate(schedule);
+  await router.navigate('/film/2');
+  assert.equal(shown.props.detailReturnUrl, schedule);
 });

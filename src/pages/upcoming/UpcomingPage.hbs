@@ -5,6 +5,7 @@
     >{{#each regions}}<a
           href='{{href}}'
           data-link
+          data-keep-date
           aria-current='{{current}}'
         >{{label}}</a>{{/each}}</nav></div>
   <div class='upcoming-page__toolbar'>
@@ -27,6 +28,7 @@
     <nav aria-label='Вид расписания'>{{#each views}}<a
           href='{{href}}'
           data-link
+          data-keep-date
           aria-current='{{current}}'
         >{{label}}</a>{{/each}}</nav>
   </div>
@@ -41,8 +43,11 @@
           class='upcoming-page__day'
           data-current='{{current}}'
           data-today='{{today}}'
-        ><time datetime='{{date}}'>{{day}}</time>
-          {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}' data-link>
+        >{{#if selectable}}<button class='upcoming-page__date' type='button'
+            data-release-date='{{this.date}}' aria-label='{{label}}' aria-pressed='{{selected}}'
+          ><time datetime='{{this.date}}'>{{day}}</time></button>
+          {{else}}<time datetime='{{this.date}}'>{{day}}</time>{{/if}}
+          {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}' data-release-date='{{../date}}' data-link>
             {{#if film.poster}}<img src='{{film.poster}}' alt='' loading='lazy' />{{/if}}
             <span>{{film.title}}</span>
           </a>{{/each}}
@@ -50,8 +55,9 @@
     </div>{{/unless}}
   {{#if list}}<div class='upcoming-page__list'>
     {{#each groups}}<section>
-      <h3><time datetime='{{date}}'>{{label}}</time></h3>
-      {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}' data-link>
+      <h3><button class='upcoming-page__date' type='button' data-release-date='{{this.date}}' aria-pressed='{{selected}}'
+        ><time datetime='{{this.date}}'>{{label}}</time></button></h3>
+      {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}' data-release-date='{{../date}}' data-link>
         {{#if film.poster}}<img src='{{film.poster}}' alt='' loading='lazy' />{{/if}}
         <span>{{film.title}}</span>
       </a>{{/each}}

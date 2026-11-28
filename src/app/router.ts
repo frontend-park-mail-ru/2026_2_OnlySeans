@@ -89,15 +89,15 @@ export class Router {
     else {
       const fromSearch =
         /^\/search\/?$/.test(location.pathname) && /^\/(film|person)\/[^/]+\/?$/.test(target.pathname);
-      const fromGenre =
-        /^\/genres\/?$/.test(location.pathname) &&
+      const fromFilmListing =
         /^\/film\/[^/]+\/?$/.test(target.pathname) &&
-        new URLSearchParams(location.search).get('genre')?.trim();
+        (/^\/upcoming\/?$/.test(location.pathname) ||
+          (/^\/genres\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('genre')?.trim()));
       history.pushState(
         {
           framePosition: ++this.#position,
           detailReturnUrl:
-            fromSearch || fromGenre ? location.pathname + location.search + location.hash : undefined,
+            fromSearch || fromFilmListing ? location.pathname + location.search + location.hash : undefined,
         },
         '',
         path,
