@@ -1,0 +1,12 @@
+<section class="oc-panel oc-govern"><h2>Группы</h2><form data-cmd="group"><label>Название новой группы<input name="name" maxlength="120" required></label><button>Создать группу</button></form>
+    {{#each groups}}<div>{{name}} <button type="button" data-remove="delete-group" data-id="{{id}}" data-name="{{name}}">Удалить группу</button></div>{{/each}}
+    {{#if groups.length}}<h3>Участники</h3><form data-cmd="member"><label>Группа<select name="group">{{#each groups}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label><label>ID пользователя Frame<input name="user" type="number" min="1" required></label><button>Добавить в группу</button></form>{{/if}}
+    {{#each members}}<div>{{groupName}} · {{username}} (#{{account_id}}) <button type="button" data-name="{{username}}" data-remove="remove-member" data-group="{{group_id}}" data-user="{{account_id}}">Исключить</button></div>{{/each}}</section>
+    <section class="oc-panel oc-govern"><h2>Выдать право</h2><form data-cmd="grant">
+    <label>Получатель<select name="recipient"><option value="">Пользователь</option>{{#each groups}}<option value="{{id}}">Группа · {{name}}</option>{{/each}}</select></label>
+    <label data-user-field>Пользователь Frame<select name="user" required><option value="">Выберите пользователя</option>{{#each accounts}}<option value="{{id}}">{{username}} · #{{id}}</option>{{/each}}</select></label>
+    <label>Область<select name="scope" required><option value="">Выберите область</option>{{#each areaOptions}}<option value="{{name}}">{{title}} · {{name}}</option>{{/each}}<option value="#new">Другая область…</option></select></label>
+    <label>Ресурс<select name="kind">{{#each kinds}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label>
+    <label>Ключ ресурса<select name="key" disabled><option value="">Все ключи</option></select></label>
+    <label>Действие<select name="action">{{#each actions}}<option value="{{value}}">{{label}}</option>{{/each}}</select></label><button>Выдать право</button></form>
+    <h3>Назначенные права</h3>{{#each grants}}<div>{{recipient}} · {{scope}} · {{resource}} {{key}} · {{verb}} <button type="button" data-name="{{recipient}}" data-remove="revoke" data-id="{{id}}">Отозвать</button></div>{{else}}<p>Пока нет назначений.</p>{{/each}}</section>

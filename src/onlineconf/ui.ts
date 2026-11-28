@@ -33,13 +33,21 @@ export type Resource = {
   force_off_user_ids?: number[];
 };
 
-export type Grant = {scope:string; kind:string; key:string; action:string};
-export function permits(view:View, kind:string, action:string, scope?:string, key?:string) {
-  return view.grants===undefined || view.grants.some(g=>g.action===action && (g.kind==='*' || g.kind===kind)
-    && (scope===undefined || g.scope===scope) && (key===undefined || !g.key || g.key===key));
+export type Grant = { scope: string; kind: string; key: string; action: string };
+export function permits(view: View, kind: string, action: string, scope?: string, key?: string) {
+  return (
+    view.grants === undefined ||
+    view.grants.some(
+      (g) =>
+        g.action === action &&
+        (g.kind === '*' || g.kind === kind) &&
+        (scope === undefined || g.scope === scope) &&
+        (key === undefined || !g.key || g.key === key),
+    )
+  );
 }
 export interface View {
-  grants?:Grant[];
+  grants?: Grant[];
   root: HTMLElement;
   url: URL;
   signal: AbortSignal;
@@ -82,7 +90,12 @@ export async function scopes(view: View) {
   }
 }
 
-export function scopeOptions(select: HTMLSelectElement, items: Scope[], placeholder: string, selected = '') {
+export function scopeOptions(
+  select: HTMLSelectElement,
+  items: Scope[],
+  placeholder: string,
+  selected = '',
+) {
   select.replaceChildren(new Option(placeholder, ''));
   for (const { name, title } of items) {
     select.add(new Option(title && title !== name ? `${title} (${name})` : name, name));
@@ -111,7 +124,9 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
   const dialog = document.createElement('dialog');
   dialog.className = 'modal';
   dialog.setAttribute('aria-labelledby', 'oc-scope-heading');
-  render(dialog, `<form>
+  render(
+    dialog,
+    `<form>
     <h2 id="oc-scope-heading" class="modal__title">Новая область</h2>
     {{> field id="oc-scope-name" name="name" label="Имя" type="text" required=true maxChars=64 pattern=namePattern describedBy="oc-scope-help"}}
     <small id="oc-scope-help">Строчная латиница, цифры и подчёркивание. Первый символ — буква.</small>
@@ -121,7 +136,9 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
       {{> button variant="secondary" type="button" text="Отмена"}}
       {{> button variant="primary" type="submit" text="Создать"}}
     </div>
-  </form>`, { namePattern });
+  </form>`,
+    { namePattern },
+  );
   view.root.append(dialog);
   const form = dialog.querySelector('form');
   const status = dialog.querySelector('p');
@@ -133,19 +150,25 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
     const data = new FormData(form);
     const name = formText(data, 'name');
     const title = formText(data, 'title');
-    if (!permits(view, 'scope', 'create', name, '')) return message(status, 'Нет права на создание этой области.', true);
+    if (!permits(view, 'scope', 'create', name, ''))
+      return message(status, 'Нет права на создание этой области.', true);
     if (!title) return message(status, 'Укажите название области.', true);
     submit.disabled = true;
     message(status, 'Создаём область…');
     try {
-      const scope = await view.api<Scope>('/scopes', { method: 'POST', body: { name, title }, signal: view.signal });
+      const scope = await view.api<Scope>('/scopes', {
+        method: 'POST',
+        body: { name, title },
+        signal: view.signal,
+      });
       if (view.signal.aborted) return;
       dialog.close();
       form.reset();
       message(status, '');
-      onCreated({name, title, ...scope});
+      onCreated({ name, title, ...scope });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) message(status, 'Область с таким именем уже существует.', true);
+      if (error instanceof ApiError && error.status === 409)
+        message(status, 'Область с таким именем уже существует.', true);
       else report(status, error, view.signal);
     } finally {
       submit.disabled = false;

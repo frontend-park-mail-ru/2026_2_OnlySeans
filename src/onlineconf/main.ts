@@ -3,7 +3,8 @@ import '../styles/base.css';
 import './admin.css';
 import { ApiError, request } from '../api/http.js';
 import { authPath } from '../services/auth-return.js';
-import { rollouts, permissions } from './governance.js';
+import { rollouts } from './rollouts.js';
+import { permissions } from './permissions.js';
 import { audit } from './audit.js';
 import { editor } from './editor.js';
 import { adminJson } from './json.js';
@@ -14,12 +15,22 @@ import { permittedAreas } from './permitted-areas.js';
 import { catalog } from './catalog.js';
 import { administrators } from './administrators.js';
 
-if (/^\/(?:onlineconf|onlyadmin)(?:\/|$)/i.test(location.pathname) && !location.pathname.startsWith('/OnlyAdmin/')) {
-  history.replaceState(null, '', '/OnlyAdmin' + (location.pathname.replace(/^\/[^/]+/, '') || '/') + location.search + location.hash);
+if (
+  /^\/(?:onlineconf|onlyadmin)(?:\/|$)/i.test(location.pathname) &&
+  !location.pathname.startsWith('/OnlyAdmin/')
+) {
+  history.replaceState(
+    null,
+    '',
+    '/OnlyAdmin' +
+      (location.pathname.replace(/^\/[^/]+/, '') || '/') +
+      location.search +
+      location.hash,
+  );
 }
 const root = document.getElementById('onlineconf');
 let controller = new AbortController();
-let user: { id: number; role: string } | undefined;
+type AdminIdentity = { id: number; username: string; role: string };
 let hasChanges = () => false;
 let current = location.pathname + location.search;
 
@@ -37,7 +48,6 @@ function access(message: string, options = {}) {
 
 function deny(status: number) {
   controller.abort();
-  user = undefined;
   hasChanges = () => false;
   if (status === 401) {
     access('Войдите в Frame, чтобы открыть OnlyAdmin.', { login: authPath('login', current) });
@@ -50,7 +60,11 @@ const api: typeof request = async (path, options) => {
   try {
     return await request(`/onlineconf/admin${path}`, { ...options, json: adminJson });
   } catch (error) {
-    if (!options?.signal?.aborted && error instanceof ApiError && (error.status===401 || (error.status===403 && path==='/me'))) {
+    if (
+      !options?.signal?.aborted &&
+      error instanceof ApiError &&
+      (error.status === 401 || (error.status === 403 && path === '/me'))
+    ) {
       deny(error.status);
     }
     throw error;
@@ -70,17 +84,22 @@ async function show() {
   current = location.pathname + location.search;
   const { signal } = controller;
   access('Проверяем доступ…');
+  let user: AdminIdentity;
   try {
-    const identity = await api<typeof user>('/me', { signal });
+    const identity = await api<AdminIdentity>('/me', { signal });
     if (signal.aborted) return;
-    if (!identity?.id || !['admin', 'superadmin', 'scoped'].includes(identity.role)) return deny(403);
+    if (!identity?.id || !['admin', 'superadmin', 'scoped'].includes(identity.role))
+      return deny(403);
     user = identity;
   } catch {
-    if (!signal.aborted) access('Не удалось проверить доступ. Попробуйте ещё раз.', { retry: true });
+    if (!signal.aborted)
+      access('Не удалось проверить доступ. Попробуйте ещё раз.', { retry: true });
     return;
   }
+  const scoped = user.role === 'scoped';
   const url = new URL(location.href);
-  if (url.pathname === base || url.pathname === `${base}/`) return go(user.role==='scoped' ? base+'/configs' : base+'/catalog', true);
+  if (url.pathname === base || url.pathname === `${base}/`)
+    return go(scoped ? base + '/configs' : base + '/catalog', true);
   const path = url.pathname.replace(/\/$/, '');
   const route = path.match(/^\/OnlyAdmin\/(configs|flags)(?:\/(new|[1-9]\d*))?$/);
   const kind = route?.[1] === 'flags' ? 'flags' : 'configs';
@@ -89,7 +108,19 @@ async function show() {
   const areas = path === `${base}/areas`;
   const manage = path === `${base}/administrators`;
   const superadmin = user.role === 'superadmin';
-  render(root, shell, { scoped:user.role==="scoped", rollouts:path===base+"/rollouts", rights:path===base+"/access", user, catalogue, areas, manage, superadmin, configs: !!route && kind === 'configs', flags: !!route && kind === 'flags', audit: auditRoute });
+  render(root, shell, {
+    scoped,
+    rollouts: path === base + '/rollouts',
+    rights: path === base + '/access',
+    user,
+    catalogue,
+    areas,
+    manage,
+    superadmin,
+    configs: !!route && kind === 'configs',
+    flags: !!route && kind === 'flags',
+    audit: auditRoute,
+  });
   const view: View = {
     root: root.querySelector('main'),
     url,
@@ -100,17 +131,19 @@ async function show() {
       current = next.pathname + next.search;
       history.replaceState(null, '', current);
     },
-    guard: (handler) => { hasChanges = handler; },
+    guard: (handler) => {
+      hasChanges = handler;
+    },
   };
-  if (user.role==='scoped') {
-    if (catalogue || manage || auditRoute || path===base+'/access') {
-      view.root.textContent='Нет доступа к этому разделу.';
+  if (scoped) {
+    if (catalogue || manage || auditRoute || path === base + '/access') {
+      view.root.textContent = 'Нет доступа к этому разделу.';
       return;
     }
     try {
-      view.grants=await api<Grant[]>('/governance/my-grants',{signal:view.signal});
+      view.grants = await api<Grant[]>('/governance/my-grants', { signal: view.signal });
     } catch {
-      if(!view.signal.aborted)view.root.textContent='Не удалось получить права доступа.';
+      if (!view.signal.aborted) view.root.textContent = 'Не удалось получить права доступа.';
       return;
     }
     if (view.signal.aborted) return;
@@ -122,13 +155,13 @@ async function show() {
       view.root.textContent = 'Нет доступа к этому разделу.';
       return;
     }
-    if(route?.[2]==='new' && !permits(view,kind==='flags'?'flag':'config','create')){
-      view.root.textContent='Нет права на создание в этом разделе.';
+    if (route?.[2] === 'new' && !permits(view, kind === 'flags' ? 'flag' : 'config', 'create')) {
+      view.root.textContent = 'Нет права на создание в этом разделе.';
       return;
     }
   }
-  if (path===base+"/rollouts") return rollouts(view,superadmin,user.role !== "scoped");
-  if (path===base+"/access" && superadmin) return permissions(view);
+  if (path === base + '/rollouts') return rollouts(view, superadmin, !scoped);
+  if (path === base + '/access' && superadmin) return permissions(view);
   if (manage) {
     if (superadmin) return administrators(view, user.id);
     view.root.textContent = 'Назначать администраторов может только суперадмин.';
@@ -136,14 +169,24 @@ async function show() {
   }
   if (catalogue || areas) return catalog(view, areas);
   if (auditRoute) return audit(view);
-  if (route?.[2]) return editor(view, kind, route[2], user.role !== "scoped");
-  if (route) return resourceList(view, kind, user.role !== "scoped");
+  if (route?.[2]) return editor(view, kind, route[2], !scoped);
+  if (route) return resourceList(view, kind, !scoped);
   view.root.textContent = 'Страница OnlyAdmin не найдена.';
 }
 
 document.addEventListener('click', (event) => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-admin-link], a[data-link]');
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  const link = (event.target as Element).closest<HTMLAnchorElement>(
+    'a[data-admin-link], a[data-link]',
+  );
   if (!link || link.origin !== location.origin || !link.pathname.startsWith(`${base}/`)) return;
   event.preventDefault();
   if (canLeave()) go(link.pathname + link.search);

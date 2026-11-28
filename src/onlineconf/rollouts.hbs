@@ -1,0 +1,13 @@
+<h1>Раскатка флагов</h1><p role="status"></p>
+  <section class="oc-panel oc-govern"><label>Флаг<select data-flag></select></label>
+  <div data-stage aria-live="polite"></div><a data-preset data-admin-link hidden>Создать флаг для раскатки</a><form data-schedule>
+  <label>Регламент<select name="policy" required></select></label>
+  <label>Начать по местному времени<input type="datetime-local" name="start"></label>
+  <small>Оставьте время пустым, чтобы начать после подтверждения. Между этапами действует обязательная пауза.</small>
+  <button class="cat-primary">Запланировать этап</button></form>
+  <div class="oc-actions" data-stage-actions><button data-approve>Подтвердить этап</button> <button data-stop>Остановить план</button></div></section>
+  {{#if superadmin}}<section class="oc-panel oc-govern"><h2>Новый регламент</h2><form data-policy>
+  <label>Название<input name="name" maxlength="120" required></label>
+  <label>Этапы в процентах<input name="steps" placeholder="5, 25, 50, 100" required></label>
+  <label>Минимальная пауза между этапами, секунд<input type="number" name="seconds" min="1" max="2592000" value="60" required></label>
+  <button class="cat-primary">Создать регламент</button></form></section>{{/if}}
