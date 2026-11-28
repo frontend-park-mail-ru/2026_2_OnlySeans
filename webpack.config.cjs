@@ -49,12 +49,13 @@ module.exports = (_, argv) => {
       ]
     },
     plugins: [
-      new webpack.DefinePlugin({ __SW_ENABLED__: JSON.stringify(production) }),
+      new webpack.DefinePlugin({ __SW_ENABLED__: JSON.stringify(production),
+        __PRODUCT_CATALOG__: JSON.stringify(require('./build/product-catalog.cjs')()) }),
       ...(production ? [new ServiceWorkerPlugin()] : []),
       new HtmlWebpackPlugin({ template: './index.html', chunks: ['main'], scriptLoading: 'defer' }),
       new HtmlWebpackPlugin({
         template: './src/onlineconf/index.html',
-        filename: 'onlineconf/index.html',
+        filename: 'OnlyAdmin/index.html',
         chunks: ['onlineconf'],
         scriptLoading: 'defer',
       }),
@@ -76,7 +77,7 @@ module.exports = (_, argv) => {
       port: 3000,
       historyApiFallback: {
         rewrites: [
-          { from: /^\/onlineconf(?:\/[^.]*)?$/, to: '/onlineconf/index.html' },
+          { from: /^\/(?:OnlyAdmin|onlineconf)(?:\/[^.]*)?$/, to: '/OnlyAdmin/index.html' },
           { from: /^\/assets\//, to: ({ parsedUrl }) => parsedUrl.pathname },
         ],
       },

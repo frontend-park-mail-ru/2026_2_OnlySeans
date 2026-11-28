@@ -32,7 +32,7 @@ export class Router {
 
   navigate(path, { replace = false } = {}) {
     const target = new URL(path, location.href);
-    if (target.origin === location.origin && /^\/onlineconf(?:\/|$)/.test(target.pathname)) {
+    if (target.origin === location.origin && /^\/(?:onlineconf|onlyadmin)(?:\/|$)/i.test(target.pathname)) {
       if (replace) location.replace(target.href);
       else location.assign(target.href);
       return;

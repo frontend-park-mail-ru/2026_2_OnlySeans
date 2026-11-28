@@ -2,7 +2,7 @@ import './catalog-page.css';
 import templateSource from './CatalogPage.hbs';
 import { Component } from '../../core/component.js';
 import { countLabel } from '../../core/format.js';
-import { loadCatalog } from '../../services/catalog.js';
+import { showcaseFilms, watchShowcase } from '../../services/showcase.js';
 import { loadInto } from '../../components/status-message/load-into.js';
 import { FilmFeed } from '../../components/film-feed/FilmFeed.js';
 import { loadAssets } from '../../core/assets.js';
@@ -26,6 +26,7 @@ export class CatalogPage extends Component {
   static template = template;
 
   onRender() {
+    watchShowcase(this, 'country_visibility');
     const section = SECTIONS[this.props.type];
     document.title = `${section.title} | Frame`;
     this.#load(section);
@@ -34,7 +35,7 @@ export class CatalogPage extends Component {
   #load(section) {
     loadInto(this, 'feed', {
       loading: 'Загружаем фильмы...',
-      load: async () => (await loadCatalog()).filter((film) => film.type === this.props.type),
+      load: async () => (await showcaseFilms()).filter((film) => film.type === this.props.type),
       render: (films) =>
         new FilmFeed({
           title: section.title,

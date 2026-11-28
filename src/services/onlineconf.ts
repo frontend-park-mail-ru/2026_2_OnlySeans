@@ -41,7 +41,7 @@ export function startOnlineConf() {
       if (!isCurrent() || controller.signal.aborted) return;
       const current = store.get('onlineconf');
       if (!snapshotReady) {
-        store.set({ onlineconf: { ...current, writeEnabled: false, homeBlocks: [], status: 'fallback' } });
+        store.set({ onlineconf: { ...current, libraryAddEnabled: settings.libraryAddEnabled, writeEnabled: false, homeBlocks: [], status: 'fallback' } });
         return;
       }
       if (current.revision !== null && settings.revision < current.revision) return;

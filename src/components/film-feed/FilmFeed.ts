@@ -12,7 +12,7 @@ import { loadAssets } from '../../core/assets.js';
 
 const template = await loadAssets({ template: templateSource });
 
-const PAGE_SIZE = 40;
+import { showcase, watchShowcase } from '../../services/showcase.js';
 
 export class FilmFeed extends Component {
   static template = template;
@@ -23,6 +23,8 @@ export class FilmFeed extends Component {
   }
 
   onRender() {
+    watchShowcase(this, 'feed_page_size');
+    const pageSize = showcase().feed_page_size;
     const { films, query, title, level, count, empty, anchor } = this.props;
     const view = readJson(StorageKey.CATALOG_VIEW, 'grid') === 'list' ? 'list' : 'grid';
     const tools = films.length
@@ -33,12 +35,12 @@ export class FilmFeed extends Component {
       this.insert('empty', new StatusMessage({ text: empty }));
       return;
     }
-    const total = Math.ceil(films.length / PAGE_SIZE);
+    const total = Math.ceil(films.length / pageSize);
     const current = Math.min(currentPageNumber(query), total);
-    const start = (current - 1) * PAGE_SIZE;
+    const start = (current - 1) * pageSize;
     this.grid = this.insert(
       'grid',
-      new MovieGrid({ films: films.slice(start, start + PAGE_SIZE), view }),
+      new MovieGrid({ films: films.slice(start, start + pageSize), view }),
     );
     if (total > 1)
       this.insert(

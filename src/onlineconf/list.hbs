@@ -1,8 +1,8 @@
 <div class="oc-heading">
-  <h1>{{#if flags}}Флаги{{else}}Конфиги{{/if}}</h1>
+  <h1>{{#if flags}}Флаги и переключатели{{else}}Параметры{{/if}}</h1>
   <div class="oc-actions">
-    {{> button id="oc-scope-new" variant="secondary" type="button" text="Создать область"}}
-    {{> button variant="primary" href=newPath text=newLabel}}
+    {{#if canCreateScope}}{{> button id="oc-scope-new" variant="secondary" type="button" text="Создать область"}}{{/if}}
+    {{#if canCreate}}{{> button variant="primary" href=newPath text=newLabel}}{{/if}}
   </div>
 </div>
 <section class="oc-panel">

@@ -3,7 +3,11 @@ import type { Review } from '../api/reviews.js';
 import type { Account } from '../services/offline-storage.js';
 import type { HomeBlock } from '../configured-ui/home-blocks.js';
 
+import { defaults, type Showcase } from '../configured-ui/showcase.js';
+
 interface OnlineConfState {
+  libraryAddEnabled: boolean;
+  showcase: Showcase;
   userId: number | null;
   revision: number | null;
   maxLength: number;
@@ -14,7 +18,7 @@ interface OnlineConfState {
 }
 
 export function initialOnlineConf(userId: number | null): OnlineConfState {
-  return { userId, revision: null, maxLength: 20000, writeEnabled: false, homeBlocks: [], status: 'loading', lastSuccessAt: null };
+  return { libraryAddEnabled: false, showcase: defaults, userId, revision: null, maxLength: 20000, writeEnabled: false, homeBlocks: [], status: 'loading', lastSuccessAt: null };
 }
 
 interface StoreState {

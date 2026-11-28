@@ -1,7 +1,7 @@
-import { getFilms } from '../api/films.js';
+import { getFilms, type Film } from '../api/films.js';
 
 const FRESH_MS = 60_000;
-let cache = null;
+let cache: { at: number; promise: Promise<Film[]> } | null = null;
 
 export function loadCatalog() {
   if (!cache || Date.now() - cache.at > FRESH_MS) {

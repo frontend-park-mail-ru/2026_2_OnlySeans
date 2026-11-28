@@ -1,5 +1,4 @@
 .auth-page {
-  --auth-gradient: linear-gradient(168deg, var(--euphoria-amber), var(--accent-deep));
 
   display: grid;
   grid-template-columns: minmax(448px, 691fr) minmax(0, 1229fr);

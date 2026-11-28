@@ -2,7 +2,7 @@ import './collection-page.css';
 import templateSource from './CollectionPage.hbs';
 import { Component } from '../../core/component.js';
 import { countLabel } from '../../core/format.js';
-import { getCollection } from '../../api/collections.js';
+import { showcaseCollection, watchShowcase } from '../../services/showcase.js';
 import { loadInto } from '../../components/status-message/load-into.js';
 import { FilmFeed } from '../../components/film-feed/FilmFeed.js';
 import { CollectionHero } from './CollectionHero.js';
@@ -17,6 +17,7 @@ export class CollectionPage extends Component {
   static template = template;
 
   onRender() {
+    watchShowcase(this, 'collection_visibility', 'country_visibility', 'collection_contents');
     document.title = 'Подборка | Frame';
     this.#load();
   }
@@ -24,7 +25,7 @@ export class CollectionPage extends Component {
   #load() {
     loadInto(this, 'content', {
       loading: 'Загружаем подборку...',
-      load: () => getCollection(this.props.params.id),
+      load: () => showcaseCollection(this.props.params.id),
       render: (collection) => {
         document.title = `${collection.title} | Frame`;
         const count = countLabel(collection.films.length, FILM_FORMS);

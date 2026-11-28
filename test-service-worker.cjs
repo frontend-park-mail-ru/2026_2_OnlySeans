@@ -130,6 +130,7 @@ async function testServiceWorker() {
   offline = true;
   assert.equal(await request('/api/onlineconf/runtime'), undefined);
   assert.equal(await request('/onlineconf', 'GET', 'navigate'), undefined);
+  assert.equal(await request('/OnlyAdmin/flags', 'GET', 'navigate'), undefined);
   assert.equal(await request('/onlineconf/flags', 'GET', 'navigate'), undefined);
   assert.equal(await request('/assets/onlineconf/admin.js', 'GET', 'navigate'), undefined);
   assert.equal(await request(asset, 'GET', 'cors', { Range: 'bytes=0-7' }), undefined);

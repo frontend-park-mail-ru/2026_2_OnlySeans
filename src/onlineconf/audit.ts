@@ -27,30 +27,48 @@ export async function audit(view: View) {
   const id = params.get('resource_id') || '';
   const resource_type = Object.hasOwn(types, type) ? type : '';
   const resource_id = /^\d+$/.test(id) ? id : '';
+  const actor_id = /^[1-9]\d*$/.test(params.get('actor_id') || '') ? params.get('actor_id') : '';
   const rawOffset = Number(params.get('offset'));
   const offset = Number.isSafeInteger(rawOffset) && rawOffset > 0 ? rawOffset : 0;
-  const link = (index: number) => {
+  const link = (index: number, kind = resource_type, author = actor_id, id = resource_id) => {
     const query = new URLSearchParams();
-    if (resource_type) query.set('resource_type', resource_type);
-    if (resource_id) query.set('resource_id', resource_id);
+    if (kind) query.set('resource_type', kind);
+    if (id) query.set('resource_id', id);
+    if (author) query.set('actor_id', author);
     if (index) query.set('offset', String(index));
-    return query.size ? `/onlineconf/audit?${query}` : '/onlineconf/audit';
+    return query.size ? `/OnlyAdmin/audit?${query}` : '/OnlyAdmin/audit';
   };
   render(view.root, template, {
-    resource_id, filtered: !!(resource_type || resource_id),
+    resource_id,
+    filtered: !!(resource_type || resource_id || actor_id),
     types: Object.entries(types).map(([value, label]) => ({ value, label })),
   });
   const select = view.root.querySelector('select');
   select.value = resource_type;
   select.addEventListener('change', () => {
-    view.go(select.value ? `/onlineconf/audit?resource_type=${select.value}` : '/onlineconf/audit');
+    view.go(link(0, select.value, actor_id, ''));
   });
+  const authors = view.root.querySelector<HTMLSelectElement>('#oc-audit-actor');
+  if (actor_id) authors.add(new Option('#' + actor_id, actor_id));
+  authors.value = actor_id;
+  authors.onchange = () => view.go(link(0, resource_type, authors.value, resource_id));
   const status = view.root.querySelector('[role="status"]');
   try {
-    const page = await view.api<Page<Entry>>('/audit', {
-      params: { resource_type, resource_id, limit, offset }, signal: view.signal,
-    });
+    const [page, people] = await Promise.all([
+      view.api<Page<Entry>>('/audit', {
+        params: { resource_type, resource_id, actor_id, limit, offset },
+        signal: view.signal,
+      }),
+      view.api<{ id: number; username: string }[]>('/audit/authors', { signal: view.signal }),
+    ]);
     if (view.signal.aborted) return;
+    authors.replaceChildren(
+      new Option('Все авторы', ''),
+      ...people.map((u) => new Option(u.username + ' · #' + u.id, String(u.id))),
+    );
+    if (actor_id && !people.some((u) => String(u.id) === actor_id))
+      authors.add(new Option('#' + actor_id, actor_id));
+    authors.value = actor_id;
     message(status, page.total ? `Записей: ${page.total}` : 'Изменений пока нет.');
     render(view.root.querySelector('[data-entries]'), entries, {
       prev: offset ? link(Math.max(offset - limit, 0)) : '',

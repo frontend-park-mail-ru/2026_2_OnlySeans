@@ -1,5 +1,7 @@
 import { ApiError, request } from '../api/http.js';
 import { Handlebars } from '../core/handlebars.js';
+import brand from './brand.hbs';
+import '../components/logo/logo.css';
 import button from '../components/button/Button.hbs';
 import field from '../components/text-field/TextField.hbs';
 import status from '../components/status-message/StatusMessage.hbs';
@@ -8,13 +10,14 @@ import '../components/text-field/text-field.css';
 import '../components/status-message/status-message.css';
 import '../components/modal/modal.css';
 
-Handlebars.registerPartial({ button, field, status });
+Handlebars.registerPartial({ brand, button, field, status });
 
-export const base = '/onlineconf';
+export const base = '/OnlyAdmin';
 export const namePattern = '[a-z][a-z0-9_]{0,63}';
 
 export type Resources = 'configs' | 'flags';
 export type Scope = { name: string; title: string };
+export type SavedScope = Scope & { id: number; version: number; description: string };
 export type Page<T> = { items: T[]; total: number };
 export type Resource = {
   id: number;
@@ -30,7 +33,13 @@ export type Resource = {
   force_off_user_ids?: number[];
 };
 
+export type Grant = {scope:string; kind:string; key:string; action:string};
+export function permits(view:View, kind:string, action:string, scope?:string, key?:string) {
+  return view.grants===undefined || view.grants.some(g=>g.action===action && (g.kind==='*' || g.kind===kind)
+    && (scope===undefined || g.scope===scope) && (key===undefined || !g.key || g.key===key));
+}
 export interface View {
+  grants?:Grant[];
   root: HTMLElement;
   url: URL;
   signal: AbortSignal;
@@ -59,11 +68,11 @@ export function report(target: Element, error: unknown, signal: AbortSignal) {
 }
 
 export async function scopes(view: View) {
-  const items: Scope[] = [];
+  const items: SavedScope[] = [];
   const limit = 50;
   for (;;) {
     view.signal.throwIfAborted();
-    const result = await view.api<Scope[] | Page<Scope>>('/scopes', {
+    const result = await view.api<SavedScope[] | Page<SavedScope>>('/scopes', {
       params: { limit, offset: items.length },
       signal: view.signal,
     });
@@ -98,6 +107,7 @@ export function isConflict(error: unknown) {
 }
 
 export function installScopeDialog(view: View, onCreated: (scope: Scope) => void) {
+  if (!permits(view, 'scope', 'create')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'modal';
   dialog.setAttribute('aria-labelledby', 'oc-scope-heading');
@@ -123,6 +133,7 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
     const data = new FormData(form);
     const name = formText(data, 'name');
     const title = formText(data, 'title');
+    if (!permits(view, 'scope', 'create', name, '')) return message(status, 'Нет права на создание этой области.', true);
     if (!title) return message(status, 'Укажите название области.', true);
     submit.disabled = true;
     message(status, 'Создаём область…');
@@ -132,7 +143,7 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
       dialog.close();
       form.reset();
       message(status, '');
-      onCreated(scope);
+      onCreated({name, title, ...scope});
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) message(status, 'Область с таким именем уже существует.', true);
       else report(status, error, view.signal);
@@ -140,5 +151,5 @@ export function installScopeDialog(view: View, onCreated: (scope: Scope) => void
       submit.disabled = false;
     }
   });
-  view.root.querySelector('#oc-scope-new').addEventListener('click', () => dialog.showModal());
+  view.root.querySelector('#oc-scope-new')?.addEventListener('click', () => dialog.showModal());
 }

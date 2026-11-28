@@ -29,7 +29,9 @@ export class MovieActions extends Component {
     const favorite = isSaved('favorite', film.id);
     const watchlater = isSaved('watchlater', film.id);
     const watched = isSaved('watched', film.id);
+    const blocked = !!store.get('user') && !store.get('onlineconf').libraryAddEnabled;
     return {
+      disableFavorite: blocked && !favorite, disableWatchlater: blocked && !watchlater, disableWatched: blocked && !watched,
       variant,
       wide: variant === 'hero',
       title: film.title,
@@ -44,6 +46,13 @@ export class MovieActions extends Component {
 
   onRender() {
     this.delegate('click', '[data-list]', (event, button) => this.#toggle(button.dataset.list));
+    let allowed = store.get('onlineconf').libraryAddEnabled;
+    this.watch(store.watch('onlineconf', state => {
+      if (allowed !== state.libraryAddEnabled && this.element) {
+        allowed = state.libraryAddEnabled;
+        this.#refresh();
+      }
+    }));
     this.watch(watchLibrary(() => this.#refresh()));
     this.watch(store.watch('user', () => this.#refresh()));
   }

@@ -32,6 +32,13 @@ test('runtime polling applies only validated settings for the current account', 
     return flush();
   }
 
+  const { readShowcase, audienceKeys } = require(path.join(dir, 'configured-ui/showcase.js'));
+  for (const [key,flag] of Object.entries(audienceKeys)) {
+    assert.equal(readShowcase({}, {})[key], true);
+    assert.equal(readShowcase({}, { [flag]: false })[key], false);
+    assert.equal(readShowcase({}, { [flag]: true })[key], true);
+    assert.equal(readShowcase({ ['frontend.' + key]: false }, { [flag]: true })[key], false);
+  }
   const { store } = require(path.join(dir, 'core/store.js'));
   const { startOnlineConf, refreshOnlineConf, handleReviewRejection } = require(path.join(dir, 'services/onlineconf.js'));
   const { ApiError } = require(path.join(dir, 'api/http.js'));

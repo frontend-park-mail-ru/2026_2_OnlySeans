@@ -1,20 +1,31 @@
-import { base, installScopeDialog, message, render, report, scopeOptions, scopes, type Page, type Resource, type Resources, type Scope, type View } from './ui.js';
+import { permits, base, installScopeDialog, message, render, report, scopeOptions, scopes, type Resource, type Resources, type View } from './ui.js';
+import { runtimeKeys, scopeTitles } from './builtins.js';
+import { loadResources, mergeResources, type CatalogRow, catalogScopeNames } from './resources.js';
 import { stringifyJson } from './json.js';
 import template from './list.hbs';
 
 const limit = 50;
 const rowsTemplate = `<table>
-  <thead><tr><th>Ключ</th><th>Название</th><th>Значение</th><th>Версия</th></tr></thead>
+  <thead><tr><th>Ключ</th><th>Название</th>{{#if flags}}<th>Тип</th>{{/if}}<th>Значение</th><th>Источник</th></tr></thead>
   <tbody>{{#each items}}<tr>
     <td><a href="{{href}}" data-admin-link>{{scope}}.{{key}}</a></td>
-    <td>{{title}}</td><td><code>{{summary}}</code></td><td>{{version}}</td>
+    <td>{{title}}</td>{{#if ../flags}}<td>{{type}}</td>{{/if}}
+    <td><code>{{summary}}</code></td><td>{{#if saved}}Сохранено · v{{version}}{{else}}По умолчанию{{/if}}</td>
   </tr>{{/each}}</tbody>
 </table>`;
 
-export async function resourceList(view: View, kind: Resources) {
+function summary(row: CatalogRow) {
+  if (row.kind === 'flags' && row.saved) {
+    const flag = row.value as Resource;
+    return flag.enabled ? `Включён · ${flag.rollout_percent}%` : 'Выключен';
+  }
+  if (typeof row.value === 'boolean') return row.value ? 'Включён' : 'Выключен';
+  return stringifyJson(row.value);
+}
+
+export async function resourceList(view: View, kind: Resources, includeDefaults: boolean) {
   const flags = kind === 'flags';
-  const path = `${base}/${kind}`;
-  render(view.root, template, { flags, newPath: `${path}/new`, newLabel: flags ? 'Создать флаг' : 'Создать конфиг' });
+  render(view.root, template, { flags, canCreate:permits(view,flags?'flag':'config','create'),canCreateScope:permits(view,'scope','create'), newPath: `${base}/${kind}/new`, newLabel: flags ? 'Создать флаг' : 'Создать параметр' });
   const search = view.root.querySelector<HTMLInputElement>('[type="search"]');
   const select = view.root.querySelector('select');
   const status = view.root.querySelector('#oc-list-status');
@@ -22,100 +33,70 @@ export async function resourceList(view: View, kind: Resources) {
   const rows = view.root.querySelector<HTMLElement>('[data-rows]');
   const prev = view.root.querySelector<HTMLButtonElement>('#oc-prev');
   const next = view.root.querySelector<HTMLButtonElement>('#oc-next');
-  let offset = Math.max(0, Number(view.url.searchParams.get('offset')) || 0);
-  if (!Number.isSafeInteger(offset)) offset = 0;
-  let timer: ReturnType<typeof setTimeout>;
-  let active: AbortController;
-  let items: Scope[] = [];
+  let offset = Number(view.url.searchParams.get('offset'));
+  if (!Number.isSafeInteger(offset) || offset < 0) offset = 0;
   let selected = view.url.searchParams.get('scope') || '';
   search.value = view.url.searchParams.get('q') || '';
-  if (view.url.searchParams.has('deleted')) message(scopeStatus, 'Запись удалена.');
+  if (view.url.searchParams.has('created')) message(scopeStatus, 'Запись создана.');
+  if (view.url.searchParams.has('deleted')) message(scopeStatus, 'Сохранённая запись удалена.');
+  const scopeNames = new Map<string, string>();
+  const setScopes = () => scopeOptions(select, [...scopeNames].map(([name, title]) => ({name, title})), 'Все области', selected);
+  let records: CatalogRow[] = [];
+  let ready = false;
 
-  const setScopes = () => {
-    const options = selected && !items.some((item) => item.name === selected)
-      ? [...items, { name: selected, title: selected }] : items;
-    scopeOptions(select, options, 'Все области', selected);
-  };
-  setScopes();
-
-  async function load() {
-    active?.abort();
-    const request = active = new AbortController();
-    const signal = AbortSignal.any([view.signal, request.signal]);
+  function paint() {
+    if (!ready) return;
     const q = search.value.trim();
+    const term = q.toLocaleLowerCase('ru');
+    const filtered = records.filter(row => (!selected || row.scope === selected) &&
+      (!term || [row.scope + '.' + row.key, row.title].some(text => text?.toLocaleLowerCase('ru').includes(term))));
+    if (offset >= filtered.length) offset = 0;
     view.url.search = '';
     if (q) view.url.searchParams.set('q', q);
     if (selected) view.url.searchParams.set('scope', selected);
     if (offset) view.url.searchParams.set('offset', String(offset));
     view.replaceUrl(view.url);
-    rows.replaceChildren();
-    prev.disabled = next.disabled = true;
-    message(status, 'Загрузка…');
-    try {
-      const page = await view.api<Page<Resource>>(`/${kind}`, { params: { q, scope: selected, limit, offset }, signal });
-      if (signal.aborted) return;
-      if (offset && offset >= page.total) {
-        offset = 0;
-        return void load();
-      }
-      if (!page.total) {
-        return message(status, q || selected ? 'По этим фильтрам ничего не найдено.' : 'Здесь пока нет записей.');
-      }
-      render(rows, rowsTemplate, {
-        items: page.items.map((item) => ({
-          ...item,
-          href: `${path}/${item.id}`,
-          summary: flags ? (item.enabled ? `Включён · ${item.rollout_percent}%` : 'Выключен') : stringifyJson(item.value),
-        })),
-      });
-      message(status, `${offset + 1}–${offset + page.items.length} из ${page.total}`);
-      prev.disabled = offset === 0;
-      next.disabled = offset + page.items.length >= page.total || !page.items.length;
-    } catch (error) {
-      report(status, error, signal);
-    }
+    const page = filtered.slice(offset, offset + limit);
+    if (page.length) render(rows, rowsTemplate, { flags, items: page.map(row => ({
+      ...row, summary: summary(row), type: row.kind === 'flags' ? 'Фича-флаг' : 'Логический параметр',
+    })) });
+    else rows.replaceChildren();
+    message(status, page.length ? `${offset+1}–${offset+page.length} из ${filtered.length}` : selected && !term ? 'В этой области пока нет ' + (flags ? 'флагов или переключателей.' : 'параметров.') : 'Записей не найдено.');
+    prev.disabled = offset === 0;
+    next.disabled = offset + page.length >= filtered.length;
   }
-
-  function reload() {
-    clearTimeout(timer);
-    void load();
-  }
-  view.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
-  search.addEventListener('input', () => {
-    clearTimeout(timer);
-    active?.abort();
-    offset = 0;
-    rows.replaceChildren();
-    prev.disabled = next.disabled = true;
-    message(status, 'Поиск…');
-    timer = setTimeout(load, 300);
-  });
-  select.addEventListener('change', () => {
-    selected = select.value;
-    offset = 0;
-    reload();
-  });
-  view.root.querySelector('form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    reload();
-  });
-  prev.addEventListener('click', () => { offset = Math.max(0, offset - limit); reload(); });
-  next.addEventListener('click', () => { offset += limit; reload(); });
-  installScopeDialog(view, (created) => {
-    items = [...items.filter(({ name }) => name !== created.name), created];
+  const reset = () => { offset = 0; paint(); };
+  search.oninput = reset;
+  select.onchange = () => { selected = select.value; reset(); };
+  view.root.querySelector('form').onsubmit = e => { e.preventDefault(); reset(); };
+  prev.onclick = () => { offset = Math.max(0, offset-limit); paint(); };
+  next.onclick = () => { offset += limit; paint(); };
+  installScopeDialog(view, created => {
+    scopeNames.set(created.name, created.title);
     selected = created.name;
-    setScopes();
-    offset = 0;
-    reload();
+    setScopes(); reset();
     message(scopeStatus, 'Область создана.');
   });
-  void load();
+  prev.disabled = next.disabled = true;
+  message(status, 'Загрузка…');
   try {
-    const loaded = await scopes(view);
+    const [configs, toggles, areas, catalog] = await Promise.all([
+      loadResources(view, 'configs'), flags ? loadResources(view, 'flags') : [], scopes(view),
+      catalogScopeNames(view, includeDefaults),
+    ]);
     if (view.signal.aborted) return;
-    items = [...new Map([...loaded, ...items].map((item) => [item.name, item])).values()];
+    const merged = mergeResources(configs, toggles, includeDefaults ? runtimeKeys : []);
+    records = [...merged.values()].filter(row => row.kind === kind ||
+      (flags && row.kind === 'configs' && typeof row.value === 'boolean'));
+    records.sort((a,b) => a.scope.localeCompare(b.scope) || a.key.localeCompare(b.key));
+    for (const [name,title] of catalog) scopeNames.set(name,title);
+    for (const area of areas) scopeNames.set(area.name, area.title);
+    for (const row of records) if (!scopeNames.has(row.scope)) scopeNames.set(row.scope,(includeDefaults && scopeTitles[row.scope]) || row.scope);
+    if (selected && !scopeNames.has(selected)) scopeNames.set(selected, selected);
     setScopes();
+    ready = true;
+    paint();
   } catch (error) {
-    report(scopeStatus, error, view.signal);
+    report(status, error, view.signal);
   }
 }

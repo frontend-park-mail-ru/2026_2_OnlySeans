@@ -7,7 +7,7 @@ const path = require('node:path');
 const port = Number(process.env.PORT) || 8000;
 const root = path.join(__dirname, 'dist');
 const index = path.join(root, 'index.html');
-const adminIndex = path.join(root, 'onlineconf', 'index.html');
+const adminIndex = path.join(root, 'OnlyAdmin', 'index.html');
 const backend = new URL(process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080');
 const onlineconf = new URL(process.env.ONLINECONF_PROXY_TARGET || 'http://127.0.0.1:8081');
 
@@ -71,13 +71,13 @@ createServer(async (req, res) => {
     return;
   }
 
-  if (pathname === '/onlineconf') {
-    res.writeHead(308, { Location: '/onlineconf/' + url.search }).end();
+  if (/^\/(?:onlineconf|onlyadmin)(?:\/|$)/i.test(pathname) && !pathname.startsWith('/OnlyAdmin/')) {
+    res.writeHead(308, { Location: '/OnlyAdmin' + (pathname.replace(/^\/[^/]+/, '') || '/') + url.search }).end();
     return;
   }
   const file = path.extname(pathname) || pathname.startsWith('/assets/')
     ? path.resolve(root, '.' + pathname)
-    : pathname.startsWith('/onlineconf/') ? adminIndex : index;
+    : pathname.startsWith('/OnlyAdmin/') ? adminIndex : index;
   if (!file.startsWith(root + path.sep)) {
     res.writeHead(403).end();
     return;

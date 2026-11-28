@@ -12,6 +12,7 @@ export interface FilmResponse {
   description?: string;
   poster_url?: string;
   trailer_url?: string;
+  country_codes?: string[];
   genres?: { name: string }[];
   seasons?: { episodes: number }[];
 }
@@ -31,6 +32,7 @@ export const toFilm = (film: FilmResponse) => ({
   description: film.description || '',
   poster: assetUrl(film.poster_url),
   trailer: film.trailer_url || '',
+  countryCodes: film.country_codes || [],
   genres: (film.genres || []).map((genre) => genre.name),
   seasons: film.seasons || [],
 });

@@ -52,9 +52,11 @@ function change(action) {
 
 export const toggleSaved = (list, filmId) =>
   change(async (userId) => {
+    const saved = !isSaved(list, filmId);
+    if (saved && !store.get('onlineconf').libraryAddEnabled) throw new Error('Добавление фильмов в личные списки выключено.');
     const data = await request(`/me/library/lists/${list}/${filmId}`, {
       method: 'PUT',
-      body: { saved: !isSaved(list, filmId) },
+      body: { saved },
     });
     remember(data, userId);
   });

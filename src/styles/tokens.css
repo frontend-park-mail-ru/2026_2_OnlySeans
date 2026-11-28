@@ -28,6 +28,7 @@
 }
 
 :root {
+  --auth-gradient: linear-gradient(168deg, var(--euphoria-amber), var(--accent-deep));
   --accent-deep: #bd763d;
   --on-accent: #21160d;
   --color-danger: #e8a0ae;

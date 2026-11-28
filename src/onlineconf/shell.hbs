@@ -1,10 +1,15 @@
 <header class="oc-header">
-  <a class="oc-brand" href="/onlineconf/" data-admin-link>OnlineConf</a>
-  <nav aria-label="OnlineConf">
-    <a href="/onlineconf/configs" data-admin-link {{#if configs}}aria-current="page"{{/if}}>Конфиги</a>
-    <a href="/onlineconf/flags" data-admin-link {{#if flags}}aria-current="page"{{/if}}>Флаги</a>
-    <a href="/onlineconf/audit" data-admin-link {{#if audit}}aria-current="page"{{/if}}>История</a>
+  <a class="logo" href="/OnlyAdmin/" data-admin-link aria-label="OnlyAdmin, на главную панели">{{> brand}}</a>
+  <nav aria-label="OnlyAdmin">
+    {{#unless scoped}}<a href="/OnlyAdmin/catalog" data-admin-link {{#if catalogue}}aria-current="page"{{/if}}>Каталог настроек</a>
+    <a href="/OnlyAdmin/areas" data-admin-link {{#if areas}}aria-current="page"{{/if}}>Области проекта</a>{{else}}<a hidden data-scoped-areas href="/OnlyAdmin/areas" data-admin-link {{#if areas}}aria-current="page"{{/if}}>Доступные области</a>{{/unless}}
+    <a href="/OnlyAdmin/configs" data-admin-link {{#if configs}}aria-current="page"{{/if}}>Параметры</a>
+    <a href="/OnlyAdmin/flags" data-admin-link {{#if flags}}aria-current="page"{{/if}}>Флаги и переключатели</a>
+    <a href="/OnlyAdmin/rollouts" data-admin-link {{#if rollouts}}aria-current="page"{{/if}}>Раскатка</a>
+    {{#unless scoped}}<a href="/OnlyAdmin/audit" data-admin-link {{#if audit}}aria-current="page"{{/if}}>История</a>{{/unless}}
+    {{#if superadmin}}<a href="/OnlyAdmin/access" data-admin-link {{#if rights}}aria-current="page"{{/if}}>Группы и права</a><a href="/OnlyAdmin/administrators" data-admin-link {{#if manage}}aria-current="page"{{/if}}>Администраторы</a>{{/if}}
   </nav>
-  <div class="oc-account"><span>Администратор #{{user.id}}</span><a href="/">В кинотеатр ↗</a></div>
+  <div class="oc-account"><span>{{user.username}} · #{{user.id}}</span><a href="/">Открыть Frame ↗</a></div>
 </header>
 <main class="oc-main"></main>
+

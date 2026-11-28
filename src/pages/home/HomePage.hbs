@@ -1,11 +1,12 @@
 <div class="home-page">
-  <div class="home-page__spotlight"><div data-slot="spotlight"></div></div>
+  <div data-slot="catalog-state"></div>
+  {{#if spotlight}}<div class="home-page__spotlight"><div data-slot="spotlight"></div></div>{{/if}}
   <div data-configured-blocks></div>
-  <div data-slot="watch-later"></div>
-  <section class="home-page__collections">
+  {{#if watchLater}}<div data-slot="watch-later"></div>{{/if}}
+  {{#if collections}}<section class="home-page__collections">
     <div data-slot="collections-heading"></div>
     <p class="home-page__note">Истории под ваше настроение.</p>
     <div class="home-page__collection-grid"></div>
-  </section>
-  <div data-slot="feed"></div>
+  </section>{{/if}}
+  {{#if feed}}<div data-slot="feed"></div>{{/if}}
 </div>

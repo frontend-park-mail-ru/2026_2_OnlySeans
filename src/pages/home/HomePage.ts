@@ -3,8 +3,7 @@ import templateSource from './HomePage.hbs';
 import { Component } from '../../core/component.js';
 import { countLabel } from '../../core/format.js';
 import { store } from '../../core/store.js';
-import { loadCatalog } from '../../services/catalog.js';
-import { getCollections } from '../../api/collections.js';
+import { showcase, showcaseCollections, showcaseFilms, watchShowcase } from '../../services/showcase.js';
 import { SectionHeading } from '../../components/section-heading/SectionHeading.js';
 import { StatusMessage } from '../../components/status-message/StatusMessage.js';
 import { loadInto } from '../../components/status-message/load-into.js';
@@ -19,23 +18,31 @@ const template = await loadAssets({ template: templateSource });
 
 export class HomePage extends Component {
   static template = template;
-  #collections: Awaited<ReturnType<typeof getCollections>> = [];
+  #collections: Awaited<ReturnType<typeof showcaseCollections>> = [];
   #configuredBlocks?: ConfiguredBlocks;
   #configuredSignature = '';
 
+  context() {
+    const s = showcase();
+    return { spotlight: s.home_spotlight, watchLater: s.home_watch_later && !!store.get('user'),
+      feed: s.home_feed, collections: s.home_collection_limit > 0 };
+  }
+
   onRender() {
+    watchShowcase(this, 'home_spotlight', 'home_watch_later', 'home_feed', 'home_collection_limit', 'collection_visibility', 'country_visibility', 'collection_contents');
     this.#collections = [];
     this.#configuredBlocks = undefined;
     this.#configuredSignature = '';
     document.title = 'Frame';
-    this.insert(
+    if (showcase().home_collection_limit > 0) this.insert(
       'collections-heading',
       new SectionHeading({
         title: 'Подборки',
         link: { href: '/collections', text: 'Все подборки' },
       }),
     );
-    this.#loadCatalog();
+    const { spotlight, watchLater, feed } = this.context();
+    if (spotlight || watchLater || feed) this.#loadCatalog();
     this.#loadCollections();
     this.#showConfiguredBlocks();
     this.watch(store.watch('onlineconf', () => this.#showConfiguredBlocks()));
@@ -61,13 +68,12 @@ export class HomePage extends Component {
   }
 
   #loadCatalog() {
-    loadInto(this, 'spotlight', {
-      loading: 'Загружаем фильм недели...',
-      load: loadCatalog,
+    loadInto(this, 'catalog-state', {
+      loading: 'Загружаем каталог...',
+      load: showcaseFilms,
       render: (films) => {
-        if (store.get('user')) this.insert('watch-later', new WatchLater({ films }));
-        else this.find('[data-slot="watch-later"]').remove();
-        this.insert(
+        if (this.find('[data-slot="watch-later"]')) this.insert('watch-later', new WatchLater({ films, browseHref: showcase().home_feed ? '#feed' : '/films' }));
+        if (this.find('[data-slot="feed"]')) this.insert(
           'feed',
           new FilmFeed({
             anchor: 'feed',
@@ -83,9 +89,10 @@ export class HomePage extends Component {
             query: this.props.query,
           }),
         );
-        return films.length
+        if (this.find('[data-slot="spotlight"]')) this.insert('spotlight', films.length
           ? new Spotlight({ films })
-          : new StatusMessage({ text: 'Каталог пока пуст.' });
+          : new StatusMessage({ text: 'Каталог пока пуст.' }));
+        return null;
       },
       failure: () => 'Не удалось загрузить каталог.',
     });
@@ -93,14 +100,15 @@ export class HomePage extends Component {
 
   #loadCollections() {
     const grid = this.find('.home-page__collection-grid');
-    loadInto(this, grid, {
+    loadInto(this, grid || this.find('[data-configured-blocks]'), {
       loading: 'Загружаем подборки...',
-      load: getCollections,
+      load: showcaseCollections,
       render: (collections) => {
         this.#collections = collections;
         this.#showConfiguredBlocks();
+        if (!grid) return null;
         collections
-          .slice(0, 3)
+          .slice(0, showcase().home_collection_limit)
           .forEach((item) =>
             this.insert(grid, new CollectionCard({ ...item, href: `/collections/${item.id}` })),
           );

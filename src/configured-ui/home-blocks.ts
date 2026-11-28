@@ -24,7 +24,7 @@ function localPath(value: unknown) {
   if (typeof value !== 'string' || !value.startsWith('/') || /^\/\/|[\\\s\p{Cc}]/u.test(value)) return;
   const origin = 'https://frame.invalid';
   const url = new URL(value, origin);
-  if (url.origin === origin && !url.pathname.startsWith('//') && !/^\/onlineconf(?:\/|$)/.test(url.pathname)) {
+  if (url.origin === origin && !url.pathname.startsWith('//') && !/^\/(?:onlineconf|onlyadmin)(?:\/|$)/i.test(url.pathname)) {
     return url.pathname + url.search + url.hash;
   }
 }

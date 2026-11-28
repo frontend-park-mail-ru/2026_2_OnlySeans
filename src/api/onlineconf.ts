@@ -1,6 +1,10 @@
 import { request } from './http.js';
 import { homeBlocksFlag, homeBlocksKey, parseHomeBlocks, type HomeBlock } from '../configured-ui/home-blocks.js';
 
+import { readShowcase } from '../configured-ui/showcase.js';
+
+export const libraryAddKey = 'frontend.library_add_enabled';
+
 export function isReviewLimit(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 50 && value <= 20000;
 }
@@ -35,5 +39,6 @@ export async function fetchOnlineConf(signal: AbortSignal) {
       // Malformed optional UI config must not prevent review settings from applying.
     }
   }
-  return { revision, maxLength, writeEnabled, homeBlocks, snapshotReady };
+  const libraryAddEnabled = data.flags[libraryAddKey] === undefined ? true : data.flags[libraryAddKey] === true;
+  return { libraryAddEnabled, showcase: readShowcase(data.configs, data.flags), revision, maxLength, writeEnabled, homeBlocks, snapshotReady };
 }

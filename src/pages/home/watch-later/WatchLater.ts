@@ -19,7 +19,7 @@ export class WatchLater extends Component {
     this.saved = readLibrary()
       .watchlater.map((id) => byId.get(id))
       .filter(Boolean);
-    return { films: this.saved };
+    return { films: this.saved, browseHref: this.props.browseHref };
   }
 
   onRender() {

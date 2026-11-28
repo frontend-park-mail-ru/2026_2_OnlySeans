@@ -114,3 +114,5 @@
   width: 20px;
   height: 20px;
 }
+
+.movie-actions__button:disabled { opacity: .42; cursor: not-allowed; }
