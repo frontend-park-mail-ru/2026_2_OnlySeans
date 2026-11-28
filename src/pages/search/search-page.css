@@ -363,6 +363,8 @@
   .search-page__field .search-field {
     flex: 1;
     min-width: 0;
+    gap: 4px;
+    padding-inline: 8px;
   }
 
   .search-page__back {
@@ -374,17 +376,6 @@
     color: var(--text-main);
   }
 
-  .search-page__tools {
-    flex-wrap: nowrap;
-    width: 100%;
-    min-width: 0;
-    padding-bottom: 4px;
-    overflow-x: auto;
-  }
-
-  .search-page__tools > button {
-    flex: none;
-  }
   .search-page__people-grid {
     display: flex;
     gap: 12px;
@@ -407,16 +398,6 @@
   .search-page__tools .search-page__mobile-sort,
   .search-page__tools .search-page__mobile-advanced {
     display: inline-flex;
-  }
-
-  .search-page__tabs {
-    flex-wrap: nowrap;
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .search-page__tabs a {
-    flex: none;
   }
 
   .search-advanced {
@@ -448,23 +429,22 @@
 @media (max-width: 767px) {
   .search-page__toolbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .search-page__tabs {
-    grid-column: 1 / -1;
-    padding-block: 4px;
-  }
+  .search-page__tabs,
   .search-page__tools {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    align-items: stretch;
+    padding-block: 0;
+  }
+  .search-page__tools > button {
+    padding-inline: 8px;
   }
   .search-page__wheel {
-    flex: none;
+    justify-content: center;
     padding-block: 8px;
     font-size: 13px;
-    white-space: nowrap;
   }
   .search-page__results > section {
     margin-bottom: 24px;
