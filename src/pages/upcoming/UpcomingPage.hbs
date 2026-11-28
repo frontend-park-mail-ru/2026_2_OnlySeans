@@ -39,7 +39,8 @@
       aria-label='Календарь премьер {{regionLabel}}'
     >
       {{#each weekdays}}<span class='upcoming-page__weekday'>{{this}}</span>{{/each}}
-      {{#each days}}<div
+      {{#each weeks}}<div class='upcoming-page__week'>
+        {{#each this}}<div
           class='upcoming-page__day'
           data-current='{{current}}'
           data-today='{{today}}'
@@ -47,11 +48,16 @@
             data-release-date='{{this.date}}' aria-label='{{label}}' aria-pressed='{{selected}}'
           ><time datetime='{{this.date}}'>{{day}}</time></button>
           {{else}}<time datetime='{{this.date}}'>{{day}}</time>{{/if}}
-          {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}' data-release-date='{{../date}}' data-link>
+          {{#each releases}}<a class='upcoming-page__release' href='/film/{{film.id}}'
+              aria-label='{{film.title}}' data-release-date='{{../date}}' data-link>
             {{#if film.poster}}<img src='{{film.poster}}' alt='' loading='lazy' />{{/if}}
-            <span>{{film.title}}</span>
+            <div class='upcoming-page__release-info'>
+              <time class='upcoming-page__release-date' datetime='{{../date}}'>{{../label}}</time>
+              <span>{{film.title}}</span>
+            </div>
           </a>{{/each}}
         </div>{{/each}}
+      </div>{{/each}}
     </div>{{/unless}}
   {{#if list}}<div class='upcoming-page__list'>
     {{#each groups}}<section>

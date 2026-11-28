@@ -45,7 +45,7 @@ export class UpcomingPage extends Component<PageProps> {
     return {
       ...month,
       loading: this.#phase === 'loading',
-      days,
+      weeks: Array.from({ length: days.length / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7)),
       groups: days.filter((day) => day.current && day.releases.length),
       list: this.#view === 'list',
       regionLabel: this.#region === 'russia' ? 'в России' : 'в мире',
