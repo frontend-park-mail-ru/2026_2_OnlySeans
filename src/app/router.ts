@@ -91,7 +91,7 @@ export class Router {
         /^\/search\/?$/.test(location.pathname) && /^\/(film|person)\/[^/]+\/?$/.test(target.pathname);
       const fromFilmListing =
         /^\/film\/[^/]+\/?$/.test(target.pathname) &&
-        (/^\/upcoming\/?$/.test(location.pathname) ||
+        (/^\/(?:upcoming|favorites)\/?$/.test(location.pathname) ||
           (/^\/genres\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('genre')?.trim()));
       history.pushState(
         {

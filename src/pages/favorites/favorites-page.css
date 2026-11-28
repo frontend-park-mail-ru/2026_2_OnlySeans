@@ -268,7 +268,6 @@
 .favorites-table {
   position: relative;
   width: 100%;
-  min-width: 720px;
   border-spacing: 0 10px;
   text-align: left;
 }
@@ -314,6 +313,7 @@
 .favorites-table__film strong {
   display: block;
   margin-bottom: 6px;
+  overflow-wrap: anywhere;
 }
 
 .favorites-table__film small {
@@ -631,6 +631,9 @@
 }
 
 @media (max-width: 767px) {
+  .favorites-table {
+    min-width: 720px;
+  }
   .favorites-page__table-hint {
     display: block;
     color: var(--text-muted);

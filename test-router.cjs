@@ -190,4 +190,18 @@ test('возвраты сохраняют прокрутку; поздний м�
   await router.navigate(schedule);
   await router.navigate('/film/2');
   assert.equal(shown.props.detailReturnUrl, schedule);
+
+  const favorites = '/favorites?' + new URLSearchParams({
+    q: 'Интер',
+    type: 'movie',
+    sort: 'title',
+    view: 'list',
+  });
+  await router.navigate('/favorites');
+  history.replaceState(history.state, '', favorites);
+  await router.navigate('/film/6');
+  assert.equal(shown.props.detailReturnUrl, favorites);
+  history.go(-1);
+  await new Promise(setImmediate);
+  assert.equal(location.pathname + location.search, favorites);
 });

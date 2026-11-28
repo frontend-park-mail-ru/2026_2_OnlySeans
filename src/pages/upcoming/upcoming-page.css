@@ -92,6 +92,7 @@
   font-size: 13px;
 }
 .upcoming-page__day {
+  container: release-day / inline-size;
   position: relative;
   min-height: 48px;
   padding: 10px;
@@ -226,9 +227,15 @@
 .upcoming-page__list .upcoming-page__release {
   padding: 12px;
 }
+@container release-day (max-width: 128px) {
+  .upcoming-page__release {
+    flex-direction: column;
+    padding-inline: 2px;
+    text-align: center;
+  }
+}
 @media (max-width: 767px) {
   .upcoming-page__calendar .upcoming-page__release {
-    flex-direction: column;
     padding: 2px;
     font-size: 10px;
   }
