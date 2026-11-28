@@ -25,7 +25,7 @@ interface PersonProfileProps {
   person: Person;
   films: PersonCredit[];
   query?: URLSearchParams;
-  searchReturnUrl?: string;
+  returnLink?: { href: string; text: string };
   partial?: boolean;
   onRetry?: () => void;
 }
@@ -78,9 +78,9 @@ export class PersonProfile extends Component<PersonProfileProps> {
       heart,
       share,
       back,
-      searchReturnUrl: this.props.searchReturnUrl,
-      backHref: this.props.searchReturnUrl ?? '/films',
-      backLabel: this.props.searchReturnUrl ? 'К результатам поиска' : 'В каталог',
+      returnLink: this.props.returnLink,
+      backHref: this.props.returnLink?.href ?? '/films',
+      backLabel: this.props.returnLink?.text ?? 'В каталог',
       star,
     };
   }

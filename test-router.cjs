@@ -93,6 +93,7 @@ test('возвраты сохраняют прокрутку; поздний м�
     routes: [
       { path: '/films', page: Page },
       { path: '/film/:id', page: Page },
+      { path: '/person/:id', page: Page },
       {
         path: '/slow',
         load: () =>
@@ -185,6 +186,17 @@ test('возвраты сохраняют прокрутку; поздний м�
   await router.navigate(genre);
   await router.navigate('/film/6');
   assert.equal(shown.props.detailReturnUrl, genre);
+  const filmWithCast = '/film/6#film-people-title';
+  history.replaceState(history.state, '', filmWithCast);
+  await router.navigate('/person/12');
+  assert.equal(shown.props.detailReturnUrl, filmWithCast);
+  history.go(-1);
+  await new Promise(setImmediate);
+  assert.equal(location.pathname + location.hash, filmWithCast);
+  assert.equal(shown.props.detailReturnUrl, genre);
+  await router.navigate(search);
+  await router.navigate('/person/12');
+  assert.equal(shown.props.detailReturnUrl, search);
 
   const schedule = '/upcoming?month=2026-12&region=russia&view=list&date=2026-12-17';
   await router.navigate(schedule);

@@ -28,7 +28,7 @@
 .person-profile__toolbar {
   display: none;
 }
-.person-profile__search-return {
+.person-profile__return {
   margin-bottom: 16px;
 }
 .person-profile__hero {
@@ -361,7 +361,7 @@
     margin: 0;
     font-size: var(--text-title);
   }
-  .person-profile__search-return {
+  .person-profile__return {
     display: none;
   }
   .person-profile__toolbar {

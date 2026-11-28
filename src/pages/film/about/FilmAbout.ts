@@ -55,6 +55,7 @@ export class FilmAbout extends Component<{
     ];
     return {
       film,
+      sectionPath: location.pathname + location.search,
       hasPeople: true,
       details: details.filter((item) => item.value),
     };
@@ -68,9 +69,23 @@ export class FilmAbout extends Component<{
     };
     syncFacts();
     this.on('change', syncFacts, compact);
-    this.delegate('click', 'a.film-about__tab', (event, tab) => {
-      this.findAll('.film-about__tab').forEach((item) => item.removeAttribute('aria-current'));
-      tab.setAttribute('aria-current', 'location');
+    const tabs = this.findAll<HTMLAnchorElement>('a.film-about__tab');
+    const selectTab = (current: HTMLAnchorElement) => {
+      tabs.forEach((tab) => tab.removeAttribute('aria-current'));
+      current.setAttribute('aria-current', 'location');
+    };
+    const selected = tabs.find((tab) => tab.hash === location.hash);
+    if (selected) selectTab(selected);
+    this.delegate('click', 'a.film-about__tab', (event, link) => {
+      if (!(event instanceof MouseEvent) || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const tab = link as HTMLAnchorElement;
+      const section = document.getElementById(tab.hash.slice(1));
+      if (!section) return;
+      event.preventDefault();
+      history.replaceState(history.state, '', tab.href);
+      selectTab(tab);
+      section.scrollIntoView({ block: 'start' });
     });
     const { people = [] } = this.props;
     this.insert(

@@ -64,6 +64,15 @@ export class FilmPage extends Component {
           );
         }
         this.insert('about', new FilmAbout({ film, people, peopleFailed: failed }));
+        const { restoreScroll } = this.props;
+        const section = document.getElementById(location.hash.slice(1));
+        if (typeof restoreScroll === 'number' || section) {
+          const frame = requestAnimationFrame(() => {
+            if (typeof restoreScroll === 'number') window.scrollTo(0, restoreScroll);
+            else section?.scrollIntoView({ block: 'start' });
+          });
+          this.watch(() => cancelAnimationFrame(frame));
+        }
         return new FilmHero({ film });
       },
       failureView: (error, retry) =>

@@ -1,8 +1,8 @@
 <div class='film-about'>
   <nav class='film-about__tabs' aria-label='Разделы фильма'>
-    <a class='film-about__tab' href='#film-about-title' aria-current='location'>Описание</a>
-    {{#if hasPeople}}<a class='film-about__tab' href='#film-people-title'>Актёры</a>{{/if}}
-    <a class='film-about__tab' href='#film-reviews-title'>Отзывы</a>
+    <a class='film-about__tab' href='{{sectionPath}}#film-about-title' aria-current='location'>Описание</a>
+    {{#if hasPeople}}<a class='film-about__tab' href='{{sectionPath}}#film-people-title'>Актёры</a>{{/if}}
+    <a class='film-about__tab' href='{{sectionPath}}#film-reviews-title'>Отзывы</a>
     <span
       class='film-about__tab'
       aria-disabled='true'

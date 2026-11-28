@@ -48,6 +48,10 @@
 }
 
 @media (max-width: 767px) {
+  .film-about {
+    min-width: 0;
+  }
+
   .film-about__tabs {
     display: flex;
     gap: 20px;

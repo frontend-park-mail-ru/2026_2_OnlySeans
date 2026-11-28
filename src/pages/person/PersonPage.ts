@@ -16,6 +16,10 @@ export class PersonPage extends Component {
   static template = template;
 
   onRender() {
+    const href = this.props.detailReturnUrl;
+    const returnLink = href
+      ? { href, text: href.startsWith('/film/') ? 'К фильму' : 'К результатам поиска' }
+      : undefined;
     const controller = new AbortController();
     this.watch(() => controller.abort());
     document.title = 'Персона | Frame';
@@ -36,7 +40,7 @@ export class PersonPage extends Component {
         return new PersonProfile({
           ...data,
           query: this.props.query,
-          searchReturnUrl: this.props.detailReturnUrl,
+          returnLink,
           onRetry: () => this.update(),
         });
       },
@@ -60,8 +64,8 @@ export class PersonPage extends Component {
                 : 'Попробуйте ещё раз через некоторое время.',
           onRetry:
             error instanceof ApiError && error.status === HttpStatus.NOT_FOUND ? undefined : retry,
-          href: this.props.detailReturnUrl ?? '/search',
-          linkText: this.props.detailReturnUrl ? 'К результатам поиска' : 'Найти человека',
+          href: returnLink?.href ?? '/search',
+          linkText: returnLink?.text ?? 'Найти человека',
           homeLink: error instanceof ApiError && error.status === HttpStatus.NOT_FOUND,
         }),
     });

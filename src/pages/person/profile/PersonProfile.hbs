@@ -1,6 +1,6 @@
 <article class='person-profile'>
-  {{#if searchReturnUrl}}
-    <a class='person-profile__search-return back-link' href='{{backHref}}' data-link>{{icon 'arrow-left'}}{{backLabel}}</a>
+  {{#if returnLink}}
+    <a class='person-profile__return back-link' href='{{backHref}}' data-link>{{icon 'arrow-left'}}{{backLabel}}</a>
   {{/if}}
   <nav class='person-profile__toolbar' aria-label='Навигация по странице человека'>
     <a href='{{backHref}}' data-link aria-label='{{backLabel}}'><img src='{{back}}' alt='' /></a>

@@ -93,11 +93,15 @@ export class Router {
         /^\/film\/[^/]+\/?$/.test(target.pathname) &&
         (/^\/(?:upcoming|favorites)\/?$/.test(location.pathname) ||
           (/^\/genres\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('genre')?.trim()));
+      const fromFilmToPerson =
+        /^\/film\/[^/]+\/?$/.test(location.pathname) && /^\/person\/[^/]+\/?$/.test(target.pathname);
       history.pushState(
         {
           framePosition: ++this.#position,
           detailReturnUrl:
-            fromSearch || fromFilmListing ? location.pathname + location.search + location.hash : undefined,
+            fromSearch || fromFilmListing || fromFilmToPerson
+              ? location.pathname + location.search + location.hash
+              : undefined,
         },
         '',
         path,
