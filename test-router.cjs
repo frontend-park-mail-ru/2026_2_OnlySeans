@@ -163,4 +163,14 @@ test('возвраты сохраняют прокрутку; поздний м�
   await new Promise(setImmediate);
   assert.equal(location.pathname, '/broken');
   assert.ok(shown instanceof LoadErrorPage);
+
+  const search = '/search?q=test&tab=movie&age=12&age=16&sort=newest';
+  await router.navigate(search);
+  await router.navigate('/film/2');
+  assert.equal(shown.props.searchReturnUrl, search);
+  await router.navigate('/film/3');
+  assert.equal(shown.props.searchReturnUrl, undefined);
+  history.go(-1);
+  await new Promise(setImmediate);
+  assert.equal(shown.props.searchReturnUrl, search);
 });

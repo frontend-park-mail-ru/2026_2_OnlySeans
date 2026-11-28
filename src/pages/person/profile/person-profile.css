@@ -28,6 +28,9 @@
 .person-profile__toolbar {
   display: none;
 }
+.person-profile__search-return {
+  margin-bottom: 16px;
+}
 .person-profile__hero {
   position: relative;
   isolation: isolate;
@@ -357,6 +360,9 @@
     gap: 8px;
     margin: 0;
     font-size: var(--text-title);
+  }
+  .person-profile__search-return {
+    display: none;
   }
   .person-profile__toolbar {
     position: sticky;

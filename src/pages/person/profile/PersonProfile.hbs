@@ -1,6 +1,9 @@
 <article class='person-profile'>
+  {{#if searchReturnUrl}}
+    <a class='person-profile__search-return back-link' href='{{backHref}}' data-link>{{icon 'arrow-left'}}{{backLabel}}</a>
+  {{/if}}
   <nav class='person-profile__toolbar' aria-label='Навигация по странице человека'>
-    <a href='/films' data-link aria-label='В каталог'><img src='{{back}}' alt='' /></a>
+    <a href='{{backHref}}' data-link aria-label='{{backLabel}}'><img src='{{back}}' alt='' /></a>
     <span class='person-profile__toolbar-name'>{{person.name}}</span>
     <button type='button' data-share-person aria-label='Поделиться страницей'><img
         src='{{share}}'

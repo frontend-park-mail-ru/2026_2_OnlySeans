@@ -30,6 +30,12 @@ export class FilmPage extends Component {
 
   onRender() {
     document.title = 'Фильм | Frame';
+    if (this.props.searchReturnUrl) {
+      this.insert(
+        'back',
+        new BackLink({ href: this.props.searchReturnUrl, text: 'К результатам поиска' }),
+      );
+    }
     this.#load();
   }
 
@@ -42,14 +48,16 @@ export class FilmPage extends Component {
       load: () => this.#fetch(controller.signal),
       render: ([film, { people, failed }]) => {
         document.title = `${film.title} | Frame`;
-        this.insert(
-          'back',
-          new BackLink(
-            film.isSeries
-              ? { href: '/series', text: 'Сериалы' }
-              : { href: '/films', text: 'Фильмы' },
-          ),
-        );
+        if (!this.props.searchReturnUrl) {
+          this.insert(
+            'back',
+            new BackLink(
+              film.isSeries
+                ? { href: '/series', text: 'Сериалы' }
+                : { href: '/films', text: 'Фильмы' },
+            ),
+          );
+        }
         this.insert('about', new FilmAbout({ film, people, peopleFailed: failed }));
         return new FilmHero({ film });
       },

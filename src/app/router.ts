@@ -8,6 +8,7 @@ export interface PageProps {
   params: Record<string, string>;
   query: URLSearchParams;
   restoreScroll: number | null;
+  searchReturnUrl?: string;
   navigate: Navigate;
   type?: 'movie' | 'series';
   mode?: 'login' | 'register';
@@ -80,7 +81,18 @@ export class Router {
     const isAuth = (pathname: string) => pathname === '/login' || pathname === '/register';
     if (isAuth(location.pathname) && isAuth(target.pathname)) replace = true;
     if (replace) history.replaceState({ framePosition: this.#position }, '', path);
-    else history.pushState({ framePosition: ++this.#position }, '', path);
+    else {
+      const fromSearch =
+        /^\/search\/?$/.test(location.pathname) && /^\/(film|person)\/[^/]+\/?$/.test(target.pathname);
+      history.pushState(
+        {
+          framePosition: ++this.#position,
+          searchReturnUrl: fromSearch ? location.pathname + location.search + location.hash : undefined,
+        },
+        '',
+        path,
+      );
+    }
 
     this.#render({ toTop: !replace && !location.hash });
   }
@@ -131,7 +143,9 @@ export class Router {
     const url = new URL(link.href);
     if (url.origin !== location.origin) return;
     event.preventDefault();
-    this.navigate(`${url.pathname}${url.search}${url.hash}`);
+    const path = url.pathname + url.search + url.hash;
+    if (path === history.state?.searchReturnUrl) history.back();
+    else this.navigate(path);
   }
 
   #match(pathname: string) {
@@ -202,6 +216,7 @@ export class Router {
       params,
       query: new URLSearchParams(location.search),
       restoreScroll,
+      searchReturnUrl: history.state?.searchReturnUrl,
       navigate: this.navigate,
     });
 

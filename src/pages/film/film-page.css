@@ -8,6 +8,9 @@
 .film-page > .back-link {
   display: none;
 }
+.film-page--from-search > .back-link {
+  display: inline-flex;
+}
 .film-page > .empty-state--request-error {
   margin-top: 157px;
 }
