@@ -1,0 +1,10 @@
+<article class="release-card">
+  <a class="release-card__cover skeleton-media" href="{{href}}" data-link aria-label="О фильме «{{title}}»">{{#if poster}}<img src="{{poster}}" data-poster="{{id}}" alt="" loading="lazy" />{{/if}}</a>
+  <div class="release-card__body">
+    {{#if dateText}}<span class="release-card__date">{{dateText}}</span>{{/if}}
+    <a class="release-card__title" href="{{href}}" data-link>{{title}}</a>
+    <p class="release-card__meta">{{meta}}</p>
+    <p class="release-card__desc" data-description="{{id}}">{{description}}</p>
+    {{> releaseReminder}}
+  </div>
+</article>

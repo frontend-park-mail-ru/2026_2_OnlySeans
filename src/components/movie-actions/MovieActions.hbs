@@ -8,7 +8,7 @@
     {{icon "clock"}}
     {{#if wide}}<span class="movie-actions__label">{{watchlaterLabel}}</span>{{/if}}
   </button>
-  <button class="movie-actions__button movie-actions__button--watched" type="button" data-list="watched"
+  <button class="movie-actions__button movie-actions__button--watched" type="button" data-list="watched" {{#if watchedLocked}}disabled{{/if}}
     aria-pressed="{{watched}}" aria-label="{{watchedLabel}}: {{title}}" title="{{watchedLabel}}">
     {{icon "eye"}}
   </button>

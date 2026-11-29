@@ -15,7 +15,7 @@
   font-size: var(--text-heading);
   font-weight: 800;
   line-height: 38px;
-  letter-spacing: -0.5px;
+  letter-spacing: calc(-0.5px + 0.015em);
 }
 
 .section-heading__star {

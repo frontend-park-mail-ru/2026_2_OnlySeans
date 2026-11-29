@@ -1,0 +1,12 @@
+{{#if tiles.length}}
+<div class="genre-tiles">{{#each tiles}}
+  <a class="genre-tile" data-link href="{{href}}" title="{{name}}{{#if detail}} · {{detail}}{{/if}}">
+    {{#if cover}}<picture class="skeleton-media">
+      <img src="{{cover}}" alt="" loading="lazy" decoding="async" />
+    </picture>{{/if}}
+    <span class="genre-tile__text"><strong>{{name}}</strong><small>{{count}}</small></span>
+  </a>{{/each}}
+</div>
+{{else}}
+<div class="genre-message"><p>{{message}}</p>{{#if filtered}}<button type="button" data-reset>Очистить поиск</button>{{/if}}</div>
+{{/if}}

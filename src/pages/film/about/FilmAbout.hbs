@@ -6,7 +6,7 @@
       {{#each details}}
         <div class="film-about__row">
           <dt class="film-about__term">{{term}}</dt>
-          <dd class="film-about__value">{{value}}</dd>
+          <dd class="film-about__value">{{#if genres.length}}{{#each genres}}{{#if href}}<a class="film-about__genre" href="{{href}}" data-link>{{name}}</a>{{else}}{{name}}{{/if}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}{{value}}{{/if}}</dd>
         </div>
       {{/each}}
     </dl>

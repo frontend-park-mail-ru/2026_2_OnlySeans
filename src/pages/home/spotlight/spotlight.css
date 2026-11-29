@@ -41,11 +41,13 @@
   display: grid;
   grid-template-columns: 116px minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
+  align-content: center;
+  column-gap: 24px;
   min-height: 174px;
 }
 
 .spotlight__poster {
+  grid-row: 1 / 3;
   position: relative;
   display: block;
   width: 116px;
@@ -79,7 +81,7 @@
   font-size: var(--text-meta);
   font-weight: 700;
   line-height: 15px;
-  letter-spacing: 1.2px;
+  letter-spacing: calc(1.2px + 0.015em);
   text-transform: uppercase;
 }
 
@@ -89,7 +91,7 @@
   font-size: var(--text-size-26);
   font-weight: 800;
   line-height: 32px;
-  letter-spacing: -0.5px;
+  letter-spacing: calc(-0.5px + 0.015em);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -154,6 +156,14 @@
   background: var(--bg-input);
 }
 
+.spotlight__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  grid-column: 2;
+}
+
 .spotlight__actions {
   position: absolute;
   top: 24px;
@@ -166,8 +176,6 @@
   margin-top: 14px;
   padding: 13px 0 3px;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
 
 .spotlight__rubric {
@@ -229,7 +237,7 @@
   opacity: 0.25;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (--reduced-motion) {
   .spotlight__poster-image {
     transition: none;
   }
@@ -237,4 +245,26 @@
   .spotlight__poster:hover .spotlight__poster-image {
     transform: none;
   }
+}
+
+@media (width <= 1050px) {
+  .spotlight__actions { position: static; }
+  .spotlight__text { padding-right: 0; }
+}
+
+@media (width <= 760px) {
+  .spotlight { padding: 16px; }
+  .spotlight__slide { grid-template-columns: clamp(60px, 21vw, 116px) minmax(0, 1fr); gap: 14px 12px; }
+  .spotlight__poster { grid-row: 1; width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  .spotlight__title { font-size: 20px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+  .spotlight__description { margin-bottom: 0; }
+  .spotlight__controls { grid-column: 1 / -1; justify-content: space-between; gap: 6px; }
+  .spotlight__about { min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 14px; }
+  .spotlight__actions .movie-actions { gap: 4px; }
+  .spotlight__actions .movie-actions__button { width: 44px; height: 44px; }
+  .spotlight__rubric { min-height: 44px; }
+}
+
+@supports (overscroll-behavior-x: contain) {
+  .spotlight__rubrics { overscroll-behavior-x: contain; }
 }

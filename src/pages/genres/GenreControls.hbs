@@ -1,0 +1,22 @@
+<div class="genre-detail__controls">
+  <nav aria-label="Тип произведения">{{#each types}}
+    <a class="genre-control" href="{{href}}" data-genre-type="{{key}}" data-link {{#if active}}aria-current="page"{{/if}}>{{label}}</a>
+  {{/each}}</nav>
+  <div class="genre-detail__selects">
+    <label class="genre-select">
+      <span class="visually-hidden">Год выпуска</span>
+      <select class="genre-control" data-year>
+        <option value="">Год</option>
+        {{#each years}}<option value="{{value}}" {{#if active}}selected{{/if}}>{{value}}</option>{{/each}}
+      </select>
+      {{icon "chevron-down"}}
+    </label>
+    <label class="genre-select">
+      <span class="visually-hidden">Сортировка</span>
+      <select class="genre-control" data-sort>
+        {{#each sorts}}<option value="{{key}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      {{icon "chevron-down"}}
+    </label>
+  </div>
+</div>

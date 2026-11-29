@@ -9,7 +9,7 @@
   font-size: var(--text-meta);
   font-weight: 700;
   line-height: 15px;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-transform: uppercase;
 }
 

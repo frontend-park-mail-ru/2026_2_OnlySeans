@@ -1,0 +1,54 @@
+.mobile-nav { display: none; }
+
+@media (width <= 760px) {
+  .mobile-nav {
+    position: fixed;
+    z-index: 9;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --nav-gap: 2px;
+    gap: var(--nav-gap);
+    height: var(--mobile-nav-height);
+    padding: 5px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-sidebar);
+  }
+
+  .mobile-nav::before {
+    content: '';
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
+    border-radius: 10px;
+    background: var(--euphoria-amber-glow);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(calc(var(--active-section, 0) * (100% + var(--nav-gap))));
+  }
+
+  .mobile-nav:has([aria-current='page'])::before { opacity: 1; }
+  .mobile-nav .mobile-nav__link[aria-current='page'] { background: transparent; }
+
+  .mobile-nav__link {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    justify-items: center;
+    align-content: center;
+    grid-template-rows: 20px 16px;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .mobile-nav__label { white-space: nowrap; }
+  .mobile-nav__icon, .mobile-nav__icon .icon, .mobile-nav__mark { display: block; width: 20px; height: 20px; }
+  .mobile-nav__mark { background: currentColor; mask: url('../../assets/images/logo-mark.svg') center / contain no-repeat; }
+}
+
+@media (width <= 760px) and (prefers-reduced-motion: no-preference) {
+  .mobile-nav::before { transition: transform 220ms ease-out, opacity 160ms ease-out; }
+  .mobile-nav__link { transition: color 160ms ease-out; }
+  html[data-reduce-motion='true'] .mobile-nav::before { transition: none; }
+}

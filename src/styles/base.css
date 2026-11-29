@@ -2,20 +2,13 @@
   box-sizing: border-box;
 }
 
-html {
-  scrollbar-gutter: stable;
-}
-
-html:has(.bare-layout) {
-  scrollbar-gutter: auto;
-}
-
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-main);
   font-size: var(--text-body);
   line-height: 1.6;
+  letter-spacing: 0.035em;
   color: var(--text-main);
 
   background: var(--surface-solid);
@@ -27,6 +20,7 @@ textarea,
 select {
   font-family: inherit;
   font-size: var(--text-control);
+  letter-spacing: inherit;
 }
 
 .visually-hidden {
@@ -34,7 +28,7 @@ select {
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -47,4 +41,26 @@ select {
 
 [data-broken] {
   visibility: hidden;
+}
+
+@supports (scrollbar-gutter: stable) {
+  html:not(:has(.bare-layout)) { scrollbar-gutter: stable; }
+}
+
+/* Preserve horizontal scrolling by touch, keyboard and trackpad. */
+@supports (scrollbar-width: none) {
+  .home-page__collection-grid,
+  .spotlight__rubrics,
+  .watch-later__row,
+  .release-hero__track,
+  .search-page__people--strip,
+  .search-page__tabs,
+  .film-about__similar .movie-grid[data-view='grid'] {
+    scrollbar-width: none;
+  }
+}
+
+::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
 }

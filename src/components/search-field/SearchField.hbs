@@ -1,0 +1,11 @@
+<form class="search-field" role="search" action="/search">
+  <div class="search-field__bar">
+    <button type="submit" aria-label="Найти">{{icon "search"}}</button>
+    <input name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-options"
+      aria-label="Поиск фильмов и людей" placeholder="Фильм, сериал, актёр или режиссёр" autocomplete="off" maxlength="200" enterkeyhint="search" />
+    <button type="button" data-clear aria-label="Очистить запрос" hidden>{{icon "close"}}</button>
+  </div>
+  <div class="search-field__popup" hidden>
+    <div role="listbox" id="search-options" aria-label="Подсказки поиска"></div>
+  </div>
+</form>

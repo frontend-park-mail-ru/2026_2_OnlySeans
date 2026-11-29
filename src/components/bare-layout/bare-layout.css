@@ -1,6 +1,7 @@
-.bare-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
+.app-layout.bare-layout {
+  padding-bottom: var(--mobile-nav-height, 0px);
+}
+
+.bare-layout .app-layout__column {
+  width: 100%;
 }

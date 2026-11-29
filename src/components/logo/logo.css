@@ -23,7 +23,7 @@
 .logo__word {
   font-size: var(--text-size-36);
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: calc(-1px + 0.015em);
   line-height: 1.2;
 }
 

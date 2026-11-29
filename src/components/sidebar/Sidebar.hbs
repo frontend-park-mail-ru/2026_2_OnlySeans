@@ -1,4 +1,5 @@
 <aside class="sidebar" aria-label="Навигация по сайту">
+  <div class="sidebar__brand"><div data-slot="logo"></div></div>
   <div class="sidebar__head">
     <button class="sidebar__toggle" type="button" aria-expanded="{{not collapsed}}"
       aria-label="{{#if collapsed}}Развернуть панель навигации{{else}}Свернуть панель навигации{{/if}}">
@@ -11,7 +12,7 @@
       <div class="sidebar__group">
         <p class="sidebar__caption">{{caption}}</p>
         {{#each links}}
-          <a class="sidebar__link" href="{{href}}" data-link title="{{text}}" {{#if active}}aria-current="page"{{/if}}>
+          <a class="navigation-link sidebar__link" href="{{href}}" data-link title="{{text}}" {{#if active}}aria-current="page"{{/if}}>
             {{icon icon}}
             <span class="sidebar__text">{{text}}</span>
             {{#if count}}<span class="sidebar__count">{{count}}</span>{{/if}}
@@ -20,4 +21,7 @@
       </div>
     {{/each}}
   </nav>
+  <a class="navigation-link sidebar__link sidebar__settings" href="/settings" data-link title="Настройки" {{#if onSettings}}aria-current="page"{{/if}}>
+    {{icon "settings"}}<span class="sidebar__text">Настройки</span>
+  </a>
 </aside>

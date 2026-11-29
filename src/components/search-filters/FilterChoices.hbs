@@ -1,0 +1,11 @@
+<div class="filter-choices">
+  {{#if searchable}}<label class="filter-choices__search"><span class="visually-hidden">{{searchLabel}}</span><input type="search" placeholder="{{searchLabel}}" autocomplete="off" data-choice-search /></label>{{/if}}
+  <div class="filter-choices__grid" role="group" aria-label="{{label}}">
+    {{#each options}}<div class="filter-choice" data-value="{{value}}" data-state="neutral" title="{{label}}">
+      <button type="button" class="filter-choice__include" data-action="include" aria-label="Включить: {{label}}" aria-pressed="false"><img src="{{../includeIcon}}" width="14" height="14" alt="" /></button>
+      <button type="button" class="filter-choice__label" data-action="label" aria-pressed="false">{{label}}</button>
+      <button type="button" class="filter-choice__exclude" data-action="exclude" aria-label="Исключить: {{label}}" aria-pressed="false"><img src="{{../excludeIcon}}" width="14" height="14" alt="" /></button>
+    </div>{{/each}}
+  </div>
+  <p class="filter-choices__empty" hidden>Ничего не найдено</p>
+</div>
