@@ -1,0 +1,99 @@
+.search-page { padding: 32px 0 12px; }
+.search-page > .section-heading { margin-bottom: 8px; }
+.search-page__summary { margin: 8px 0 22px; color: var(--text-muted); }
+.search-page__tools, .search-page__tabs,
+.search-page__results header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-page__results header, .search-page__tools { justify-content: space-between; }
+.search-page__results header { margin-bottom: 14px; }
+.search-page h2 { margin: 0; font-size: 21px; font-weight: 700; }
+.search-page a { color: inherit; text-decoration: none; }
+.search-page button, .search-page select, .search-page input { color: inherit; font: inherit; }
+.search-page button, .search-page summary { cursor: pointer; }
+.search-page .search-page__tabs a,
+.search-page__empty :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 15px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  color: var(--text-main);
+  background: var(--bg-input);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.search-page__tabs a[aria-current='page'] {
+  border-color: var(--border-active);
+  color: var(--euphoria-amber);
+  background: #e6a15c17;
+}
+.search-page .search-page__tabs a[aria-current='page'] { color: var(--on-accent); background: var(--euphoria-amber); }
+.search-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
+.search-page[data-filters='closed'] .search-page__layout { grid-template-columns: minmax(0, 1fr); }
+.search-page__results, .search-page__results-frame { min-width: 0; }
+.search-page__results-frame > .search-page__results { position: sticky; top: 0; }
+@supports (overflow-anchor: none) {
+  .search-page__results-frame { overflow-anchor: none; }
+}
+.search-page__results > section + section { margin-top: 28px; }
+.search-page__results header a, .search-page__recent button { color: var(--euphoria-amber); font-size: 14px; }
+.search-page__recent { margin: 16px 0 28px; }
+.search-page__recent header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.search-page__history-items { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.search-page__recent button { border: 0; background: transparent; }
+.search-page__recent-query { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding-right: 4px; border: 1px solid var(--border-subtle); border-radius: 24px; background: var(--bg-input); }
+.search-page__recent-query > a { min-width: 0; overflow-wrap: anywhere; }
+.search-page__recent .search-page__recent-query a { white-space: normal; border: 0; background: transparent; }
+.search-page__recent-query > button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 12px; border-radius: 50%; }
+.search-page__recent-query > button:hover { color: var(--text-main); background: #ffffff0c; }
+.search-page__recent-query > button:focus-visible { outline: 2px solid var(--euphoria-amber); outline-offset: 2px; }
+.search-page__recent-query svg { width: 16px; height: 16px; }
+.search-page__films { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+.search-page[data-filters='closed'] .search-page__films, .search-page > .search-page__results .search-page__films { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.search-page__people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.search-page__people--strip { display: flex; gap: 16px; overflow-x: auto; }
+.search-page__people--strip .search-person { flex: 0 0 min(268px, 90%); padding: 12px; border-radius: 16px; }
+.search-person { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); }
+.search-person:hover { border-color: var(--border-active); }
+.search-person__photo { position: relative; display: grid; flex: 0 0 64px; place-items: center; height: 64px; overflow: hidden; border-radius: 50%; color: var(--euphoria-amber); background: var(--bg-input); }
+.search-person__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.search-person strong, .search-person small { display: block; overflow-wrap: anywhere; }
+.search-person small { margin-top: 3px; color: var(--text-muted); font-size: 13px; }
+.search-page__empty { padding: 48px 16px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); text-align: center; }
+.search-page__empty > svg { width: 44px; height: 44px; margin: 0 auto 16px; }
+.search-page__empty p { margin: 8px 0 18px; color: var(--text-muted); }
+@media (761px <= width <= 1050px) {
+  .search-page__films, .search-page[data-filters='closed'] .search-page__films,
+  .search-page > .search-page__results .search-page__films { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search-page__layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .search-page__tools { align-items: flex-start; flex-wrap: wrap; }
+}
+@media (761px <= width <= 900px) {
+  .search-page[data-filters='open'] .search-page__films { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width <= 760px) {
+  .search-page { padding-top: 18px; }
+  .search-page__summary { margin: 6px 0 14px; font-size: 14px; }
+  .search-page__tools { display: grid; justify-content: stretch; gap: 12px; }
+  .search-page__tabs { gap: 5px; overflow-x: auto; }
+  .search-page .search-page__tabs a { gap: 2px; padding: 7px 10px; font-size: 13px; }
+  .search-page__layout { display: block; margin-top: 20px; }
+  .search-page__films, .search-page[data-filters='closed'] .search-page__films,
+  .search-page > .search-page__results .search-page__films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .search-page h2 { font-size: 18px; }
+  .search-page__people { grid-template-columns: minmax(0, 1fr); }
+  .search-page__people--strip { display: flex; overflow-x: auto; }
+  .search-page__people--strip .search-person { flex: 0 0 200px; }
+  .search-person__photo { flex-basis: 52px; height: 52px; }
+
+}
+
+@media (width > 760px) {
+  .search-page[data-filters='open'] > .search-page__layout { padding-right: 237px; }
+}

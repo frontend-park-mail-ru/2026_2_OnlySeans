@@ -1,7 +1,8 @@
-<div class="app-layout" data-sidebar-collapsed="{{collapsed}}">
+<div class="app-layout{{#if bare}} bare-layout{{/if}}" data-sidebar-collapsed="{{collapsed}}">
   <div data-slot="sidebar"></div>
   <div class="app-layout__column">
-    <div data-slot="header"></div>
+    {{#unless bare}}<div data-slot="header"></div>{{/unless}}
     <main class="app-layout__content"></main>
   </div>
+  <div data-slot="mobile-nav"></div>
 </div>

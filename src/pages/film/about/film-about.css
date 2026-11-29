@@ -4,6 +4,8 @@
   border-radius: var(--radius-md);
   background: var(--bg-card);
 }
+.film-about__genre { color: inherit; text-decoration-color: var(--border-active); text-underline-offset: 3px; }
+.film-about__genre:hover { color: var(--euphoria-amber); }
 
 .film-about__title {
   margin: 0;
@@ -39,5 +41,22 @@
 }
 
 .film-about__similar {
+  min-width: 0;
   margin-top: 40px;
 }
+
+@media (width <= 600px) {
+  .film-about__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .film-about__value { overflow-wrap: anywhere; }
+}
+
+.film-about__similar .movie-grid[data-view='grid'] {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(144px, 17%, 208px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 12px;
+}
+.film-about__similar .movie-grid > * { scroll-snap-align: start; }

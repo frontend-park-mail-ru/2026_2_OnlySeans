@@ -7,8 +7,8 @@
             {{#each tiles}}
               <div class="auth-scene__tile">
                 {{#each this}}
-                  <figure class="auth-scene__frame">
-                    <img class="auth-scene__poster" src="{{src}}" width="182" height="324" alt="" title="{{title}}" draggable="false" />
+                  <figure class="auth-scene__frame skeleton-media">
+                    {{#if loading}}<span class="auth-scene__poster skeleton__shape"></span>{{else}}<img class="auth-scene__poster" src="{{src}}" width="182" height="324" alt="" title="{{title}}" draggable="false" />{{/if}}
                     <figcaption class="auth-scene__caption"><span>FRAME · 35MM</span><span>{{code}}</span></figcaption>
                   </figure>
                 {{/each}}

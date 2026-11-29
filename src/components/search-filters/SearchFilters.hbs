@@ -1,0 +1,50 @@
+<aside class="search-filters" id="search-filters" aria-label="Фильтры поиска" data-open="false">
+  <div class="search-filters__menu" role="group" aria-label="Группы фильтров">
+    {{#each groups}}<button type="button" data-group="{{key}}" aria-expanded="false" aria-controls="filter-section-{{key}}"><span>{{label}}</span><small data-summary="{{key}}">{{summary}}</small></button>{{/each}}
+    <button type="button" class="search-filters__reset-all" data-reset-all>Сбросить фильтры</button>
+  </div>
+  <dialog class="search-filters__sheet" tabindex="-1">
+    <div class="search-filters__grip">
+      <div class="search-filters__handle" aria-hidden="true"></div>
+      <header class="search-filters__header"><h2 id="search-filters-title">Фильтры<span data-active-count></span></h2><button type="button" data-filter-close aria-label="Закрыть фильтры"><img src="{{closeIcon}}" width="24" height="24" alt="" /></button></header>
+    </div>
+    <div class="search-filters__scroll">
+      {{#unless people}}
+      <section class="filter-section" id="filter-section-genres" data-section="genres" aria-labelledby="filter-title-genres">
+        <header><h3 id="filter-title-genres">Жанры</h3><small class="filter-section__touch-hint">Нажатие: + → ⦸ → снять</small><button type="button" data-group-reset="genres" class="filter-section__mobile-reset">Сбросить</button></header>
+        <div data-facet-slot="genres"></div><p class="filter-section__dictionary-status" data-genres-status role="status"></p>
+        <div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="genres">Сбросить</button><label><input type="checkbox" data-mode="genre_mode" /> Хотя бы один из жанров</label></div>
+      </section>
+      <section class="filter-section" id="filter-section-countries" data-section="countries" aria-labelledby="filter-title-countries">
+        <header><h3 id="filter-title-countries">Страны</h3><button type="button" data-group-reset="countries" class="filter-section__mobile-reset">Сбросить</button></header>
+        <div data-facet-slot="countries"></div>
+        <div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="countries">Сбросить</button><label><input type="checkbox" data-mode="country_mode" /> Только совместного производства</label></div>
+      </section>
+      <section class="filter-section" id="filter-section-year" data-section="year" aria-labelledby="filter-title-year"><header><h3 id="filter-title-year">Год выпуска</h3><button type="button" data-group-reset="year" class="filter-section__mobile-reset">Сбросить</button></header><div data-range-slot="year"></div><div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="year">Сбросить</button></div></section>
+      <section class="filter-section" id="filter-section-rating" data-section="rating" aria-labelledby="filter-title-rating"><header><h3 id="filter-title-rating">Рейтинг</h3><button type="button" data-group-reset="rating" class="filter-section__mobile-reset">Сбросить</button></header><div data-range-slot="rating"></div><div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="rating">Сбросить</button></div></section>
+      <section class="filter-section" id="filter-section-age" data-section="age" aria-labelledby="filter-title-age">
+        <header><h3 id="filter-title-age">Возрастная категория</h3><button type="button" data-group-reset="age" class="filter-section__mobile-reset">Сбросить</button></header>
+        <div class="filter-ages" role="group" aria-label="Возрастная категория">{{#each ages}}<button type="button" data-age="{{this}}" aria-pressed="false">{{this}}+</button>{{/each}}</div>
+        <p class="filter-age-policy" data-age-policy hidden><img src="{{lockIcon}}" width="14" height="14" alt="" /><span>18+ скрыто в настройках профиля</span><a href="/profile?edit=1#profile-content" data-link>Изменить</a></p>
+        <div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="age">Сбросить</button></div>
+      </section>
+      <section class="filter-section" id="filter-section-advanced" data-section="advanced" aria-labelledby="filter-title-advanced">
+        <header><h3 id="filter-title-advanced">Мои списки</h3><button type="button" data-group-reset="advanced" class="filter-section__mobile-reset">Сбросить</button></header>
+        <p class="filter-library-guest" data-library-guest><a href="{{loginHref}}" data-link>Войдите</a>, чтобы фильтровать по своим спискам.</p>
+        <div class="filter-library">{{#each lists}}<fieldset data-library-group><legend>{{label}}</legend><div class="filter-library__modes">
+          <label><input type="radio" name="{{key}}" value="all" data-library="{{key}}" /><span>Все</span></label>
+          <label><input type="radio" name="{{key}}" value="hide" data-library="{{key}}" /><span>Скрыть</span></label>
+          <label><input type="radio" name="{{key}}" value="only" data-library="{{key}}" /><span>Только</span></label>
+        </div></fieldset>{{/each}}</div>
+        <label class="filter-match"><input type="checkbox" data-title-only /> Искать только по названию</label>
+        <div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="advanced">Сбросить</button></div>
+      </section>
+      {{else}}
+      <section class="filter-section" id="filter-section-roles" data-section="roles" aria-labelledby="filter-title-roles"><header><h3 id="filter-title-roles">Профессия</h3></header><div data-facet-slot="roles"></div><div class="filter-section__footer"><span data-result-count>Найдено: …</span><button type="button" data-group-reset="roles">Сбросить</button></div></section>
+      {{/unless}}
+      <section class="filter-section" id="filter-section-sort" data-section="sort" aria-labelledby="filter-title-sort"><header><h3 id="filter-title-sort">Сортировка</h3></header><div class="filter-sort" role="group" aria-label="Сортировка результатов">{{#each sorts}}<button type="button" data-order="{{value}}" aria-pressed="false"><span>{{label}}</span><img src="{{../checkIcon}}" width="16" height="16" alt="" /></button>{{/each}}</div></section>
+    </div>
+    <p class="search-filters__error" data-filter-error role="status" hidden></p><button type="button" data-preview-retry hidden>Повторить подсчёт</button>
+    <footer class="search-filters__apply-bar"><button type="button" data-reset-all>Сбросить</button><button type="button" data-filter-apply>Показать<span data-preview-count></span></button></footer>
+  </dialog>
+</aside>

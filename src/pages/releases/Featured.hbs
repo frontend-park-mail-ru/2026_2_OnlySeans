@@ -1,0 +1,23 @@
+{{#if slides.length}}
+<section class="release-hero" aria-label="Ближайшие премьеры">
+  <div class="release-hero__track" data-hero-track tabindex="0" aria-label="Лента ближайших премьер">
+  {{#each slides}}
+  <article class="release-hero__slide" data-hero-slide="{{index}}" aria-label="{{position}} из {{../total}}">
+  {{#if poster}}<img class="release-hero__back" src="{{poster}}" data-poster="{{id}}" alt="" />{{/if}}
+  <div class="release-hero__copy">
+    <span class="release-hero__date"><i aria-hidden="true"></i>{{dateText}}</span>
+    <h2>{{title}}</h2><p class="release-hero__meta">{{meta}}</p>
+    <p class="release-hero__desc" data-description="{{id}}">{{description}}</p>
+    <div class="release-hero__actions">{{> releaseReminder}}<a class="release-pill" href="{{href}}" data-link>Подробнее</a></div>
+  </div>
+  <a class="release-hero__poster skeleton-media" href="{{href}}" data-link aria-label="О фильме «{{title}}»">{{#if poster}}<img src="{{poster}}" data-poster="{{id}}" alt="" />{{/if}}</a>
+  </article>
+  {{/each}}
+  </div>
+  {{#if multiple}}
+  <div class="release-hero__thumbs">{{#each slides}}<button type="button" class="skeleton-media" data-slide="{{index}}" aria-label="{{title}}" aria-pressed="{{active}}">{{#if poster}}<img src="{{poster}}" data-poster="{{id}}" alt="" />{{else}}{{title}}{{/if}}</button>{{/each}}</div>
+  <div class="release-hero__controls"><button type="button" data-step="-1" aria-label="Предыдущая премьера"></button>
+    {{#each slides}}<button type="button" class="release-hero__dot" data-slide="{{index}}" aria-label="Показать «{{title}}»" aria-pressed="{{active}}"></button>{{/each}}
+    <small><span data-hero-position>{{position}}</span> / {{total}}</small><button type="button" data-step="1" aria-label="Следующая премьера"></button>
+  </div>{{/if}}
+</section>{{/if}}

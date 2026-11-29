@@ -1,0 +1,19 @@
+{{#if loginRequired}}
+<div class="search-page__empty" role="status"><h2>Войдите, чтобы искать в своих списках</h2><p>Личные фильтры доступны после входа.</p><a href="{{loginHref}}" data-link>Войти</a></div>
+{{else if error}}
+<div class="search-page__empty" role="alert"><h2>Не удалось загрузить результаты</h2><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" data-retry>Повторить</button></div>
+{{else if empty}}
+<div class="search-page__empty">{{icon "search"}}<h2>Ничего не нашлось</h2><p>Попробуйте другое название, имя или измените фильтры.</p>
+  <div>{{#if filtered}}<a href="{{reset}}" data-link>Сбросить фильтры</a>{{/if}} {{#unless catalog}}<a href="/search" data-link>Очистить запрос</a>{{/unless}}</div>
+</div>
+{{else}}
+{{#if people.length}}<section><header><h2>Люди</h2>{{#if allPeople}}<a href="{{allPeople}}" data-link>Все люди →</a>{{/if}}</header>
+{{#if virtualPeople}}<div data-slot="people"></div>{{else}}
+<div class="search-page__people {{#if allPeople}}search-page__people--strip{{/if}}">
+  {{#each people}}<a class="search-person" href="{{href}}" data-link>
+    <span class="search-person__photo skeleton-media"><span>{{initials name}}</span>{{#if photo}}<img src="{{photo}}" alt="" loading="lazy" />{{/if}}</span>
+    <span><strong>{{name}}</strong><small>{{roles}}</small>{{#if works}}<small>{{works}}</small>{{/if}}</span>
+  </a>{{/each}}
+</div>{{/if}}</section>{{/if}}
+{{#if filmTitle}}<section>{{#unless hideFilmTitle}}<header><h2>{{filmTitle}}</h2></header>{{/unless}}<div data-slot="films"></div></section>{{/if}}
+{{/if}}

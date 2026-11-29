@@ -1,0 +1,6 @@
+{{#if films.length}}
+<div class="genre-films"><div data-slot="grid"></div></div>
+{{else}}<div class="genre-message"><h2>{{title}}</h2><p>{{message}}</p>
+{{#if retry}}<button class="genre-control" type="button" data-retry>Повторить</button>{{/if}}
+{{#if href}}<a class="genre-control" data-link href="{{href}}">{{action}}</a>{{/if}}
+</div>{{/if}}

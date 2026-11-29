@@ -40,7 +40,7 @@
   color: var(--euphoria-amber);
   font-size: var(--text-meta);
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-transform: uppercase;
 }
 
@@ -49,7 +49,7 @@
   font-size: clamp(30px, 3.4vw, 46px);
   font-weight: 650;
   line-height: 1.16;
-  letter-spacing: -1px;
+  letter-spacing: calc(-1px + 0.015em);
   overflow-wrap: anywhere;
 }
 
@@ -89,10 +89,22 @@
   border-radius: var(--radius-md);
   background: var(--bg-card);
   line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .person-profile__works {
   display: grid;
   gap: 32px;
   margin-top: 40px;
+}
+
+@media (width <= 900px) {
+  .person-profile__hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; }
+  .person-profile__photo { width: min(42%, 160px); }
+}
+
+@media (width <= 600px) {
+  .person-profile__fact { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .person-profile__value { overflow-wrap: anywhere; }
 }

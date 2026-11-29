@@ -1,0 +1,55 @@
+/* Theme tokens are shared by the settings preview and the rest of the application. */
+html[data-theme] {
+  color-scheme: dark;
+  --appearance-canvas: var(--theme-backdrop);
+  --panel-rgb: 16 18 26;
+  --bg-card: rgb(var(--panel-rgb) / var(--panel-opacity));
+  --euphoria-amber: var(--theme-accent);
+  --euphoria-amber-glow: color-mix(in srgb, var(--euphoria-amber) 19%, transparent);
+  --border-active: color-mix(in srgb, var(--euphoria-amber) 52%, transparent);
+  --border-subtle: color-mix(in srgb, var(--euphoria-amber) 16%, transparent);
+  --appearance-divider: color-mix(in srgb, var(--text-main) 8%, transparent);
+}
+html[data-background='graphite'] { --appearance-canvas: var(--surface-solid); }
+html[data-theme='light'] {
+  color-scheme: light;
+  --appearance-canvas: color-mix(in srgb, var(--theme-backdrop) 8%, #fffdf8);
+  --panel-rgb: 255 255 255;
+  --surface-solid: #f6f3ed;
+  --surface-sidebar: #faf7f2;
+  --surface-poster: #dfdad4;
+  --bg-dark: #eeeae4;
+  --bg-input: #2923330c;
+  --text-main: #28232e;
+  --text-muted: #61596c;
+  --euphoria-amber: color-mix(in srgb, var(--theme-accent) 52%, #321d13);
+  --on-accent: #fff;
+  --surface-hero: linear-gradient(139deg,#e3d5c6,#f4ece5 65%,#d7e2ec);
+}
+html[data-text-size='small'] { --type-scale: .9; }
+html[data-text-size='large'] { --type-scale: 1.16; }
+html:is([data-text-size='small'],[data-text-size='large']) {
+  --text-meta: calc(15px * var(--type-scale));
+  --text-body: calc(17px * var(--type-scale));
+  --text-small: calc(16px * var(--type-scale));
+  --text-control: calc(16px * var(--type-scale));
+  --text-title: calc(20px * var(--type-scale));
+  --text-large: calc(24px * var(--type-scale));
+  --text-heading: calc(28px * var(--type-scale));
+}
+html[data-theme] .app-layout { background-color: var(--appearance-canvas); }
+html[data-background='coraline'] .app-layout {
+  background: linear-gradient(to right,var(--appearance-canvas) 3%,transparent 88%) top right / min(100%, 880px) 460px no-repeat,
+    linear-gradient(to top,var(--appearance-canvas),transparent 85%) top right / min(100%, 880px) 460px no-repeat,
+    url('../assets/appearance/coraline-header.webp') top right / min(100%, 880px) 460px no-repeat var(--appearance-canvas);
+}
+html[data-grain='false'] :is(.app-layout,.sidebar)::before { opacity: 0; }
+html[data-compact='true'] .movie-grid[data-view='grid'] { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 16px 10px; }
+@media (max-width: 1024px) { html[data-compact='true'] .movie-grid[data-view='grid'] { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 760px) { html[data-compact='true'] .movie-grid[data-view='grid'] { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+/* eslint-disable css/no-important -- The device accessibility preference must override component animations. */
+html[data-reduce-motion='true'] *, html[data-reduce-motion='true'] *::before, html[data-reduce-motion='true'] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+/* eslint-enable css/no-important */
+html[data-reduce-motion='true'] .movie-card__link:hover .movie-card__poster { transform: none; }

@@ -1,61 +1,51 @@
 <div class="profile-page">
     <div class="profile-page__content">
-        <div class="profile-page__avatar">
-            <span data-profile-avatar-placeholder aria-hidden="true">—</span>
-            <img data-profile-avatar-image alt="Фото профиля" width="144" height="144" hidden>
-        </div>
-
         <div data-profile-view>
             <section class="profile-page__hero" aria-labelledby="profile-title">
+                <div class="profile-page__avatar skeleton-media">
+                    <span data-profile-avatar-placeholder aria-hidden="true">–</span>
+                    <img data-profile-avatar-image alt="Фото профиля" width="144" height="144" hidden>
+                </div>
+
                 <div class="profile-page__intro">
-                    <p class="profile-page__eyebrow" data-profile-since>Профиль · Frame</p>
-                    <h1 id="profile-title" data-profile-username>—</h1>
-                    <p class="profile-page__email" data-profile-email>—</p>
-                    <div class="profile-page__buttons">
-                        <button class="button profile-page__button" type="button" data-profile-edit>Редактировать</button>
-                        <button class="button button--secondary profile-page__button" type="button" data-profile-logout>Выйти</button>
-                    </div>
+                    <p class="profile-page__eyebrow">Моё кино</p>
+                    <h1 id="profile-title" data-profile-username></h1>
+                    <p class="profile-page__identity"><span data-profile-handle></span> <span data-profile-since></span></p>
                 </div>
-
-                <div class="profile-page__slate">
-                    <div class="profile-page__slate-arm profile-page__slate-arm--top" aria-hidden="true"></div>
-                    <div class="profile-page__slate-arm profile-page__slate-arm--bottom" aria-hidden="true"></div>
-                    <dl class="profile-page__slate-board">
-                        <div class="profile-page__slate-row profile-page__slate-row--wide">
-                            <dt>Режиссёр</dt>
-                            <dd data-profile-director>—</dd>
-                        </div>
-                        <div class="profile-page__slate-row"><dt>Оценок</dt><dd data-profile-rating-total>—</dd></div>
-                        <div class="profile-page__slate-row"><dt>Отзывов</dt><dd data-profile-review-total>—</dd></div>
-                        <div class="profile-page__slate-row"><dt>Избранное</dt><dd data-profile-favorite-total>—</dd></div>
-                        <div class="profile-page__slate-row profile-page__slate-row--wide">
-                            <dt>Дата</dt>
-                            <dd data-profile-date>—</dd>
-                        </div>
-                    </dl>
+                <div class="profile-page__actions">
+                    <button class="button profile-page__button" type="button" data-profile-edit>Редактировать</button>
                 </div>
             </section>
-
-            <section class="profile-page__favorites" aria-labelledby="profile-favorites-title">
-                <div class="profile-page__section-heading">
-                    <h2 id="profile-favorites-title">Избранное</h2>
-                    <span data-profile-favorite-count></span>
+            <nav class="profile-page__stats" aria-label="Моё кино">
+                <a class="profile-stat" href="/watched" data-link>{{icon "eye"}}<b data-profile-watched-total>–</b><span>Просмотрено</span></a>
+                <a class="profile-stat" href="/favorites" data-link>{{icon "heart"}}<b data-profile-favorite-total>–</b><span>Избранное</span></a>
+                <a class="profile-stat" href="/watch-later" data-link>{{icon "clock"}}<b data-profile-later-total>–</b><span>Смотреть позже</span></a>
+                <a class="profile-stat" href="#profile-ratings">{{icon "star"}}<b data-profile-rating-total>–</b><span>Оценки</span></a>
+                <a class="profile-stat" href="#profile-reviews">{{icon "edit"}}<b data-profile-review-total>–</b><span>Отзывы</span></a>
+            </nav>
+            <p data-profile-library-status role="status"></p>
+            <section id="profile-watched" class="profile-page__section"><div class="profile-page__section-heading"><h2>Недавно просмотрено</h2>
+                    <a href="/watched" data-link>Все →</a>
                 </div>
-                <p data-profile-library-status role="status">Загружаем списки…</p>
-                <div class="profile-page__film-grid" data-profile-favorites-list></div>
-                <div class="profile-page__empty" data-profile-favorites-empty hidden>
-                    <img src="/src/assets/profile/spark-empty.svg" alt="" width="36" height="36">
-                    <h3>В избранном пока пусто</h3>
-                    <p>Нажмите «В избранное» у фильма в каталоге — он появится здесь.</p>
-                    <a class="button button--secondary profile-page__button" href="/films" data-link>К каталогу</a>
+                <div class="profile-page__film-grid" data-profile-watched-list></div>
+            </section>
+            <section id="profile-reviews" class="profile-page__section"><div class="profile-page__section-heading"><h2>Мои отзывы</h2>
                 </div>
+                <div class="profile-page__entries" data-profile-reviews-list></div>
             </section>
-            <section class="profile-page__ratings" data-profile-ratings hidden aria-labelledby="profile-ratings-title">
-                <div class="profile-page__section-heading"><h2 id="profile-ratings-title">Мои оценки</h2><span data-profile-rating-count></span></div>
-                <div data-profile-ratings-list></div>
+            <section id="profile-later" class="profile-page__section"><div class="profile-page__section-heading"><h2>Смотреть позже</h2>
+                    <a href="/watch-later" data-link>Все →</a>
+                </div>
+                <div class="profile-page__film-grid" data-profile-later-list></div>
             </section>
+            <section id="profile-ratings" class="profile-page__section"><div class="profile-page__section-heading"><h2>Мои оценки</h2>
+                </div>
+                <div class="profile-page__entries" data-profile-ratings-list></div>
+            </section>
+            <div class="profile-page__danger">
+                <button class="profile-page__signout" type="button" data-profile-logout>Выйти из аккаунта</button>
+            </div>
         </div>
-
         <section class="profile-page__settings" aria-labelledby="profile-settings-title">
             <div class="profile-page__section-heading">
                 <h1 id="profile-settings-title">Настройки профиля</h1>
@@ -67,7 +57,7 @@
                     <div class="profile-page__form-grid">
                         <div class="profile-page__photo">
                             <label class="profile-page__photo-control" for="profile-avatar">
-                                <span>Сменить фото</span>
+                                <span class="profile-page__photo-label">Сменить фото</span>
                                 <input id="profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png" aria-describedby="profile-avatar-hint">
                             </label>
                             <p id="profile-avatar-hint" aria-live="polite">PNG или JPEG до 5 МБ</p>
@@ -125,6 +115,11 @@
                     <p class="profile-page__status" data-profile-password-status role="status"></p>
                 </form>
             </div>
+            <section class="profile-page__card profile-page__content-settings" id="profile-content">
+                <h2>Контент</h2>
+                <label><input type="checkbox" data-hide-adult-search /> Скрывать фильмы 18+ в поиске и каталоге</label>
+                <p>Возрастная категория 18+ будет недоступна в фильтрах.</p>
+            </section>
         </section>
     </div>
 </div>

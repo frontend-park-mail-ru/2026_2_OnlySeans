@@ -1,0 +1,102 @@
+import { shortDashes } from '../../core/format.js';
+import type { Profile, ProfileFilm } from '../../api/profile.js';
+import { assetUrl } from '../../api/http.js';
+import { ensureLibrary } from '../../services/library.js';
+import { filmsByIds } from '../../services/catalog.js';
+
+const node = <Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className?: string, text: string | number = '') => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = String(text);
+  return element;
+};
+
+const filmLink = (film: ProfileFilm, className: string) => {
+  const link = node('a', className);
+  link.href = '/film/' + encodeURIComponent(film.id);
+  link.dataset.link = '';
+  return link;
+};
+
+function cover(film: ProfileFilm) {
+  const poster = node('div', 'profile-page__poster');
+  if (film.poster) {
+    const image = node('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = assetUrl(film.poster);
+    image.addEventListener('error', () => image.remove(), { once: true });
+    poster.append(image);
+  }
+  return poster;
+}
+
+function favoriteTile(film: ProfileFilm) {
+  const tile = filmLink(film, 'profile-page__tile');
+  const poster = cover(film);
+  const badges = node('div', 'profile-page__poster-badges');
+  if (film.average) badges.append(node('span', '', '★ ' + film.average.toFixed(1)));
+  if (film.age_limit != null) badges.append(node('span', '', film.age_limit + '+'));
+  poster.append(badges);
+  tile.append(
+    poster,
+    node('h3', '', film.title),
+    node('p', '', [film.year, film.genres].filter(Boolean).join(' · '))
+  );
+  return tile;
+}
+
+function ratingRow(film: ProfileFilm) {
+  const row = filmLink(film, 'profile-page__rating');
+  const info = node('div', 'profile-page__rating-info');
+  info.append(
+    node('h3', '', film.title),
+    node('p', '', [film.type === 'series' ? 'Сериал' : 'Фильм', film.genres]
+      .filter(Boolean).join(' · '))
+  );
+  const score = node(
+    'span',
+    'profile-page__rating-score',
+    'Моя ' + film.score + (film.average ? ' · ★ ' + film.average.toFixed(1) : '') + '　→'
+  );
+  row.append(node('span', 'profile-page__rating-year', film.year), cover(film), info, score);
+  return row;
+}
+
+/** Renders account totals and resolves only the posters visible in the two profile shelves. */
+export async function renderProfileLibrary(page: HTMLElement, profile: Profile, signal: AbortSignal) {
+  const { user, favorites, ratings, reviews, latest_review: latest } = profile;
+  const lists = await ensureLibrary();
+  if (signal.aborted) return;
+  const date = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(user.created_at));
+  page.querySelector('[data-profile-since]').textContent = 'На Frame с ' + date;
+  const totals = { watched: lists.watched.length, favorite: favorites.length, later: lists.watchlater.length, rating: ratings.length, review: reviews };
+  for (const [key, count] of Object.entries(totals)) page.querySelector('[data-profile-' + key + '-total]').textContent = String(count);
+  const ratingsList = page.querySelector('[data-profile-ratings-list]');
+  ratingsList.replaceChildren(...ratings.map(ratingRow));
+  if (!ratings.length) ratingsList.textContent = 'Вы пока не оценили фильмы.';
+  const reviewList = page.querySelector('[data-profile-reviews-list]');
+  if (latest) {
+    const card = node('article', 'profile-page__review');
+    const link = node('a', '', latest.film_title);
+    link.href = '/film/' + latest.film_id;
+    link.dataset.link = '';
+    card.append(link, node('p', 'profile-page__byline', user.username + (latest.score ? ' · ★ ' + latest.score : '')),
+      node('h3', '', shortDashes(latest.title)), node('p', '', shortDashes(latest.content)));
+    reviewList.replaceChildren(card);
+  } else reviewList.textContent = reviews ? 'Отзывы доступны в карточках фильмов.' : 'Вы пока не оставили отзывов.';
+  const shelves = [
+    { key: 'watched', ids: lists.watched.slice(0, 5), empty: 'Здесь появятся фильмы, которые вы отметите как просмотренные.' },
+    { key: 'later', ids: lists.watchlater.slice(0, 5), empty: 'Сохраните фильм на потом, и он появится здесь.' },
+  ];
+  const films = await filmsByIds([...new Set(shelves.flatMap(shelf => shelf.ids))], signal);
+  if (signal.aborted) return;
+  const byId = new Map(films.map(film => [film.id, film]));
+  for (const { key, ids, empty } of shelves) {
+    const list = page.querySelector('[data-profile-' + key + '-list]');
+    list.replaceChildren(...ids.map(id => byId.get(id)).filter(Boolean).map(film => favoriteTile({
+      ...film, genres: film.genres.join(' · '), age_limit: film.ageLimit, average: 0,
+    })));
+    if (!list.childElementCount) list.append(node('p', 'profile-page__shelf-empty', empty));
+  }
+}

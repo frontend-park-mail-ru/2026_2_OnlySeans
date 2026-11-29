@@ -1,0 +1,15 @@
+<div class="filter-range">
+  <div class="filter-range__values">
+    <label><span class="visually-hidden">{{label}}: от</span><input type="number" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="low" data-number /></label>
+    <span aria-hidden="true">–</span>
+    <label><span class="visually-hidden">{{label}}: до</span><input type="number" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="high" data-number /></label>
+  </div>
+  <div class="filter-range__track" data-track>
+    <span class="filter-range__rail" aria-hidden="true"></span><span class="filter-range__selected" aria-hidden="true"></span>
+    <input type="range" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="low" data-slider aria-label="{{label}}: нижняя граница" />
+    <input type="range" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="high" data-slider aria-label="{{label}}: верхняя граница" />
+  </div>
+  <div class="filter-range__presets" role="group" aria-label="{{label}}: быстрый выбор">{{#each presets}}
+    <button type="button" data-low="{{low}}" data-high="{{high}}" aria-pressed="false">{{label}}</button>
+  {{/each}}</div>
+</div>

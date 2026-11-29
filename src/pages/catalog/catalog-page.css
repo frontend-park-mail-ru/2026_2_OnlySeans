@@ -1,3 +1,26 @@
 .catalog-page {
   padding-top: 32px;
 }
+
+.catalog-page__sections > a:not(.catalog-page__genres) { display: none; }
+
+@media (width <= 760px) {
+  .catalog-page__sections {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+  }
+
+  .catalog-page__sections .catalog-page__genres { margin: 0; }
+  .catalog-page__sections > a:not(.catalog-page__genres) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .catalog-page__sections a[aria-current] { color: var(--euphoria-amber); }
+}

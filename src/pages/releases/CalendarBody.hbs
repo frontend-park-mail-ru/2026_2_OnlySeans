@@ -1,0 +1,21 @@
+{{#if offline}}<p class="releases__status">Показано сохранённое расписание. Данные могут быть неактуальными. <button type="button" class="release-pill" data-retry>Обновить</button></p>{{/if}}
+{{#if error}}
+<div class="release-empty" role="alert"><h2>Не удалось загрузить календарь</h2><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" class="release-pill release-pill--primary" data-retry>Повторить</button></div>
+{{else if empty}}
+<div class="release-empty"><i class="release-empty__icon" aria-hidden="true"></i><h2>{{emptyTitle}}</h2><p>Расписание пополняется. Можно посмотреть релизы за другой месяц.</p><button type="button" class="release-pill release-pill--primary" data-pick>Выбрать месяц</button></div>
+{{else if list}}
+<div class="release-list">{{#each groups}}<section><h2>{{label}} <small>{{weekday}}</small></h2>{{#each items}}{{> releaseCard}}{{/each}}</section>{{/each}}</div>
+{{else}}
+<div class="release-grid" aria-label="{{monthTitle}}">
+  {{#each weekdays}}<span class="release-grid__weekday">{{this}}</span>{{/each}}
+  {{#each days}}
+    {{#if count}}
+      <button type="button" class="release-grid__day release-grid__day--event" data-day="{{iso}}" aria-haspopup="dialog" aria-label="{{label}}">
+        <span class="release-grid__number">{{day}}</span>
+        <span class="release-grid__preview skeleton-media">{{#if poster}}<img src="{{poster}}" data-poster="{{id}}" alt="" loading="lazy" />{{/if}}<span>{{title}}</span></span>
+        {{#if more}}<small>+{{more}}</small>{{/if}}
+      </button>
+    {{else}}<div class="release-grid__day {{#unless inMonth}}release-grid__day--outside{{/unless}}"><span>{{day}}</span></div>{{/if}}
+  {{/each}}
+</div>
+{{/if}}

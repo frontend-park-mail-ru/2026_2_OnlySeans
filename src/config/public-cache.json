@@ -1,0 +1,6 @@
+{
+  "name": "onlyseans-public-v1",
+  "limit": 400,
+  "apiPattern": "^/api/(?:genres|releases(?:/featured)?|search/(?:films|persons|suggest)|films(?:/\\d+(?:/(?:people|rating|reviews|poster))?)?|people/\\d+|collections(?:/\\d+(?:/ratings)?)?)$",
+  "imagePattern": "^/(?:static/(?:posters|persons|people)/|(?:static|avatars)/catalog-drive/(?:posters|people)/)"
+}
