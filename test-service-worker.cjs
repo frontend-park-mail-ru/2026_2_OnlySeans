@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 async function testServiceWorker() {
   const source = fs.readFileSync('dist/service-worker.js', 'utf8');
   assert(!source.includes('__PRECACHE_URLS__'));
+  assert(!source.includes('__PUBLIC_CACHE_POLICY__'));
   assert(!fs.existsSync('dist/offline.html'));
 
   const events = {};
@@ -55,10 +56,12 @@ async function testServiceWorker() {
     fetch: async (request, options) => {
       lastFetch = { request, options };
       if (offline) throw new Error('offline');
-      const api = new URL(request.url).pathname.startsWith('/api/');
+      const pathname = new URL(request.url).pathname;
+      const api = pathname.startsWith('/api/');
+      const image = /^\/(?:static|avatars)\/catalog-drive\/(?:posters|people)\//.test(pathname);
       return new Response(api ? JSON.stringify({ url: request.url }) : 'network', {
         status: responseStatus,
-        headers: { 'Content-Type': api ? 'application/json' : 'text/html' },
+        headers: { 'Content-Type': api ? 'application/json' : image ? 'image/jpeg' : 'text/html' },
       });
     },
   };
@@ -96,13 +99,20 @@ async function testServiceWorker() {
   assert.equal(await request('/api/authorised'), undefined);
   assert.equal(await request('/api/films/1/rating/me'), undefined);
   assert.equal(await request('/avatars/image.jpg'), undefined);
+  assert.equal(await request('/avatars/users/private-avatar.jpg'), undefined);
   assert.equal(await request('/api/films/1/rating', 'PUT'), undefined);
   assert.equal(await request('https://other.test/api/films'), undefined);
   assert.equal(await (await request('/profile', 'GET', 'navigate')).text(), 'network');
 
   const publicPaths = ['/api/films?limit=100', '/api/films/1', '/api/people/2',
-    '/api/films/1/people', '/api/films/1/reviews?offset=0', '/api/films/1/rating'];
+    '/api/films/1/people', '/api/films/1/reviews?offset=0', '/api/films/1/rating',
+    '/api/genres', '/api/releases?region=russia', '/api/releases/featured', '/api/search/films?q=example'];
   for (const path of publicPaths) {
+    assert.equal((await request(path)).status, 200);
+    assert.equal(lastFetch.options.credentials, 'omit');
+  }
+  const catalogueImages = ['/static/catalog-drive/people/nm0000001.jpg', '/avatars/catalog-drive/posters/tt0000001.jpg'];
+  for (const path of catalogueImages) {
     assert.equal((await request(path)).status, 200);
     assert.equal(lastFetch.options.credentials, 'omit');
   }
@@ -135,6 +145,7 @@ async function testServiceWorker() {
   for (const path of publicPaths) {
     assert.deepEqual(await (await request(path)).json(), { url: origin + path });
   }
+  for (const path of catalogueImages) assert.equal(await (await request(path)).text(), 'network');
   assert.equal((await request('/api/films?limit=10')).status, 503);
   assert.equal((await request(publicPaths[4], 'GET', 'cors', { 'X-Frame-Fresh': '1' })).status, 503);
 

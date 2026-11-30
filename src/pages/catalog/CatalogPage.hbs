@@ -1,3 +1,9 @@
 <div class="catalog-page">
+  <nav class="catalog-page__sections" aria-label="Разделы каталога">
+    <a class="catalog-page__genres" href="/genres" data-link>{{icon "genre-tag"}} Жанры</a>
+    <a href="/films" data-link {{#if movies}}aria-current="page"{{/if}}>Фильмы</a>
+    <a href="/series" data-link {{#unless movies}}aria-current="page"{{/unless}}>Сериалы</a>
+    <a href="/collections" data-link>Подборки</a>
+  </nav>
   <div data-slot="feed"></div>
 </div>

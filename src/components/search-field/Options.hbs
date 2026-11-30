@@ -1,0 +1,15 @@
+{{#if message}}<p class="search-field__message">{{message}}</p>{{/if}}
+{{#each groups}}
+<div role="group" aria-label="{{title}}">
+  <p class="search-field__label">{{title}}</p>
+  {{#each rows}}
+  {{#if recent}}<div class="search-field__recent-row">{{/if}}
+  <a href="{{href}}" data-link role="option" tabindex="-1" aria-selected="false">
+    {{#if thumbnail}}<span class="search-field__thumb skeleton-media {{#if person}}search-field__thumb--person{{/if}}">{{#if image}}<img src="{{image}}" alt="" />{{else}}{{initials name}}{{/if}}</span>{{/if}}
+    <span><strong>{{name}}</strong>{{#if meta}}<small>{{meta}}</small>{{/if}}</span>
+  </a>
+  {{#if recent}}<button type="button" data-remove-query="{{name}}" aria-label="Удалить запрос «{{name}}»">{{icon "close"}}</button></div>{{/if}}
+  {{/each}}
+</div>
+{{/each}}
+{{#if all}}<a class="search-field__all" role="option" tabindex="-1" aria-selected="false" href="{{all}}" data-link>Все результаты по «{{q}}»{{#if hasCount}} · {{total}}{{/if}} {{icon "arrow-right"}}</a>{{/if}}

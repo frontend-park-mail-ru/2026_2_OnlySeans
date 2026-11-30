@@ -2,7 +2,6 @@ const webpack = require('webpack');
 const ServiceWorkerPlugin = require('./build/ServiceWorkerPlugin.cjs');
 const path = require('node:path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const CopyWebpackPlugin = require('copy-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 module.exports = (_, argv) => {
@@ -46,13 +45,7 @@ module.exports = (_, argv) => {
       new webpack.DefinePlugin({ __SW_ENABLED__: JSON.stringify(production) }),
       ...(production ? [new ServiceWorkerPlugin()] : []),
       new HtmlWebpackPlugin({ template: './index.html', scriptLoading: 'defer' }),
-      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash].css' }),
-      new CopyWebpackPlugin({
-        patterns: [
-          { from: 'src/assets', to: 'src/assets' },
-          { from: 'src/assets/images/logo-mark.svg', to: 'assets/logo-mark.svg' }
-        ]
-      })
+      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash].css' })
     ],
     devtool: production ? false : 'source-map',
     devServer: {

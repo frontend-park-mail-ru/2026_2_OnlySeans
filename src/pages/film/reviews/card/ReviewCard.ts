@@ -1,3 +1,5 @@
+import { shortDashes } from '../../../../core/format.js';
+import { reducedMotion } from '../../../../services/appearance.js';
 import './review-card.css';
 import templateSource from './ReviewCard.hbs';
 import { Component } from '../../../../core/component.js';
@@ -16,7 +18,7 @@ export class ReviewCard extends Component {
   context() {
     const { review } = this.props;
     return {
-      review,
+      review: { ...review, title: shortDashes(review.title), text: shortDashes(review.text) },
       expanded: this.#expanded,
       own: this.props.own,
       hidden: review.spoiler && !this.props.own && !this.#revealed,
@@ -39,7 +41,7 @@ export class ReviewCard extends Component {
     const spoiler = this.find('.review-card__spoiler');
     if (!spoiler) return;
     this.#revealing = true;
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+    const duration = reducedMotion() ? 0 : 650;
     spoiler.style.setProperty('--spoiler-reveal-duration', `${duration}ms`);
     spoiler.classList.add('review-card__spoiler--revealing');
     const timer = window.setTimeout(() => {
@@ -72,7 +74,7 @@ export class ReviewCard extends Component {
       toggle.setAttribute('aria-expanded', String(!this.#expanded));
       toggle.disabled = true;
     }
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 720;
+    const duration = reducedMotion() ? 0 : 720;
     const animation = text.animate(
       [{ height: `${start}px` }, { height: `${end}px` }],
       { duration, easing: 'ease-in-out', fill: 'forwards' },

@@ -4,7 +4,7 @@
     {{#each people}}
       <li class="film-people__item">
         <a class="film-people__link" href="/person/{{encode person.id}}" data-link>
-          <span class="film-people__photo">
+          <span class="film-people__photo skeleton-media">
             {{#if person.photo}}
               <img class="film-people__image" src="{{person.photo}}" alt="" loading="lazy" decoding="async" />
             {{else}}

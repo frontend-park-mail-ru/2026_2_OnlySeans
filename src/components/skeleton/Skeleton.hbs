@@ -1,0 +1,51 @@
+<div class="skeleton skeleton--{{variant}}" {{#if decorative}}aria-hidden="true"{{else}}role="status" aria-live="polite" aria-busy="true" aria-label="{{label}}"{{/if}}>
+  {{#unless decorative}}<span class="visually-hidden">{{label}}</span>{{/unless}}
+  <div class="skeleton__content" aria-hidden="true">
+    {{#if heading}}<div class="skeleton__heading skeleton__shape"></div><div class="skeleton__tools"><span class="skeleton__pill skeleton__shape"></span><span class="skeleton__pill skeleton__shape"></span></div><div class="skeleton__line skeleton__line--wide skeleton__shape"></div>{{/if}}
+    {{#if spotlight}}
+      <div class="spotlight"><div class="spotlight__slide">
+        <div class="spotlight__poster skeleton__shape"></div>
+        <div class="spotlight__text"><div class="skeleton__heading skeleton__shape"></div><div class="skeleton__line skeleton__shape"></div><div class="spotlight__description skeleton__shape"></div></div>
+        <div class="spotlight__controls"><div class="spotlight__about skeleton__shape"></div><div class="spotlight__actions skeleton__pill skeleton__shape"></div></div>
+      </div><div class="spotlight__rubrics"><span class="spotlight__rubric skeleton__shape"></span></div></div>
+    {{/if}}
+    {{#if featured}}<div class="release-hero"><div class="release-hero__track"><div class="release-hero__slide skeleton__shape"></div></div></div>{{/if}}
+    {{#if collection}}
+      <div class="collection-hero"><div class="collection-hero__text"><div class="skeleton__line skeleton__shape"></div><div class="skeleton__heading skeleton__shape"></div><div class="skeleton__line skeleton__line--wide skeleton__shape"></div></div>
+        <div class="poster-stack poster-stack--large">{{#each posterFrames}}<div class="poster-stack__frame skeleton__shape"></div>{{/each}}</div></div>
+    {{/if}}
+    {{#if detail}}<div class="{{detailClass}}"><div class="{{portraitClass}} skeleton__shape"></div><div class="skeleton__description"><div class="skeleton__heading skeleton__shape"></div><div class="skeleton__line skeleton__shape"></div><div class="skeleton__line skeleton__line--wide skeleton__shape"></div><div class="skeleton__line skeleton__shape"></div><div class="skeleton__line skeleton__line--wide skeleton__shape"></div><div class="skeleton__tools"><span class="skeleton__pill skeleton__shape"></span><span class="skeleton__pill skeleton__shape"></span></div></div></div>{{/if}}
+    {{#if lines}}<div class="skeleton__line skeleton__line--wide skeleton__shape"></div><div class="skeleton__line skeleton__shape"></div><div class="skeleton__line skeleton__line--short skeleton__shape"></div>{{/if}}
+    {{#if calendar}}<div class="release-grid">{{#each weekdays}}<span class="release-grid__weekday">&nbsp;</span>{{/each}}{{#each days}}<div class="release-grid__day skeleton__shape"></div>{{/each}}</div>{{/if}}
+    {{#if cards}}
+      <div class="{{#if genres}}genre-tiles{{else}}{{grid}}{{/if}}" data-view="{{view}}">
+        {{#each items}}
+          {{#if @root.filmCards}}
+            <div class="movie-card"><div class="movie-card__link">
+              <span class="movie-card__cover skeleton__shape"></span><span class="movie-card__title skeleton__text skeleton__shape">&nbsp;</span>
+              <span class="movie-card__meta skeleton__text skeleton__shape">&nbsp;</span><span class="movie-card__description skeleton__text skeleton__shape">&nbsp;</span>
+            </div><div class="movie-actions movie-actions--card"><i class="movie-actions__button skeleton__action"><span class="skeleton__shape"></span></i><i class="movie-actions__button skeleton__action"><span class="skeleton__shape"></span></i><i class="movie-actions__button skeleton__action"><span class="skeleton__shape"></span></i></div></div>
+          {{else if @root.profile}}
+            <div class="profile-page__tile"><div class="profile-page__poster skeleton__shape"></div><h3 class="skeleton__text skeleton__shape">&nbsp;</h3><p class="skeleton__text skeleton__shape">&nbsp;</p></div>
+          {{else if @root.reviews}}
+            <div class="review-card"><div class="review-card__head"><span class="review-card__avatar skeleton__shape"></span><span class="skeleton__line skeleton__shape"></span></div>
+              <div class="review-card__title skeleton__text skeleton__shape">&nbsp;</div><div class="review-card__text skeleton__text skeleton__shape">&nbsp;</div></div>
+          {{else if @root.releases}}
+            <div class="release-card"><span class="release-card__cover skeleton__shape"></span><div class="release-card__body"><div class="release-card__title skeleton__text skeleton__shape">&nbsp;</div><div class="release-card__meta skeleton__text skeleton__shape">&nbsp;</div></div></div>
+          {{else if @root.collections}}
+            <div class="collection-card">
+              <div class="collection-card__text"><div class="collection-card__count skeleton__shape">&nbsp;</div><div class="collection-card__title skeleton__shape">&nbsp;<br>&nbsp;</div><p class="collection-card__description skeleton__shape">&nbsp;<br>&nbsp;<br>&nbsp;</p></div>
+              <div class="poster-stack poster-stack--small">{{#each @root.posterFrames}}<div class="poster-stack__frame skeleton__shape"></div>{{/each}}</div>
+            </div>
+          {{else if @root.genres}}
+            <div class="genre-tile skeleton__shape"></div>
+          {{else if @root.people}}
+            <div class="search-person"><span class="search-person__photo skeleton__shape"></span><span class="skeleton__line skeleton__shape"></span></div>
+          {{else}}
+            <div class="skeleton__card"><div class="skeleton__poster skeleton__shape"></div><div class="skeleton__copy"><div class="skeleton__line skeleton__line--wide skeleton__shape"></div><div class="skeleton__line skeleton__shape"></div></div></div>
+          {{/if}}
+        {{/each}}
+      </div>
+    {{/if}}
+  </div>
+</div>

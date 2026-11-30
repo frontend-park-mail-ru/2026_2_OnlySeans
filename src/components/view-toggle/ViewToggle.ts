@@ -1,3 +1,7 @@
+/**
+ * Grid and list mode controls with selected-button focus preservation.
+ * @module
+ */
 import './view-toggle.css';
 import templateSource from './ViewToggle.hbs';
 import { Component } from '../../core/component.js';
@@ -11,6 +15,10 @@ const OPTIONS = [
   { value: 'list', label: 'Список', icon: Icon.LIST },
 ];
 
+/**
+ * Toggle taking props.view and props.onChange(view). Selecting a different mode updates the control
+ * before notifying its parent.
+ */
 export class ViewToggle extends Component {
   static template = template;
 
@@ -24,7 +32,7 @@ export class ViewToggle extends Component {
     this.delegate('click', '[data-view]', (event, button) => {
       if (button.dataset.view === this.props.view) return;
       this.update({ view: button.dataset.view });
-      this.find(`[data-view="${this.props.view}"]`).focus();
+      this.find(`[data-view="${this.props.view}"]`).focus({ preventScroll: true });
       this.props.onChange(this.props.view);
     });
   }

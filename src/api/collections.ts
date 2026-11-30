@@ -1,4 +1,8 @@
-import { requestPages } from './http.js';
+/**
+ * Collection directory previews and complete collection pages.
+ * @module
+ */
+import { request, requestPages } from './http.js';
 import { getFilm, toFilm, type FilmResponse, type Film } from './films.js';
 
 interface CollectionResponse {
@@ -17,15 +21,42 @@ const toCollection = (collection: CollectionResponse) => ({
   description: collection.description || '',
 });
 
-export async function getCollections({ signal }: { signal?: AbortSignal } = {}) {
+/**
+ * Reads the directory and loads a total and up to three preview films for each selected collection.
+ *
+ * @param options - Optional cancellation and a limit applied after loading the directory.
+ * @returns Collection cards with preview films and the server film total.
+ * @throws {ApiError} When the API rejects the request or returns an unexpected content type.
+ * @throws {TypeError} When the network request fails.
+ */
+export async function getCollections({ signal, limit }: { signal?: AbortSignal; limit?: number } = {}) {
   const pages = await requestPages<CollectionList>('/collections', {
     signal,
     count: (data) => data.collections.length,
   });
-  const ids = pages.flatMap((page) => page.collections.map((item) => item.id));
-  return Promise.all(ids.map((id) => getCollection(id, { signal })));
+  const collections = pages.flatMap(page => page.collections).slice(0, limit);
+  return Promise.all(collections.map(async collection => {
+    const preview = await request<CollectionDetails>(`/collections/${collection.id}`, {
+      signal, params: { limit: 3, details: true },
+    });
+    return {
+      ...toCollection(collection),
+      total: preview.total,
+      films: (preview.collection.films || []).map(toFilm),
+    };
+  }));
 }
 
+/**
+ * Loads every collection page and fills missing film details in batches of six.
+ *
+ * @param id - Collection identifier.
+ * @param options - Optional request cancellation.
+ * @returns Collection metadata and normalized films. Failed supplementary detail reads keep the
+ *   original film data.
+ * @throws {ApiError} When the API rejects the request or returns an unexpected content type.
+ * @throws {TypeError} When the network request fails.
+ */
 export async function getCollection(id: number | string, { signal }: { signal?: AbortSignal } = {}) {
   const pages = await requestPages<CollectionDetails>(`/collections/${encodeURIComponent(id)}`, {
     params: { details: true },

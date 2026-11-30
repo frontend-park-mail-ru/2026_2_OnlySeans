@@ -114,3 +114,17 @@
   width: 20px;
   height: 20px;
 }
+
+@media (pointer: coarse) {
+  .movie-actions--card {
+    gap: 2px;
+  }
+
+  .movie-actions--card .movie-actions__button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.movie-actions__button:disabled { opacity: .45; cursor: default; }

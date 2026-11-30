@@ -1,0 +1,35 @@
+.virtual-list { min-width: 0; }
+.virtual-list__row { padding-bottom: 28px; }
+.virtual-list__item { min-width: 0; }
+.virtual-list__item > .movie-card, .virtual-list__item > .search-person { height: 100%; }
+.virtual-list[data-view='list'] .virtual-list__row { padding-bottom: 12px; }
+.virtual-list__spacer { pointer-events: none; }
+.virtual-list__footer { padding: 12px 0 24px; text-align: center; }
+.virtual-list__status { margin: 0 0 12px; color: var(--text-muted); font-size: var(--text-small); }
+.virtual-list__more {
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 1px solid var(--border-active);
+  border-radius: 24px;
+  color: var(--text-main);
+  background: var(--bg-input);
+  font: inherit;
+  cursor: pointer;
+}
+.virtual-list__more:focus-visible { outline: 2px solid var(--euphoria-amber); outline-offset: 3px; }
+.virtual-list__more:disabled { cursor: wait; opacity: .6; }
+.virtual-list [hidden] { display: none; }
+.virtual-list__row.search-page__people { margin-bottom: 0; }
+.virtual-list .search-page__films { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (761px <= width <= 1050px) {
+  .virtual-list .search-page__films { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width <= 760px) {
+  .virtual-list .search-page__films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+}
+@media (width <= 600px) {
+  .virtual-list__row { padding-bottom: 20px; }
+}
+@supports (overflow-anchor: none) {
+  .virtual-list { overflow-anchor: none; }
+}

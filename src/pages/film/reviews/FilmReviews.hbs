@@ -1,6 +1,7 @@
 <section class="film-reviews" aria-labelledby="film-reviews-title">
   <h2 class="film-reviews__title" id="film-reviews-title">Отзывы зрителей</h2>
-  {{#if user}}
+  {{#if lockReason}}<p class="film-reviews__guest">{{lockReason}}</p>
+  {{else if user}}
     <div data-slot="mine"></div>
   {{else}}
     <p class="film-reviews__guest">

@@ -1,14 +1,16 @@
 declare const __PRECACHE_URLS__: string[];
+declare const __PUBLIC_CACHE_POLICY__: { name: string; limit: number; apiPattern: string; imagePattern: string };
 
 const worker = globalThis as unknown as ServiceWorkerGlobalScope;
 const CACHE_PREFIX = 'onlyseans-ui-';
 const CACHE_NAME = CACHE_PREFIX + '__CACHE_VERSION__';
-const DATA_CACHE = 'onlyseans-public-v1';
+const PUBLIC_CACHE_POLICY = __PUBLIC_CACHE_POLICY__;
+const DATA_CACHE = PUBLIC_CACHE_POLICY.name;
 const PRECACHE_URLS = __PRECACHE_URLS__;
 const STATIC_PATHS = new Set(PRECACHE_URLS);
-const PUBLIC_API = /^\/api\/(?:films(?:\/\d+(?:\/(?:people|rating|reviews|poster))?)?|people\/\d+|collections(?:\/\d+(?:\/ratings)?)?)$/;
-const PUBLIC_IMAGE = /^\/static\/(?:posters|persons|people)\//;
-const CACHE_LIMIT = 400;
+const PUBLIC_API = new RegExp(PUBLIC_CACHE_POLICY.apiPattern);
+const PUBLIC_IMAGE = new RegExp(PUBLIC_CACHE_POLICY.imagePattern);
+const CACHE_LIMIT = PUBLIC_CACHE_POLICY.limit;
 
 worker.addEventListener('install', event => {
   const requests = PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }));
@@ -80,8 +82,8 @@ worker.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== worker.location.origin || request.headers.has('Range')) return;
 
   const isPublicApi = PUBLIC_API.test(url.pathname);
-  if (isPublicApi || PUBLIC_IMAGE.test(url.pathname) || url.pathname === '/review-authors.json') {
-    event.respondWith(loadPublic(event, isPublicApi || url.pathname === '/review-authors.json'));
+  if (isPublicApi || PUBLIC_IMAGE.test(url.pathname)) {
+    event.respondWith(loadPublic(event, isPublicApi));
     return;
   }
   if (/^\/(api|static|avatars)(\/|$)/.test(url.pathname)) return;

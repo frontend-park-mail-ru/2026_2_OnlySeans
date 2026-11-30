@@ -1,0 +1,3 @@
+<button type="button" class="release-reminder" {{#unless canToggle}}hidden{{/unless}} data-remind="{{id}}" aria-pressed="{{subscribed}}" aria-label="{{action}} · {{title}}" title="{{action}}" {{#if pending}}disabled{{/if}}>
+  <span aria-hidden="true" class="release-reminder__icon">{{icon "check"}}</span><span class="release-reminder__text">{{action}}</span>
+</button>

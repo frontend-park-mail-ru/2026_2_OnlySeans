@@ -55,6 +55,7 @@
   z-index: 1;
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .collection-card__count {
@@ -64,7 +65,7 @@
   font-size: var(--text-meta);
   font-weight: 700;
   line-height: 15px;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-transform: uppercase;
 }
 
@@ -120,6 +121,43 @@
 .collection-card:focus-visible .collection-card__arrow {
   opacity: 1;
   transform: rotate(-45deg);
+}
+
+@media (width <= 600px) {
+  .collection-card {
+    gap: 12px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .collection-card__count {
+    margin-bottom: 5px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .collection-card__title {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .collection-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  .collection-card .poster-stack--small .poster-stack__frame {
+    width: 38px;
+    height: 57px;
+  }
+
+  .collection-card .poster-stack--small .poster-stack__frame:not(:last-child) {
+    margin-right: -20px;
+  }
 }
 
 @media (--reduced-motion) {

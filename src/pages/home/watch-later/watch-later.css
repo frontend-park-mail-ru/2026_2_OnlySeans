@@ -10,7 +10,6 @@
   padding-bottom: 8px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
 }
 
 .watch-later .movie-card {
@@ -56,63 +55,27 @@
   padding: 0;
 }
 
-.watch-later__empty {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 22px 24px;
-  border: 1px dashed var(--border-active);
-  border-radius: 14px;
-  background: var(--bg-card);
-}
 
-.watch-later__empty-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  color: var(--euphoria-amber);
-  background: color-mix(in srgb, var(--euphoria-amber) 12%, transparent);
-}
-
-.watch-later__empty-icon .icon {
-  width: 24px;
-  height: 24px;
-}
-
-.watch-later__empty-title {
-  font-size: var(--text-body);
-}
-
-.watch-later__empty-text {
-  margin: 2px 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-meta);
-}
-
-.watch-later__empty-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 8px 16px;
-  border: 1px solid var(--border-active);
-  border-radius: 8px;
-  color: var(--text-main);
-  box-shadow: var(--control-raised);
-  font-size: var(--text-small);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.watch-later__empty-link .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.watch-later__empty-link:hover {
-  border-color: var(--euphoria-amber);
-  background: var(--bg-input);
+@media (width <= 760px) {
+  .watch-later { margin-top: 32px; }
+  .watch-later .section-heading { gap: 4px 12px; }
+  .watch-later .section-heading__title { gap: 8px; font-size: 22px; line-height: 1.3; }
+  .watch-later .section-heading__star { width: 16px; height: 16px; }
+  .watch-later__row { grid-auto-columns: min(100%, 300px); gap: 12px; }
+  .watch-later .movie-card { --cover-width: 64px; --card-gap: 12px; gap: 8px; }
+  .watch-later .movie-card__link {
+    grid-template-columns: var(--cover-width) minmax(0, 1fr);
+    gap: 2px var(--card-gap);
+    height: auto;
+    min-height: 96px;
+  }
+  .watch-later .movie-card__cover { width: var(--cover-width); height: 96px; }
+  .watch-later .movie-card__title, .watch-later .movie-card__meta { margin: 0; }
+  .watch-later .movie-actions {
+    position: static;
+    flex-direction: row;
+    gap: 4px;
+    margin-left: calc(var(--cover-width) + var(--card-gap));
+  }
+  .watch-later .movie-actions__button { width: 44px; height: 44px; }
 }

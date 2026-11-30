@@ -39,7 +39,7 @@
   font-size: var(--text-size-30);
   font-weight: 800;
   line-height: 41px;
-  letter-spacing: -0.5px;
+  letter-spacing: calc(-0.5px + 0.015em);
 }
 
 .auth-form__subtitle {
@@ -75,7 +75,7 @@
   font-family: inherit;
   font-size: var(--text-meta);
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-transform: uppercase;
   cursor: pointer;
   transition:

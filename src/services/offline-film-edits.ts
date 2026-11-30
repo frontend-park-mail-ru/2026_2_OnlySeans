@@ -1,3 +1,8 @@
+/**
+ * Persisted rating and review edits with ownership, version and cross-tab synchronization guards.
+ * @module
+ */
+import { requireReleased } from './film-premiere.js';
 import { fetchCurrentUser } from '../api/auth.js';
 import { errorMessage } from '../api/errors.js';
 import { ApiError, isUnavailable } from '../api/http.js';
@@ -21,6 +26,13 @@ function editKey(accountId: number, filmId: number, kind: 'score' | 'review') {
   return privateKey(accountId, 'edit:' + filmId + ':' + kind);
 }
 
+/**
+ * Reads a pending edit only when the active account matches the persisted offline account.
+ *
+ * @param filmId - Film identifier.
+ * @param kind - score or review edit slot.
+ * @returns The pending edit, including conflict information, or undefined.
+ */
 export function pendingFilmEdit(filmId: number, kind: 'score' | 'review') {
   const account = store.get('user');
   return account && offlineAccount()?.id === account.id
@@ -28,6 +40,13 @@ export function pendingFilmEdit(filmId: number, kind: 'score' | 'review') {
     : undefined;
 }
 
+/**
+ * Replaces a pending edit in its account, film and kind slot with a new concurrency token.
+ *
+ * @param filmId - Film identifier.
+ * @param edit - Score, review creation/update, or review deletion to persist.
+ * @throws {Error} When no matching offline account exists or the browser cannot persist the edit.
+ */
 export function queueFilmEdit(filmId: number, edit: FilmEdit) {
   const account = store.get('user');
   if (!account || offlineAccount()?.id !== account.id) throw new Error('Для работы офлайн сначала войдите.');
@@ -37,6 +56,13 @@ export function queueFilmEdit(filmId: number, edit: FilmEdit) {
   }
 }
 
+/**
+ * Removes an edit only if the supplied token still identifies the currently stored edit.
+ *
+ * @param filmId - Film identifier.
+ * @param kind - score or review slot.
+ * @param token - Token of the edit being acknowledged. An absent token leaves it stored.
+ */
 export function clearFilmEdit(filmId: number, kind: 'score' | 'review', token?: string) {
   const account = store.get('user');
   if (token && account && pendingFilmEdit(filmId, kind)?.token === token) {
@@ -44,7 +70,16 @@ export function clearFilmEdit(filmId: number, kind: 'score' | 'review', token?: 
   }
 }
 
+/**
+ * Sends one queued edit, checking current review identity and version before review mutations.
+ *
+ * @param edit - Persisted edit being synchronized.
+ * @param accountId - Account whose review is being checked.
+ * @returns Completion after applying the mutation or recognizing that the desired state already exists.
+ * @throws {ApiError} With status 409 when a review changed since the queued edit was based on it.
+ */
 async function applyEdit(edit: PendingEdit, accountId: number) {
+  if (edit.kind === 'review' || (edit.kind === 'score' && edit.value)) await requireReleased(edit.filmId);
   if (edit.kind === 'score') {
     if (edit.value) await setMyScore(edit.filmId, edit.value);
     else await deleteMyScore(edit.filmId).catch(error => {
@@ -68,6 +103,12 @@ async function applyEdit(edit: PendingEdit, accountId: number) {
   else await createReview(edit.filmId, edit.values);
 }
 
+/**
+ * Confirms the server session owner and sends pending edits until completion or a retryable failure.
+ *
+ * @returns Whether at least one edit was applied. Conflicting edits remain stored and produce a
+ *   notification.
+ */
 async function sendPendingEdits() {
   if (!navigator.onLine) return false;
   const account = store.get('user');
@@ -96,6 +137,11 @@ async function sendPendingEdits() {
 
 let syncing: Promise<boolean> | undefined;
 
+/**
+ * Shares an in-flight synchronization and uses a Web Lock across tabs when supported.
+ *
+ * @returns Whether any edits were applied. Network and synchronization failures resolve to false.
+ */
 export function syncFilmEdits(): Promise<boolean> {
   syncing ??= Promise.resolve(navigator.locks
     ? navigator.locks.request('frame:film-edits', sendPendingEdits)

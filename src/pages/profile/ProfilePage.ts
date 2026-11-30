@@ -12,18 +12,38 @@ import { saveOfflineAccount } from '../../services/offline-storage.js';
 import { notify } from '../../services/notice.js';
 import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js';
 import { renderProfileLibrary } from './profile-library.js';
+import { skeletonMarkup } from '../../components/skeleton/Skeleton.js';
+import { readJson, writeJson, StorageKey, watchPreferences } from '../../services/storage.js';
 
 const template = await loadAssets({ template: templateSource });
 
+
 export class ProfilePage extends Component {
   static template = template;
+  #owner = store.get('user')?.id;
+  #setEditMode: (editing: boolean) => void;
+
+  /** Reuses the profile for edit-mode changes within the same account. */
+  reuse(props) {
+    if (store.get('user')?.id !== this.#owner || location.hash === '#profile-content') return false;
+    const editing = props.query.get('edit') === '1';
+    if (editing !== (this.props.query.get('edit') === '1')) this.#setEditMode(editing);
+    this.props = props;
+    return true;
+  }
+
 
   onRender() {
     document.title = 'Мой профиль | Frame';
     const page = this.element;
+    const adultControl = this.find<HTMLInputElement>('[data-hide-adult-search]');
+    const paintPreference = () => { adultControl.checked = readJson(StorageKey.HIDE_ADULT_SEARCH, false) === true; };
+    paintPreference();
+    this.watch(watchPreferences(paintPreference));
+    this.on('change', () => writeJson(StorageKey.HIDE_ADULT_SEARCH, adultControl.checked), adultControl);
     let user = store.get('user');
     this.on('click', async () => {
-      if (!await ConfirmDialog.ask({ title: 'Выйти из аккаунта?', confirmText: 'Выйти' })) return;
+      if (!await ConfirmDialog.ask({ title: 'Выйти из аккаунта?', confirmText: 'Выйти', danger: true })) return;
       try {
         await logout();
         this.props.navigate('/');
@@ -52,6 +72,17 @@ export class ProfilePage extends Component {
     const fileHint = page.querySelector('#profile-avatar-hint');
     const defaultFileHint = fileHint.textContent;
     const photoControl = page.querySelector('.profile-page__photo-control');
+    const libraryGrid = page.querySelector('[data-profile-watched-list]');
+    libraryGrid.setAttribute('aria-busy', 'true');
+    libraryGrid.innerHTML = skeletonMarkup({ variant: 'profile', count: 5, label: 'Загружаем ваши фильмы…' });
+    page.querySelector('[data-profile-library-status]').textContent = '';
+    const stats = [...page.querySelectorAll('[data-profile-rating-total],[data-profile-review-total],[data-profile-favorite-total],[data-profile-watched-total],[data-profile-later-total]')];
+    stats.forEach(node => { node.textContent = ''; node.classList.add('skeleton__shape', 'skeleton__stat'); });
+    const finishLoading = () => {
+      libraryGrid.setAttribute('aria-busy', 'false');
+      stats.forEach(node => node.classList.remove('skeleton__shape', 'skeleton__stat'));
+    };
+    const avatarElement = page.querySelector('.profile-page__avatar');
     const controls = [usernameInput, emailInput, avatarInput, cancelButton, ...passwordForm.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')];
     let busy = false;
 
@@ -69,9 +100,8 @@ export class ProfilePage extends Component {
 
     function showIdentity() {
       page.querySelector('[data-profile-username]').textContent = user.username;
-      page.querySelector('[data-profile-email]').textContent = user.email;
-      page.querySelector('[data-profile-director]').textContent = user.username;
-      avatarPlaceholder.textContent = Array.from(user.username)[0]?.toUpperCase() || '—';
+      page.querySelector('[data-profile-handle]').textContent = '@' + user.username;
+      avatarPlaceholder.textContent = Array.from(user.username)[0]?.toUpperCase() || '–';
     }
 
     function editedIdentity() {
@@ -87,12 +117,12 @@ export class ProfilePage extends Component {
     function resetPhotoError() {
       photoControl.removeAttribute('data-invalid');
       fileHint.textContent = defaultFileHint;
-      photoControl.querySelector('span').textContent = 'Сменить фото';
+      photoControl.querySelector('.profile-page__photo-label').textContent = 'Сменить фото';
     }
 
     function setPhotoError(message) {
       photoControl.setAttribute('data-invalid', '');
-      photoControl.querySelector('span').textContent = 'Не подошло';
+      photoControl.querySelector('.profile-page__photo-label').textContent = 'Не подошло';
       fileHint.textContent = message;
     }
 
@@ -100,9 +130,11 @@ export class ProfilePage extends Component {
       profileView.hidden = editing;
       profileForm.hidden = !editing;
       if (editing) {
+        photoControl.append(avatarElement);
         usernameInput.value = user.username;
         emailInput.value = user.email;
       } else {
+        profileView.querySelector('.profile-page__hero').prepend(avatarElement);
         avatarInput.value = '';
         resetPhotoError();
         passwordForm.reset();
@@ -258,7 +290,8 @@ export class ProfilePage extends Component {
         updatePasswordRules();
         showStatus(passwordStatus, 'Пароль обновлён', 'success');
       } catch (error) {
-        if (error.message === 'wrong current password') fieldError(currentPassword, 'Неверный текущий пароль');
+        if (error.status === 404) showStatus(passwordStatus, 'Смена пароля пока недоступна на сервере.', 'error');
+        else if (error.message === 'wrong current password') fieldError(currentPassword, 'Неверный текущий пароль');
         else showStatus(passwordStatus, 'Не удалось обновить пароль. Попробуйте ещё раз.', 'error');
       } finally {
         busy = false;
@@ -277,16 +310,33 @@ export class ProfilePage extends Component {
     });
 
     function showAvatar(url) {
-      if (url) avatarImage.src = url;
+      if (url) {
+        avatarImage.src = url;
+      } else {
+        avatarImage.removeAttribute('src');
+        avatarImage.hidden = true;
+        avatarPlaceholder.hidden = false;
+      }
     }
     this.watch(store.watch('avatarUrl', showAvatar));
     showAvatar(store.get('avatarUrl'));
 
+    this.#setEditMode = setEditMode;
     setEditMode(this.props.query.get('edit') === '1');
-    waitForFavorites().then(getProfile).then(data => {
-      if (this.element === page) renderProfileLibrary(page, data);
+    if (location.hash === '#profile-content') requestAnimationFrame(() => {
+      if (!adultControl.isConnected) return;
+      adultControl.focus({ preventScroll: true });
+      adultControl.closest('section').scrollIntoView({ block: 'center' });
+    });
+    const controller = new AbortController();
+    this.watch(() => controller.abort());
+    waitForFavorites().then(getProfile).then(async data => {
+      if (this.element === page) { await renderProfileLibrary(page, data, controller.signal); finishLoading(); }
     }).catch(() => {
       if (this.element !== page) return;
+      libraryGrid.replaceChildren();
+      finishLoading();
+      stats.forEach(node => { node.textContent = '–'; });
       page.querySelector('[data-profile-library-status]').textContent = 'Не удалось загрузить списки. Обновите страницу.';
     });
   }

@@ -1,3 +1,7 @@
+/**
+ * Registers shared Handlebars icon, boolean, date, URL and text formatting helpers on import.
+ * @module
+ */
 import { Handlebars } from './handlebars.js';
 import { icons } from './icons.js';
 import { initials, pluralize, relativeDate } from './format.js';

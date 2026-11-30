@@ -1,4 +1,5 @@
 import './auth-scene.css';
+import '../../../components/skeleton/skeleton.css';
 import templateSource from './AuthScene.hbs';
 import { Component } from '../../../core/component.js';
 import { getFilmPosters } from '../../../api/films.js';
@@ -16,7 +17,7 @@ export class AuthScene extends Component {
   context() {
     const films = this.props.films || [];
     const reels = Array.from({ length: STRIPS }, (_, reel) => {
-      const frames = films.slice(reel * FRAMES, (reel + 1) * FRAMES).map((film, frame) => ({
+      const frames = !this.props.films ? Array.from({ length: FRAMES }, () => ({ loading: true })) : films.slice(reel * FRAMES, (reel + 1) * FRAMES).map((film, frame) => ({
         src: film.poster,
         title: film.title,
         code: `50${reel + 1}3 ▷ 0${frame + 1}A`,
@@ -36,6 +37,6 @@ export class AuthScene extends Component {
       .then((films) => {
         if (!controller.signal.aborted) this.update({ films });
       })
-      .catch(() => {});
+      .catch(() => { if (!controller.signal.aborted) this.update({ films: [] }); });
   }
 }

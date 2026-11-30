@@ -94,3 +94,42 @@
   outline: 2px solid var(--euphoria-amber);
   outline-offset: 5px;
 }
+
+@media (width <= 760px) {
+  .site-header {
+    min-height: 64px;
+    gap: 12px;
+    padding: 10px 0;
+  }
+
+  .site-header__login { min-width: 0; height: 44px; padding: 4px 12px; font-size: 12px; }
+  .site-header__account { justify-content: center; width: 44px; height: 44px; padding: 0; }
+  .site-header__name { display: none; }
+}
+
+.site-header__filter { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-width: 46px; height: 46px; margin-right: auto; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 24px; color: var(--text-main); background: var(--bg-input); font: inherit; font-size: 13px; cursor: pointer; }
+.site-header__filter[hidden] { display: none; }
+.site-header__filter img { width: 18px; height: 18px; }
+.site-header__filter small:empty { display: none; }
+.site-header__filter small { display: grid; min-width: 18px; height: 18px; padding: 0 3px; place-items: center; border-radius: 50%; color: var(--on-accent); background: var(--euphoria-amber); font-size: 11px; }
+.site-header__filter[aria-expanded='true'] { border-color: var(--euphoria-amber); background: var(--euphoria-amber-glow); }
+.site-header__filter:focus-visible { outline: 2px solid var(--euphoria-amber); outline-offset: 3px; }
+.site-header > .search-field { margin-right: 0; }
+.site-header:has(.site-header__filter[hidden]) > .search-field { margin-right: auto; }
+@media (width <= 760px) {
+  .site-header:has(.site-header__filter:not([hidden])) > .search-field { display: block; flex: 1; width: auto; }
+  .site-header:has(.site-header__filter:not([hidden])) .site-header__search-shortcut { display: none; }
+  .site-header:has(.site-header__filter:not([hidden])) { gap: 8px; }
+  .site-header .search-field__bar { height: 44px; }
+  .site-header__filter { position: relative; width: 44px; min-width: 44px; height: 44px; padding: 12px; }
+  .site-header__filter > span { display: none; }
+  .site-header__filter small { position: absolute; top: -3px; right: -3px; }
+  .site-header:has(.site-header__filter:not([hidden])) .search-field__popup { left: 0; width: min(520px, calc(100vw - 32px)); }
+}
+
+.site-header__settings { display: none; }
+@media (width <= 760px) {
+  .site-header__actions { gap: 4px; }
+  .site-header__settings { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
+  .site-header__settings:focus-visible { outline: 2px solid var(--euphoria-amber); }
+}

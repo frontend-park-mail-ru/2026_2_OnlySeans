@@ -72,6 +72,7 @@ export class ReviewForm extends Component {
       onLimit: () => notify(`Отзыв не длиннее ${Limit.TEXT_MAX} символов.`),
     });
     this.on('input', () => this.#refresh(), title);
+    this.on('blur', () => { title.dataset.touched = 'true'; this.#refresh(); }, title);
     this.on('input', () => this.#refresh(), text);
     this.on('change', () => this.#refresh(), spoiler);
     this.on('submit', (event) => this.#save(event));
@@ -112,8 +113,12 @@ export class ReviewForm extends Component {
   }
 
   #refresh() {
-    const { counter, save } = this.element.elements;
+    const { counter, save, title, text } = this.element.elements;
     const values = this.#values();
+    const titleMissing = !values.title && (title.dataset.touched === 'true' || Boolean(values.text));
+    this.find('#review-title-error').textContent = titleMissing ? 'Введите заголовок отзыва' : '';
+    title.setAttribute('aria-invalid', String(titleMissing));
+    text.setAttribute('aria-invalid', String(Boolean(text.value) && length(values.text) < Limit.TEXT_MIN));
     counter.value = this.#hint(values.text);
     save.disabled =
       this.#busy || !this.#valid(values) || !this.#differs(values, this.#savedValues());

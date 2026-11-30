@@ -1,17 +1,40 @@
+/**
+ * Template compilation, stylesheet loading and bounded font readiness checks.
+ * @module
+ */
 import { Handlebars } from './handlebars.js';
 
 const styles = new Map();
 
+/**
+ * Fetches text for a bundled resource such as an SVG icon.
+ *
+ * @param url - URL or URL object identifying the resource.
+ * @returns The response text.
+ * @throws {Error} When the response has an unsuccessful HTTP status.
+ * @throws {TypeError} When the network request fails.
+ */
 export async function loadText(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Не удалось загрузить ${url}`);
   return response.text();
 }
 
+/**
+ * Compiles a Handlebars template from source text.
+ *
+ * @param source - Template source loaded by the bundler.
+ * @returns The compiled template function.
+ */
 export async function loadTemplate(source) {
   return Handlebars.compile(source);
 }
 
+/**
+ * Appends a stylesheet link once per resolved input string and tracks its completion.
+ *
+ * @param url - Stylesheet URL.
+ */
 export function loadStyles(url) {
   const href = String(url);
   if (styles.has(href)) return;
@@ -28,10 +51,21 @@ export function loadStyles(url) {
   document.head.append(link);
 }
 
+/**
+ * Compiles an optional component template.
+ *
+ * @param options - Optional template source.
+ * @returns The compiled template, or null when no source was provided.
+ */
 export async function loadAssets({ template }: { template?: string } = {}) {
   return template ? loadTemplate(template) : null;
 }
 
+/**
+ * Waits for every stylesheet currently registered with loadStyles to load or fail.
+ *
+ * @returns A promise settled after the tracked stylesheet events.
+ */
 export const stylesReady = () => Promise.all(styles.values());
 
 const FONT_WEIGHTS = [400, 500, 600, 700, 800];
@@ -45,6 +79,11 @@ function sheetLoaded(link: HTMLLinkElement | null) {
   });
 }
 
+/**
+ * Waits for configured Manrope weights, bounded by 2.5 seconds and skipped while offline.
+ *
+ * @returns A readiness promise that also resolves when the timeout wins.
+ */
 export function fontsReady() {
   if (!navigator.onLine) return Promise.resolve();
   const loading = sheetLoaded(document.querySelector<HTMLLinkElement>('#fonts')).then(() =>

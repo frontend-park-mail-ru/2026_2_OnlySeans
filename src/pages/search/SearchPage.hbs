@@ -1,0 +1,17 @@
+<section class="search-page{{#if catalog}} film-feed search-page--catalog{{/if}}">
+  <div data-slot="heading"></div>
+  {{#if message}}<p class="search-page__summary" role="status">{{message}}</p>{{/if}}
+  {{#if valid}}
+  {{#unless catalog}}<div class="search-page__tools">
+    <nav class="search-page__tabs" aria-label="Результаты поиска">{{#each tabs}}<a href="{{href}}" data-link {{#if active}}aria-current="page"{{/if}}>{{label}}<span data-count="{{key}}"></span></a>{{/each}}</nav>
+  </div>{{/unless}}
+  <div class="search-page__layout">
+    {{#unless catalog}}<div class="search-page__results-frame" data-results-frame>{{/unless}}
+    <div class="search-page__results" data-results aria-live="polite"></div>
+    {{#unless catalog}}</div>{{/unless}}
+    <div data-slot="filters"></div>
+  </div>
+  {{else}}
+    <div data-history></div>
+  {{/if}}
+</section>

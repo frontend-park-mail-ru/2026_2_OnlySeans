@@ -21,6 +21,7 @@ async function testOfflineEdits(directory) {
   let review = null;
   let score = 0;
   let mutations = 0;
+  let reviewsAvailable = true;
   let online = true;
 
   function json(data, status = 200) {
@@ -32,7 +33,9 @@ async function testOfflineEdits(directory) {
     const method = options.method ?? 'GET';
     if (pathname === '/api/authorised') return json({ user: signedIn });
     if (pathname === '/api/me/profile') return json({ user: signedIn });
-    if (pathname === '/review-authors.json') return json({});
+    if (pathname === '/api/films/12/releases') {
+      return json({ items: [{ film: { release_year: 2010 }, world_premiere_date: '2010-07-16' }] });
+    }
     if (pathname === '/api/films/12/rating/me') return json({ rating: { score } });
     if (pathname === '/api/films/12/rating' && method === 'PUT') {
       mutations++;
@@ -40,6 +43,7 @@ async function testOfflineEdits(directory) {
       return json({ rating: { score } });
     }
     if (pathname === '/api/films/12/reviews') {
+      if (!reviewsAvailable) return json({ error: 'review service unavailable' }, 404);
       if (method === 'GET') return json({ reviews: review ? [review] : [], total: review ? 1 : 0 });
       mutations++;
       review = { ...JSON.parse(options.body), id: 42, author_id: account.id, version: 1 };
@@ -56,7 +60,8 @@ async function testOfflineEdits(directory) {
   saveOfflineAccount(account);
   store.set({ user: account });
   await request('/me/profile');
-  await loadMyReview(12);
+  const { filmPremiere } = require(path.join(directory, 'services/film-premiere.js'));
+  await Promise.all([loadMyReview(12), filmPremiere(12)]);
   navigator.onLine = online = false;
   assert.deepEqual((await request('/me/profile')).user, account);
 
@@ -91,10 +96,16 @@ async function testOfflineEdits(directory) {
   assert.equal(reviewDraft(12).text, 'Edited offline.');
   assert.equal(mutations, 2);
 
+  reviewsAvailable = false;
+  await loadMyReview(12);
+  assert.equal(await setScore(12, 7), false);
+  assert.equal(score, 7);
+
   saveOfflineAccount(null);
   store.set({ user: null });
   assert.equal(offlineAccount(), null);
-  assert.equal(Object.keys(localStorage).filter(key => key.startsWith('frame:offline:')).length, 0);
+  const remainingSnapshots = Object.keys(localStorage).filter(key => key.startsWith('frame:offline:'));
+  assert.deepEqual(remainingSnapshots, ['frame:offline:premiere:12']);
   console.log('Passed: private snapshot, offline edits, account isolation, reconnect, review conflict and logout cleanup.');
 }
 
@@ -103,7 +114,7 @@ const directory = mkdtempSync(path.join(tmpdir(), 'frame-offline-test-'));
   try {
     execFileSync(process.execPath, [
       require.resolve('typescript/bin/tsc'), '--target', 'ES2022', '--module', 'commonjs',
-      '--skipLibCheck', '--outDir', directory, 'src/services/my-review.ts',
+      '--skipLibCheck', '--resolveJsonModule', '--esModuleInterop', '--outDir', directory, 'src/services/my-review.ts',
     ], { stdio: 'inherit' });
     await testOfflineEdits(directory);
   } finally {

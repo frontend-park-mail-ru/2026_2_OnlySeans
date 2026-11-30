@@ -1,3 +1,14 @@
+/**
+ * Russian plural forms, initials and human-readable dates.
+ * @module
+ */
+/**
+ * Selects a Russian noun form using the absolute count.
+ *
+ * @param count - Numeric count.
+ * @param forms - Singular, few and many forms in that order.
+ * @returns The selected form.
+ */
 export const pluralize = (count, [one, few, many]) => {
   const tens = Math.abs(count) % 100;
   const units = tens % 10;
@@ -7,8 +18,21 @@ export const pluralize = (count, [one, few, many]) => {
   return many;
 };
 
+/**
+ * Combines a numeric count with its Russian noun form.
+ *
+ * @param count - Numeric count.
+ * @param forms - Singular, few and many forms.
+ * @returns The count and selected noun separated by a space.
+ */
 export const countLabel = (count, forms) => `${count} ${pluralize(count, forms)}`;
 
+/**
+ * Extracts uppercase initials from the first two whitespace-separated name parts.
+ *
+ * @param name - Display name, defaulting to an empty string.
+ * @returns Up to two initials.
+ */
 export const initials = (name = '') =>
   name
     .split(/\s+/)
@@ -17,6 +41,14 @@ export const initials = (name = '') =>
     .map((part) => part[0].toUpperCase())
     .join('');
 
+/**
+ * Formats recent times relatively and older dates as Russian calendar dates.
+ *
+ * @param value - A value accepted by the Date constructor.
+ * @param now - Reference timestamp in milliseconds.
+ * @returns Relative text or a calendar date. Invalid and less-than-one-minute dates use the
+ *   immediate-time label.
+ */
 export function relativeDate(value, now = Date.now()) {
   const date = new Date(value);
   const difference = Math.max(0, now - date.getTime());
@@ -32,3 +64,6 @@ export function relativeDate(value, now = Date.now()) {
     ...(sameYear ? {} : { year: 'numeric' }),
   });
 }
+
+/** Applies house punctuation to displayed text while keeping the editable original intact. */
+export const shortDashes = (text: string) => text.replace(/\u2014/g, '–');

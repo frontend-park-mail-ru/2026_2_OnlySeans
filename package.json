@@ -7,10 +7,12 @@
     "start": "node server.js",
     "lint": "eslint src server.js",
     "dev": "webpack serve --mode development",
-    "build": "npm run typecheck && webpack --mode production",
+    "build": "npm run typecheck && webpack --mode production --fail-on-warnings",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && npm run test:feed && npm run test:offline",
+    "test:feed": "node test-feed-state.cjs",
     "test:sw": "npm run build && node test-service-worker.cjs",
-    "test:offline": "npm run test:sw && node test-offline-edits.cjs"
+    "test:offline": "npm run test:sw && node test-first-visit.cjs && node test-offline-edits.cjs"
   },
   "license": "ISC",
   "type": "commonjs",
@@ -23,7 +25,6 @@
     "@eslint/json": "^2.1.0",
     "@eslint/markdown": "^8.0.3",
     "babel-loader": "^10.1.1",
-    "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
     "eslint": "^10.11.0",
     "globals": "^17.12.0",

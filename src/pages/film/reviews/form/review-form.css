@@ -22,7 +22,6 @@
 
 .review-form__text {
   min-height: 120px;
-  resize: vertical;
 }
 
 .review-form__title::placeholder,
@@ -55,7 +54,6 @@
 .review-form__checkbox {
   width: 16px;
   height: 16px;
-  accent-color: var(--euphoria-amber);
 }
 
 .review-form__counter {
@@ -79,7 +77,7 @@
   font: inherit;
   font-size: var(--text-meta);
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-transform: uppercase;
   cursor: pointer;
   transition: filter 200ms ease;
@@ -127,4 +125,16 @@
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-meta);
+}
+
+.review-form__actions, .review-form__bar { flex-wrap: wrap; }
+.review-form__error { margin: 0; color: var(--color-danger); font-size: var(--text-meta); }
+.review-form__error:empty { display: none; }
+
+@supports (resize: vertical) {
+  .review-form__text { resize: vertical; }
+}
+
+@supports (accent-color: auto) {
+  .review-form__checkbox { accent-color: var(--euphoria-amber); }
 }

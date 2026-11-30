@@ -150,6 +150,7 @@ export class AuthForm extends Component {
     this.#refs.error.textContent = message;
   }
 
+  /** Validates the active form and returns the user to the requested page after sign-in. */
   async #submit(event) {
     event.preventDefault();
     if (this.#sending || !this.validator.validate({ showAll: true })) return;
@@ -173,8 +174,11 @@ export class AuthForm extends Component {
 
   #errorText(error, registering) {
     if (!(error instanceof ApiError)) return 'Не удалось связаться с сервером. Он точно запущен?';
-    if (registering && error.status === HttpStatus.CONFLICT)
-      return 'Пользователь с таким email уже существует';
+    if (registering && error.status === HttpStatus.CONFLICT) {
+      if (error.message.includes('username')) return 'Это имя пользователя уже занято';
+      if (error.message.includes('email')) return 'Пользователь с таким email уже существует';
+      return 'Не удалось создать аккаунт: имя пользователя или email уже заняты';
+    }
     if (!registering && error.status === HttpStatus.UNAUTHORIZED)
       return 'Неверный email или пароль';
     return TEXTS[this.props.mode].failed;

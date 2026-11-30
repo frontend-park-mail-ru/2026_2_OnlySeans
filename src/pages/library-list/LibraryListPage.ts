@@ -50,16 +50,27 @@ export class LibraryListPage extends Component {
       this.insert('heading', new SectionHeading({ title: list.title, level: 1 }));
       return;
     }
-    this.watch(watchLibrary(() => this.update()));
-    this.#load(list);
-  }
+    let members: number[] = readLibrary()[this.props.list];
+    let feed: FilmFeed | undefined;
+    this.watch(watchLibrary(() => {
+      const next: number[] = readLibrary()[this.props.list];
+      if (next.length === members.length && next.every((id, i) => id === members[i])) return;
+      const remaining = new Set(next);
+      const retained = members.filter(id => remaining.has(id));
+      members = next;
+      if (feed && retained.length === next.length && retained.every((id, i) => id === next[i])) {
+        feed.retainFilms(remaining);
+      } else {
+        this.update();
+      }
+    }));
 
-  #load(list) {
     loadInto(this, 'feed', {
       loading: 'Загружаем фильмы...',
+      skeleton: { variant: 'feed' },
       load: () => filmsByIds(readLibrary()[this.props.list]),
-      render: (films) =>
-        new FilmFeed({
+      render: (films) => {
+        feed = new FilmFeed({
           title: list.title,
           level: 1,
           note: list.note,
@@ -67,7 +78,9 @@ export class LibraryListPage extends Component {
           count: films.length ? countLabel(films.length, ['фильм', 'фильма', 'фильмов']) : '',
           empty: list.empty,
           query: this.props.query,
-        }),
+        });
+        return feed;
+      },
       failure: () => 'Не удалось загрузить фильмы.',
     });
   }

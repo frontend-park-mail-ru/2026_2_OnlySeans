@@ -1,6 +1,7 @@
 import './watch-later.css';
 import templateSource from './WatchLater.hbs';
-import type { Film } from '../../../api/films.js';
+import { filmsByIds } from '../../../services/catalog.js';
+import { loadInto } from '../../../components/status-message/load-into.js';
 import { Component } from '../../../core/component.js';
 import { countLabel } from '../../../core/format.js';
 import { readLibrary, watchLibrary } from '../../../services/library.js';
@@ -12,23 +13,31 @@ const template = await loadAssets({ template: templateSource });
 
 export class WatchLater extends Component {
   static template = template;
-  saved: Film[];
-
   context() {
-    const byId = new Map<number, Film>(this.props.films.map((film) => [film.id, film]));
-    this.saved = readLibrary()
-      .watchlater.map((id) => byId.get(id))
-      .filter(Boolean);
-    return { films: this.saved };
+    return { films: readLibrary().watchlater };
   }
 
   onRender() {
-    const count = this.saved.length
-      ? countLabel(this.saved.length, ['фильм', 'фильма', 'фильмов'])
-      : '';
-    this.insert('heading', new SectionHeading({ title: 'Смотреть позже', count }));
+    const ids = readLibrary().watchlater;
+    const members = ids.join(',');
+    this.watch(watchLibrary(() => {
+      if (readLibrary().watchlater.join(',') !== members) this.update();
+    }));
+    if (!ids.length) return;
+    const count = countLabel(ids.length, ['фильм', 'фильма', 'фильмов']);
+    const limit = 8;
+    const link = ids.length > limit ? { href: '/watch-later', text: 'Весь список' } : null;
+    this.insert('heading', new SectionHeading({ title: 'Смотреть позже', count, link }));
+    const controller = new AbortController();
+    this.watch(() => controller.abort());
     const row = this.find('.watch-later__row');
-    this.saved.forEach((film) => this.insert(row, new MovieCard({ film })));
-    this.watch(watchLibrary(() => this.update()));
+    loadInto(this, row, {
+      skeleton: { variant: 'films', count: Math.min(limit, ids.length) },
+      load: () => filmsByIds(ids.slice(0, limit), controller.signal),
+      render: films => {
+        films.forEach(film => this.insert(row, new MovieCard({ film })));
+        return null;
+      },
+    });
   }
 }

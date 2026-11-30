@@ -4,9 +4,11 @@ import { Component } from '../../../core/component.js';
 import { store } from '../../../core/store.js';
 import { countLabel } from '../../../core/format.js';
 import { getAudienceRating } from '../../../api/reviews.js';
-import { clearScore, myScore, setScore } from '../../../services/my-review.js';
+import { clearScore, myScore, setScore, waitForMyScore } from '../../../services/my-review.js';
+import { skeletonMarkup } from '../../../components/skeleton/Skeleton.js';
 import { errorMessage } from '../../../api/errors.js';
 import { formatScore, scoreWord } from '../../../services/ratings.js';
+import { isUpcoming } from '../../../services/film-premiere.js';
 import { ScoreScale } from '../../../components/score-scale/ScoreScale.js';
 import { loginPathHere } from '../../../services/auth-return.js';
 import { notify } from '../../../services/notice.js';
@@ -23,6 +25,10 @@ export class FilmRating extends Component {
   #pending = null;
   #refs: ReturnType<Component['refs']> = {};
   #scale = null;
+  #awaitingAudience = true;
+  #awaitingMine = !!store.get('user');
+
+  get #locked() { return this.props.film.releaseDate === undefined || isUpcoming(this.props.film); }
 
   get #score() {
     return myScore(this.props.film.id);
@@ -35,13 +41,12 @@ export class FilmRating extends Component {
   #texts() {
     const { average, count } = this.#audience ?? { average: 0, count: 0 };
     const value = this.#shown;
-    const what = this.props.film.isSeries ? 'сериал' : 'фильм';
     return {
       average: average ? formatScore(average) : '',
       audience: average
         ? `средняя оценка зрителей\n${countLabel(count, ['оценка', 'оценки', 'оценок'])}`
         : this.#audience
-          ? `Зрители ещё не оценили ${what}.`
+          ? 'Пока нет оценок.'
           : 'Средняя оценка недоступна.',
       mine: value ? `${value}, ${scoreWord(value)}` : '',
     };
@@ -50,14 +55,17 @@ export class FilmRating extends Component {
   context() {
     return {
       ...this.#texts(),
+      lockReason: this.#locked && (this.props.film.releaseDate === undefined
+        ? 'Не удалось проверить дату премьеры. Обновите страницу, чтобы поставить оценку.' : 'Оценить можно со дня премьеры.'),
       user: store.get('user'),
       loginHref: loginPathHere(),
+      skeleton: skeletonMarkup({ variant: 'rating', decorative: true }),
     };
   }
 
   onRender() {
     this.#refs = this.refs();
-    this.#scale = store.get('user')
+    this.#scale = !this.#locked && store.get('user')
       ? this.insert(
           'scale',
           new ScoreScale({
@@ -70,6 +78,9 @@ export class FilmRating extends Component {
 
     this.watch(store.watch('myReview', () => !this.#busy && this.#paint()));
     this.#paint();
+    if (!this.#locked && this.#awaitingMine) void waitForMyScore(this.props.film.id).catch(() => {}).then(() => {
+      if (this.element) { this.#awaitingMine = false; this.#paint(); }
+    });
     if (!this.#loaded) {
       this.#loaded = true;
       this.#loadAudience();
@@ -78,12 +89,18 @@ export class FilmRating extends Component {
 
   #paint() {
     if (!this.element) return;
+    this.props.onAudience?.(this.#audience);
     const value = this.#shown;
     const texts = this.#texts();
-    const { average, count, mine, mineBox, reset } = this.#refs;
+    const { average, count, mine, mineBox, reset, audienceLoading, audienceBox, mineLoading, mineContent } = this.#refs;
+
+    audienceLoading.hidden = !this.#awaitingAudience;
+    audienceBox.setAttribute('aria-busy', String(this.#awaitingAudience));
+    count.hidden = this.#awaitingAudience;
+    if (mineLoading) { mineLoading.hidden = !this.#awaitingMine; mineContent.hidden = this.#awaitingMine; }
 
     this.#setText(average, texts.average);
-    average.hidden = !texts.average;
+    average.hidden = this.#awaitingAudience || !texts.average;
     count.textContent = texts.audience;
     if (!mine) return;
 
@@ -91,7 +108,7 @@ export class FilmRating extends Component {
     mineBox.hidden = !value;
     reset.hidden = !value;
     (reset as HTMLButtonElement).disabled = this.#busy;
-    this.#scale.paint(value, this.#busy);
+    this.#scale.paint(value, this.#busy || this.#awaitingMine);
   }
 
   #setText(element, text) {
@@ -108,11 +125,12 @@ export class FilmRating extends Component {
     } catch {
       this.#audience = null;
     }
+    this.#awaitingAudience = false;
     this.#paint();
   }
 
   async #rate(value) {
-    if (this.#busy || value === this.#score) return;
+    if (this.#locked || this.#busy || value === this.#score) return;
     await this.#save(value, () => setScore(this.props.film.id, value));
     this.#scale?.focus();
   }

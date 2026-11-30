@@ -1,7 +1,14 @@
+/**
+ * People and film credits with normalized names, images and filmography.
+ * @module
+ */
 import { ApiError, assetUrl, request } from './http.js';
 import { getFilm, toFilm, type FilmResponse } from './films.js';
 import { HttpStatus } from './errors.js';
 
+/**
+ * Russian display labels indexed by backend credit role codes.
+ */
 export const ROLE_LABELS = {
   actor: 'Актёр',
   director: 'Режиссёр',
@@ -9,6 +16,8 @@ export const ROLE_LABELS = {
   producer: 'Продюсер',
   creator: 'Создатель',
   voice: 'Озвучка',
+  composer: 'Композитор',
+  operator: 'Оператор',
 };
 
 interface PersonResponse {
@@ -43,6 +52,15 @@ const toCredit = (credit: CreditResponse) => ({
   character: credit.character || '',
 });
 
+/**
+ * Reads film credits and normalizes the people attached to them.
+ *
+ * @param filmId - Film identifier.
+ * @param options - Optional request cancellation.
+ * @returns Credits with person details, or an empty array when the endpoint returns HTTP 404.
+ * @throws {ApiError} When the API rejects the request or returns an unexpected content type.
+ * @throws {TypeError} When the network request fails.
+ */
 export async function getFilmPeople(filmId: number | string, { signal }: { signal?: AbortSignal } = {}) {
   try {
     const data = await request<{ people: (CreditResponse & { person: PersonResponse })[] }>(`/films/${encodeURIComponent(filmId)}/people`, { signal });
@@ -56,6 +74,16 @@ export async function getFilmPeople(filmId: number | string, { signal }: { signa
   }
 }
 
+/**
+ * Reads a person and filmography, resolving missing film posters in batches of six.
+ *
+ * @param id - Person identifier.
+ * @param options - Optional request cancellation.
+ * @returns Person details and credited films. Failed supplementary poster reads produce empty poster
+ *   URLs.
+ * @throws {ApiError} When the API rejects the request or returns an unexpected content type.
+ * @throws {TypeError} When the network request fails.
+ */
 export async function getPerson(id: number | string, { signal }: { signal?: AbortSignal } = {}) {
   const data = await request<{ person: PersonResponse; films: (CreditResponse & { film: FilmResponse })[] }>(`/people/${encodeURIComponent(id)}`, { signal });
   const films = (data.films || []).map((item) => ({ ...toCredit(item), film: toFilm(item.film) }));

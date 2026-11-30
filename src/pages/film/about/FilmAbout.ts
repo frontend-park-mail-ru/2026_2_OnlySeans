@@ -3,12 +3,14 @@ import templateSource from './FilmAbout.hbs';
 import { Component } from '../../../core/component.js';
 import { store } from '../../../core/store.js';
 import { countLabel } from '../../../core/format.js';
-import { loadCatalog } from '../../../services/catalog.js';
+import { getFilmCards } from '../../../api/films.js';
+import { genrePath } from '../../../services/genre-state.js';
 import { SectionHeading } from '../../../components/section-heading/SectionHeading.js';
 import { MovieGrid } from '../../../components/movie-grid/MovieGrid.js';
 import { StatusMessage } from '../../../components/status-message/StatusMessage.js';
 import { loadInto } from '../../../components/status-message/load-into.js';
 import { FilmPeople } from './FilmPeople.js';
+import { isUpcoming } from '../../../services/film-premiere.js';
 import { FilmRating } from './FilmRating.js';
 import { FilmReviews } from '../reviews/FilmReviews.js';
 import { loadMyReview } from '../../../services/my-review.js';
@@ -36,8 +38,9 @@ export class FilmAbout extends Component {
     const { film } = this.props;
     const details = [
       { term: 'Год', value: film.year },
+      { term: 'Страны производства', value: this.props.countryNames.join(', ') || 'Нет данных' },
       { term: 'Тип', value: film.isSeries ? 'Сериал' : 'Фильм' },
-      { term: 'Жанры', value: film.genres.join(', ') },
+      { term: 'Жанры', value: film.genres.join(', '), genres: film.genreEntries?.map((g) => ({ name: g.name, href: g.slug && genrePath(g.slug) })) },
       {
         term: film.isSeries ? 'Серия' : 'Длительность',
         value: film.duration ? `${film.duration} мин` : '',
@@ -52,15 +55,16 @@ export class FilmAbout extends Component {
     const { people = [] } = this.props;
     if (people.length) this.insert('people', new FilmPeople({ people }));
     else this.find('[data-slot="people"]').remove();
-    this.insert('rating', new FilmRating({ film: this.props.film }));
-    this.insert('reviews', new FilmReviews({ film: this.props.film }));
     this.#loadMine();
+    this.insert('rating', new FilmRating({ film: this.props.film, onAudience: this.props.onAudience }));
+    this.insert('reviews', new FilmReviews({ film: this.props.film }));
     this.watch(store.watch('user', () => this.#loadMine()));
     this.insert('similar-heading', new SectionHeading({ title: 'Похожие фильмы и сериалы' }));
     this.#loadSimilar();
   }
 
   #loadMine() {
+    if (this.props.film.releaseDate === undefined || isUpcoming(this.props.film)) return;
     loadMyReview(this.props.film.id).catch(() => {});
   }
 
@@ -73,9 +77,13 @@ export class FilmAbout extends Component {
   }
 
   #loadSimilar() {
+    const controller = new AbortController();
+    this.watch(() => controller.abort());
+    const film = this.props.film;
     loadInto(this, 'similar', {
       loading: 'Подбираем похожие...',
-      load: async () => similarFilms(this.props.film, await loadCatalog()),
+      skeleton: { variant: 'films', count: 5 },
+      load: async () => similarFilms(film, await getFilmCards(20, controller.signal, film.genreEntries[0]?.slug)),
       render: (films) =>
         films.length
           ? new MovieGrid({ films, view: 'grid' })

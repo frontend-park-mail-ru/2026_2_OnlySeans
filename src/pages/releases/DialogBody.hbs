@@ -1,0 +1,6 @@
+{{#if error}}<p role="alert">Не удалось загрузить напоминания.</p><button class="release-pill" type="button" data-reminders>Повторить</button>
+{{else}}
+{{#if inbox}}<h3>Подписки на премьеры</h3>{{#unless items.length}}<p>Активных напоминаний пока нет.</p>{{/unless}}{{/if}}
+{{#each items}}{{> releaseCard}}{{/each}}
+{{#if inbox}}<h3>Уведомления</h3>{{#each notices}}<p>{{#if href}}<a href="{{href}}" data-link>{{message}}</a>{{else}}{{message}}{{/if}}</p>{{else}}<p>Уведомлений пока нет.</p>{{/each}}{{/if}}
+{{/if}}

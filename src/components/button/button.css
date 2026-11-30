@@ -11,7 +11,7 @@
   box-shadow: 0 8px 25px var(--euphoria-amber-glow);
   font-size: var(--text-meta);
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: calc(1px + 0.015em);
   text-decoration: none;
   text-transform: uppercase;
   cursor: pointer;

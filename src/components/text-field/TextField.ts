@@ -1,3 +1,7 @@
+/**
+ * Accessible form field messages, Unicode limits and password visibility controls.
+ * @module
+ */
 import './text-field.css';
 import templateSource from './TextField.hbs';
 import { Component } from '../../core/component.js';
@@ -6,6 +10,10 @@ import { loadAssets } from '../../core/assets.js';
 
 const template = await loadAssets({ template: templateSource });
 
+/**
+ * Input taking props.name, label, value and optional type, password and maxLength settings. Its input
+ * reference is available after render.
+ */
 export class TextField extends Component {
   static template = template;
   input: HTMLInputElement;
@@ -31,16 +39,31 @@ export class TextField extends Component {
     this.on('blur', () => (caps.hidden = true), this.input);
   }
 
+  /**
+   * Reads the entered password verbatim and trims other field values.
+   *
+   * @returns The field value used by form validation.
+   */
   get value() {
     return this.props.password ? this.input.value : this.input.value.trim();
   }
 
+  /**
+   * Synchronizes visible error text, invalid styling and aria-invalid.
+   *
+   * @param message - Field error text, or an empty value to clear it.
+   */
   setError(message) {
     this.element.classList.toggle('text-field--invalid', Boolean(message));
     this.input.setAttribute('aria-invalid', String(Boolean(message)));
     this.find('.text-field__hint').textContent = message || '';
   }
 
+  /**
+   * Enables or disables the native input.
+   *
+   * @param disabled - Whether the input should reject user interaction.
+   */
   setDisabled(disabled) {
     this.input.disabled = disabled;
   }

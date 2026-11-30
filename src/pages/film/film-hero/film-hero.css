@@ -73,8 +73,7 @@
   font-size: clamp(30px, 3.4vw, 46px);
   font-weight: 650;
   line-height: 1.16;
-  letter-spacing: -1px;
-  text-wrap: balance;
+  letter-spacing: calc(-1px + 0.015em);
   overflow-wrap: anywhere;
 }
 
@@ -100,6 +99,29 @@
   color: var(--text-muted);
 }
 
+.film-hero__rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 18px;
+}
+
+.film-hero__rating[hidden] {
+  display: none;
+}
+
+.film-hero__average {
+  color: var(--euphoria-amber);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.film-hero__votes {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
 .film-hero__description {
   display: -webkit-box;
   max-width: 620px;
@@ -113,4 +135,75 @@
 
 .film-hero .movie-actions {
   margin-top: 24px;
+}
+
+@media (width <= 850px) {
+  .film-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; }
+  .film-hero__cover { width: min(42%, 160px); }
+  .film-hero .movie-actions { flex-wrap: wrap; }
+  .film-hero__original { overflow-wrap: anywhere; }
+}
+
+@media (width <= 600px) {
+  .film-hero {
+    grid-template-columns: clamp(80px, 24vw, 108px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 16px;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .film-hero__cover {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 100%;
+  }
+
+  .film-hero__info {
+    display: contents;
+  }
+
+  .film-hero__title,
+  .film-hero__original,
+  .film-hero__meta {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .film-hero__title {
+    font-size: 24px;
+    letter-spacing: calc(-0.5px + 0.015em);
+  }
+
+  .film-hero__original,
+  .film-hero__meta {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .film-hero__rating,
+  .film-hero__description,
+  .film-hero .movie-actions {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .film-hero .movie-actions {
+    gap: 6px;
+  }
+
+  .film-hero .movie-actions__button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .film-hero .movie-actions__button--watchlater {
+    width: auto;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
+
+@supports (text-wrap: balance) {
+  .film-hero__title { text-wrap: balance; }
 }

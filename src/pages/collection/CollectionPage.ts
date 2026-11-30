@@ -24,6 +24,7 @@ export class CollectionPage extends Component {
   #load() {
     loadInto(this, 'content', {
       loading: 'Загружаем подборку...',
+      skeleton: { variant: 'collection' },
       load: () => getCollection(this.props.params.id),
       render: (collection) => {
         document.title = `${collection.title} | Frame`;

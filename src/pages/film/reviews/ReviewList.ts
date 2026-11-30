@@ -8,6 +8,7 @@ import { notify } from '../../../services/notice.js';
 import { myReview } from '../../../services/my-review.js';
 import { ReviewCard } from './card/ReviewCard.js';
 import { loadAssets } from '../../../core/assets.js';
+import { skeletonMarkup } from '../../../components/skeleton/Skeleton.js';
 
 const template = await loadAssets({ template: templateSource });
 
@@ -26,7 +27,6 @@ export class ReviewList extends Component {
 
   context() {
     return {
-      empty: !this.#cards.length && !this.#hasMore,
       onlyMine: Boolean(myReview(this.props.film.id)),
       hasMore: this.#hasMore,
       busy: this.#busy,
@@ -34,13 +34,24 @@ export class ReviewList extends Component {
   }
 
   onRender() {
+    this.#syncEmpty();
+    this.#append(this.#cards);
+    this.delegate('click', '[data-more]', () => this.#more());
+  }
+
+  #syncEmpty() {
+    const empty = !this.#cards.length && !this.#hasMore;
+    this.element.hidden = empty && !this.props.canReview;
+    this.find('[data-empty]').hidden = !empty || !this.props.canReview;
+  }
+
+  #append(cards: ReviewCard[]) {
     const items = this.find('[data-items]');
-    this.#cards.forEach((card) => {
+    cards.forEach((card) => {
       const item = document.createElement('li');
       items.append(item);
       this.insert(item, card);
     });
-    this.delegate('click', '[data-more]', () => this.#more());
   }
 
   #add({ reviews, nextOffset, hasMore }) {
@@ -56,14 +67,25 @@ export class ReviewList extends Component {
   async #more() {
     if (this.#busy) return;
     this.#busy = true;
-    this.update();
+    const more = this.find<HTMLButtonElement>('[data-more]');
+    const loading = this.find('[data-loading]');
+    more.disabled = true; more.textContent = 'Загружаем...';
+    loading.innerHTML = skeletonMarkup({ variant: 'reviews', count: 2, label: 'Загружаем отзывы…' });
     try {
-      this.#add(await getReviewsPage(this.props.film.id, this.#nextOffset));
+      const next = await getReviewsPage(this.props.film.id, this.#nextOffset);
+      if (!this.element) return;
+      const start = this.#cards.length;
+      this.#add(next);
+      this.#append(this.#cards.slice(start));
     } catch (error) {
       notify(errorMessage(error), { type: 'error' });
     } finally {
       this.#busy = false;
-      if (this.element) this.update();
+      if (this.element) {
+        loading.replaceChildren(); more.disabled = false;
+        more.textContent = 'Показать ещё'; more.hidden = !this.#hasMore;
+        this.#syncEmpty();
+      }
     }
   }
 }

@@ -1,0 +1,37 @@
+<section class="appearance">
+  <div data-slot="heading"></div>
+  <p class="appearance__note">Изменения применяются сразу и сохраняются автоматически</p>
+  <div class="appearance__section">{{icon "palette"}} Внешний вид</div>
+  <section class="appearance__card" aria-labelledby="appearance-theme">
+    <header class="appearance__intro">
+      <div><h2 id="appearance-theme">Тема оформления</h2><p>Как сайт выглядит на этом устройстве</p></div>
+      <div class="appearance-preview" aria-hidden="true">
+        <i></i><div><b></b><div class="appearance-preview__posters">{{#each posters}}<img src="{{this}}" alt="" width="34" height="51" />{{/each}}</div><em></em></div>
+      </div>
+    </header>
+    <div class="appearance__row" role="group" aria-labelledby="mode-label">
+      <div><strong id="mode-label">Режим</strong><p>«Как в системе» переключает тему вместе с ОС</p></div>
+      <div class="appearance-segment">{{#each modes}}<label><input type="radio" name="mode" value="{{id}}" /><span>{{label}}</span></label>{{/each}}</div>
+    </div>
+    <div class="appearance__choices" role="group" aria-labelledby="accent-label">
+      <div class="appearance__line"><strong id="accent-label">Акцентный цвет</strong><p>Кнопки, ссылки, активные элементы</p></div>
+      <div class="appearance__options">{{#each accents}}<label class="appearance-option"><input type="radio" name="accent" value="{{id}}" /><span class="appearance-chip" style="--swatch: {{color}}"></span><small>{{label}}</small></label>{{/each}}</div>
+    </div>
+    <div class="appearance__choices" role="group" aria-labelledby="background-label">
+      <div class="appearance__line"><strong id="background-label">Фон</strong><p>Однотонный или кино-тема</p></div>
+      <div class="appearance__options">{{#each backgrounds}}<label class="appearance-option"><input type="radio" name="background" value="{{id}}" /><span class="appearance-swatch" style="--swatch: {{color}}"></span><small>{{label}}</small></label>{{/each}}</div>
+      <p class="appearance__caption">Кино-темы</p>
+      <label class="appearance-option appearance-option--cinema"><input type="radio" name="background" value="coraline" /><span class="appearance-swatch"></span><small>Коралина</small><span class="appearance__palette" aria-hidden="true"></span></label>
+    </div>
+  </section>
+  <section class="appearance__card" aria-labelledby="appearance-interface">
+    <h2 id="appearance-interface">Интерфейс</h2>
+    <label class="appearance__row"><span><strong>Зернистость фона</strong><small>Плёночное зерно поверх фона, как на кинокадре</small></span><input class="appearance-switch" type="checkbox" role="switch" name="grain" /></label>
+    <div class="appearance__row" role="group" aria-labelledby="size-label"><strong id="size-label">Размер текста</strong><div class="appearance-segment">{{#each sizes}}<label><input type="radio" name="size" value="{{id}}" /><span>{{label}}</span></label>{{/each}}</div></div>
+    <div class="appearance__row"><div><label for="surface-opacity"><strong>Прозрачность блоков</strong></label><p>Насколько сквозь карточки и панели виден фон или кино-тема</p></div>
+      <div class="appearance-slider"><small>Плотные</small><input id="surface-opacity" type="range" name="transparency" min="0" max="100" /><small>Стеклянные</small><output for="surface-opacity"></output></div>
+    </div>
+    <label class="appearance__row"><span><strong>Компактный каталог</strong><small>Больше карточек в ряду, меньше отступов</small></span><input class="appearance-switch" type="checkbox" role="switch" name="compact" /></label>
+    <label class="appearance__row"><span><strong>Уменьшить анимацию</strong><small>Отключает параллакс, увеличение постеров и плавные переходы</small></span><input class="appearance-switch" type="checkbox" role="switch" name="reduceMotion" /></label>
+  </section>
+</section>

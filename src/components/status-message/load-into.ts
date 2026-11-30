@@ -1,11 +1,28 @@
+/**
+ * Component-slot loading, rendering and recoverable failure presentation.
+ * @module
+ */
 import { ApiError } from '../../api/http.js';
 import { StatusMessage } from './StatusMessage.js';
+import { Skeleton } from '../skeleton/Skeleton.js';
+import { readJson, StorageKey } from '../../services/storage.js';
 
 const defaultFailure: (error: unknown) => string = () => 'Не удалось загрузить данные.';
 
+/**
+ * Mounts a skeleton and replaces it with loaded content or a recoverable error.
+ *
+ * @param owner - Component owning the target slot and loaded child.
+ * @param target - Named data-slot or container passed to owner.insert.
+ * @param options - load() fetches data, render(data) creates a component, and optional loading and
+ *   failure customize status text. skeleton supplies the layout and optional count/view.
+ * @returns The rendered component, or null when loading failed or the placeholder was destroyed.
+ * @throws {Error} When setup or the render callback fails. Data-load failures are displayed with
+ *   optional retry.
+ */
 export function loadInto(owner, target, options) {
   const settings = { loading: 'Загружаем...', failure: defaultFailure, ...options };
-  const placeholder = owner.insert(target, new StatusMessage({ text: settings.loading }));
+  const placeholder = owner.insert(target, loadingComponent(settings));
   return attempt(owner, placeholder, settings);
 }
 
@@ -35,10 +52,16 @@ function showFailure(owner, placeholder, settings, error) {
       ? () =>
           attempt(
             owner,
-            owner.swap(message, new StatusMessage({ text: settings.loading })),
+            owner.swap(message, loadingComponent(settings)),
             settings,
           )
       : null,
   });
   owner.swap(placeholder, message);
+}
+
+function loadingComponent(settings) {
+  const variant = settings.skeleton?.variant || 'films';
+  const view = ['films', 'feed', 'collection'].includes(variant) && readJson(StorageKey.CATALOG_VIEW, 'grid') === 'list' ? 'list' : 'grid';
+  return new Skeleton({ label: settings.loading, view, ...settings.skeleton });
 }

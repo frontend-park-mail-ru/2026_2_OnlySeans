@@ -1,6 +1,18 @@
+/**
+ * Unicode code-point limits for text controls, paste handling and caret preservation.
+ * @module
+ */
 const length = (value) => Array.from(value).length;
 const head = (value, max) => Array.from(value).slice(0, Math.max(0, max)).join('');
 
+/**
+ * Attaches input listeners and immediately clamps text to a Unicode code-point limit.
+ *
+ * @param input - Input or textarea to manage for its remaining DOM lifetime.
+ * @param max - Maximum number of Unicode code points.
+ * @param options - Optional onLimit callback invoked when input must be truncated.
+ * @returns A clamp function that can also be called after programmatic value changes.
+ */
 export const limitTextInput = (input: HTMLInputElement | HTMLTextAreaElement, max: number, { onLimit }: { onLimit?: () => void } = {}) => {
   input.dataset.maxChars = String(max);
 

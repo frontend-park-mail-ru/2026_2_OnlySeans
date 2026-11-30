@@ -1,3 +1,7 @@
+/**
+ * Accessible personal-score selection by pointer, arrows, Home and End.
+ * @module
+ */
 import './score-scale.css';
 import templateSource from './ScoreScale.hbs';
 import { Component } from '../../core/component.js';
@@ -10,6 +14,10 @@ const ARROW_STEPS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
 const MIN_SCORE = SCORES[0];
 const MAX_SCORE = SCORES[SCORES.length - 1];
 
+/**
+ * Score control taking value, disabled, labelledBy and an onSelect(score) callback. Selection is
+ * committed by the parent.
+ */
 export class ScoreScale extends Component {
   static template = template;
 
@@ -30,6 +38,12 @@ export class ScoreScale extends Component {
     this.paint(this.props.value ?? 0, this.props.disabled);
   }
 
+  /**
+   * Updates filled scores, radio semantics, disabled state and the keyboard tab stop.
+   *
+   * @param value - Selected score from 1 to 10, or zero for no selection.
+   * @param disabled - Whether score buttons are disabled.
+   */
   paint(value, disabled = false) {
     this.#value = value;
     this.findAll<HTMLButtonElement>('.score-scale__score').forEach((button) => {
@@ -41,6 +55,11 @@ export class ScoreScale extends Component {
     });
   }
 
+  /**
+   * Focuses the requested score, using the minimum score for an empty selection.
+   *
+   * @param value - Score to focus, defaulting to the last painted value.
+   */
   focus(value = this.#value) {
     this.find(`[data-score="${value || MIN_SCORE}"]`)?.focus();
   }

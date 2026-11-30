@@ -23,6 +23,7 @@ export class CollectionsPage extends Component {
     const grid = this.find('.collections-page__grid');
     loadInto(this, grid, {
       loading: 'Загружаем подборки...',
+      skeleton: { variant: 'collections', count: 6 },
       load: getCollections,
       render: (collections) => {
         collections.forEach((item) =>

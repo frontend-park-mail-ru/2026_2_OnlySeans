@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../../services/appearance.js';
 import './spotlight.css';
 import templateSource from './Spotlight.hbs';
 import { Component } from '../../../core/component.js';
@@ -7,8 +8,8 @@ import { loadAssets } from '../../../core/assets.js';
 
 const template = await loadAssets({ template: templateSource });
 
+const FIRST_INTERVAL = 3000;
 const INTERVAL = 8000;
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Spotlight extends Component {
   static template = template;
@@ -22,6 +23,7 @@ export class Spotlight extends Component {
   #startedAt = 0;
   #holds = new Set();
 
+
   context() {
     this.slides = buildSlides(this.props.films);
     return { slides: this.slides };
@@ -33,8 +35,6 @@ export class Spotlight extends Component {
     this.delegate('click', '[data-index]', (event, button) =>
       this.#show(Number(button.dataset.index)),
     );
-    this.on('pointerenter', (event) => event.pointerType === 'mouse' && this.#hold('hover'));
-    this.on('pointerleave', () => this.#release('hover'));
     this.on('focusin', (event) => event.target instanceof Element && event.target.matches(':focus-visible') && this.#hold('focus'));
     this.on(
       'focusout',
@@ -42,6 +42,7 @@ export class Spotlight extends Component {
     );
     const onVisibility = () => (document.hidden ? this.#hold('hidden') : this.#release('hidden'));
     this.on('visibilitychange', onVisibility, document);
+    onVisibility();
     this.watch(() => {
       clearTimeout(this.#timer);
       this.#progress?.cancel();
@@ -56,7 +57,7 @@ export class Spotlight extends Component {
     this.#updateRubrics();
     this.#updateAtmosphere(film.poster);
     if (animate && !reducedMotion()) this.#animateIn();
-    this.#schedule();
+    this.#schedule(animate ? INTERVAL : FIRST_INTERVAL);
   }
 
   #updateRubrics() {
@@ -126,15 +127,15 @@ export class Spotlight extends Component {
     );
   }
 
-  #schedule() {
+  #schedule(duration: number) {
     clearTimeout(this.#timer);
     this.#progress?.cancel();
-    this.#remaining = INTERVAL;
+    this.#remaining = duration;
     const bar = this.findAll('.spotlight__progress')[this.#current];
     this.#progress = reducedMotion()
       ? null
       : bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-          duration: INTERVAL,
+          duration,
           fill: 'forwards',
         });
     if (this.#holds.size) this.#progress?.pause();

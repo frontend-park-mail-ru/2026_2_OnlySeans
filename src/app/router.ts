@@ -1,6 +1,9 @@
 import { store } from '../core/store.js';
-import { authPath } from '../services/auth-return.js';
+import { authPath, getReturnPath } from '../services/auth-return.js';
+import { beginFeedVisit } from '../services/feed-state.js';
+import { rememberRouteScroll, restoreRouteScroll } from '../services/navigation-scroll.js';
 
+/** Resolves internal links and browser history while keeping the shared layout mounted across page changes. */
 export class Router {
   readonly notFound;
   #routes;
@@ -10,7 +13,6 @@ export class Router {
   #layout = null;
   #layoutName = null;
   #visit = 0;
-  #loadingTimer = null;
 
   constructor({ routes, layouts, notFound, root, checkSession }) {
     this.#routes = routes.map((route) => ({ ...route, pattern: toPattern(route.path) }));
@@ -22,23 +24,37 @@ export class Router {
   }
 
   start() {
+    history.scrollRestoration = 'manual';
     document.addEventListener('click', (event) => this.#onLinkClick(event));
-    window.addEventListener('popstate', () => this.#render());
-    this.#render();
+    window.addEventListener('popstate', () => this.#render({ restore: true }));
+    window.addEventListener('pagehide', rememberRouteScroll);
+    window.addEventListener('beforeunload', rememberRouteScroll);
+    this.#render({ restore: !!(history.state?.virtualFeeds || history.state?.routeScroll) });
   }
 
-  navigate(path, { replace = false } = {}) {
+  navigate(path, { replace = false, restore = false, preserveScroll = false } = {}) {
+    rememberRouteScroll();
     const target = new URL(path, location.href);
     const isAuth = (pathname) => pathname === '/login' || pathname === '/register';
     if (isAuth(location.pathname) && isAuth(target.pathname)) replace = true;
-    if (replace) history.replaceState(null, '', path);
-    else history.pushState(null, '', path);
+    // Keep the source entry across filters and tabs so Back returns to the actual calling page.
+    const previous = history.state?.pageReturn;
+    const samePage = location.pathname === target.pathname &&
+      (target.pathname !== '/profile' || new URLSearchParams(location.search).get('edit') === target.searchParams.get('edit'));
+    let pageReturn = null;
+    if (replace) pageReturn = previous;
+    else if (samePage && previous) pageReturn = { ...previous, steps: previous.steps + 1 };
+    else if (!samePage && !isAuth(location.pathname)) {
+      pageReturn = { href: location.pathname + location.search + location.hash, steps: 1 };
+    }
+    if (replace) history.replaceState({ pageReturn }, '', path);
+    else history.pushState({ pageReturn }, '', path);
 
-    this.#render({ toTop: !replace && !location.hash });
+    this.#render({ toTop: !preserveScroll && !restore && !replace && !location.hash, restore });
   }
 
   refresh() {
-    this.#render();
+    this.#render({ restore: true });
   }
 
   #onLinkClick(event) {
@@ -48,7 +64,18 @@ export class Router {
     const url = new URL(link.href);
     if (url.origin !== location.origin) return;
     event.preventDefault();
-    this.navigate(`${url.pathname}${url.search}${url.hash}`);
+    if (link.hasAttribute('data-page-back')) {
+      const source = history.state?.pageReturn;
+      if (source && source.href === url.pathname + url.search + url.hash && source.steps > 0) {
+        history.go(-source.steps);
+        return;
+      }
+      // Direct links to films and people may carry a catalogue, genre or search return context.
+      const detail = this.#root.querySelector('.film-page .back-link, .person-page .back-link');
+      this.navigate(detail?.getAttribute('href') || link.getAttribute('href'), { replace: true, restore: true });
+      return;
+    }
+    this.navigate(`${url.pathname}${url.search}${url.hash}`, { restore: link.classList.contains('back-link') });
   }
 
   #match(pathname) {
@@ -56,16 +83,22 @@ export class Router {
     for (const route of this.#routes) {
       const found = path.match(route.pattern.regex);
       if (found) {
-        const params = Object.fromEntries(
-          route.pattern.keys.map((key, index) => [key, decodeURIComponent(found[index + 1])]),
-        );
-        return { route, params };
+        try {
+          const params = Object.fromEntries(
+            route.pattern.keys.map((key, index) => [key, decodeURIComponent(found[index + 1])]),
+          );
+          return { route, params };
+        } catch (error) {
+          if (error instanceof URIError) return { route: this.notFound, params: {} };
+          throw error;
+        }
       }
     }
     return { route: this.notFound, params: {} };
   }
 
-  async #render({ toTop = false } = {}) {
+  async #render({ toTop = false, restore = false } = {}) {
+    rememberRouteScroll();
     const visit = ++this.#visit;
     const { route, params } = this.#match(location.pathname);
     const here = `${location.pathname}${location.search}`;
@@ -87,8 +120,7 @@ export class Router {
       return;
     }
     if (route.access === 'guest' && user) {
-      const back = new URLSearchParams(location.search).get('returnTo');
-      this.navigate(back?.startsWith('/') && !back.startsWith('//') ? back : '/', {
+      this.navigate(getReturnPath() || '/', {
         replace: true,
       });
       return;
@@ -101,15 +133,6 @@ export class Router {
       navigate: this.navigate,
     });
 
-    if (page.prepare) {
-      this.#loadingTimer ??= setTimeout(() => (document.documentElement.dataset.loading = ''), 120);
-      await page.prepare();
-
-      if (visit !== this.#visit) return;
-    }
-    clearTimeout(this.#loadingTimer);
-    this.#loadingTimer = null;
-    delete document.documentElement.dataset.loading;
 
     const layoutName = route.layout || 'app';
     if (layoutName !== this.#layoutName) {
@@ -118,7 +141,12 @@ export class Router {
       this.#layoutName = layoutName;
       this.#root.replaceChildren(this.#layout.render());
     }
-    this.#layout.show(page, { toTop });
+    beginFeedVisit(restore);
+    let mobileBack = route.mobileBack;
+    if (mobileBack === '/profile' && !user) mobileBack = '/';
+    if (route.path === '/profile' && page.props.query.get('edit') === '1') mobileBack = '/profile';
+    this.#layout.show(page, { toTop, restore, mobileBack: mobileBack && (history.state?.pageReturn?.href || mobileBack) });
+    restoreRouteScroll(this.#root.querySelector('.app-layout__content'), restore);
   }
 }
 

@@ -2,9 +2,9 @@ import './auth-page.css';
 import templateSource from './AuthPage.hbs';
 import { Component } from '../../core/component.js';
 import { authPath } from '../../services/auth-return.js';
-import { Logo } from '../../components/logo/Logo.js';
 import { AuthForm } from './form/AuthForm.js';
 import { AuthScene } from './scene/AuthScene.js';
+import { Logo } from '../../components/logo/Logo.js';
 import { loadAssets } from '../../core/assets.js';
 
 const template = await loadAssets({ template: templateSource });
@@ -33,6 +33,7 @@ export class AuthPage extends Component {
     this.#showMode();
   }
 
+  /** Switches between login and registration while keeping the form and scene mounted. */
   reuse({ mode }) {
     if (mode === this.props.mode) return true;
     this.props = { ...this.props, mode };

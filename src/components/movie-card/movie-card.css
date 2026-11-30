@@ -23,6 +23,9 @@
   transition: box-shadow 300ms ease;
 }
 
+.movie-card__score { position: absolute; z-index: 1; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px; background: #101217ce; color: #fff; font-size: 12px; font-weight: 700; }
+.movie-card__score span { color: var(--euphoria-amber); }
+
 .movie-card__poster {
   display: block;
   width: 100%;
@@ -131,8 +134,10 @@
 .movie-grid[data-view='list'] .movie-card__description {
   display: -webkit-box;
   align-self: start;
+  min-width: 0;
   max-width: 760px;
   max-height: 42px;
+  overflow-wrap: anywhere;
   margin: 0 52px 16px 0;
   overflow: hidden;
   color: var(--text-muted);
@@ -149,6 +154,36 @@
   flex-direction: column;
   margin: 0;
   padding: 0;
+}
+
+@media (width <= 760px) {
+  .movie-grid[data-view='list'] .movie-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .movie-grid[data-view='list'] .movie-card__link {
+    grid-template-columns: clamp(64px, 20vw, 96px) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .movie-grid[data-view='list'] :is(.movie-card__title, .movie-card__meta, .movie-card__description) {
+    margin-right: 0;
+  }
+
+  .movie-grid[data-view='list'] .movie-actions {
+    position: static;
+    align-self: center;
+    gap: 8px;
+    padding: 8px 8px 8px 0;
+  }
+
+  .movie-grid[data-view='list'] .movie-actions__button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (--reduced-motion) {
