@@ -12,18 +12,15 @@ export const backgrounds = [
 ].map(([id, label, color]) => ({ id, label, color }));
 
 const defaults = {
-  mode: 'dark', accent: 'amber', background: 'graphite', size: 'normal',
+  accent: 'amber', background: 'graphite', size: 'normal',
   transparency: 30, grain: true, compact: false, reduceMotion: false,
 };
 export type Appearance = typeof defaults;
 const key = 'frame:appearance:v1';
-const systemLight = matchMedia('(prefers-color-scheme: light)');
-export const modes = [{ id: 'dark', label: 'Тёмная' }, { id: 'system', label: 'Как в системе' }];
 
 function normalize(raw: Partial<Appearance>): Appearance {
   const choice = (value: string, allowed: string[], fallback: string) => allowed.includes(value) ? value : fallback;
   return {
-    mode: choice(raw.mode, modes.map(item => item.id), defaults.mode),
     accent: choice(raw.accent, accents.map(item => item.id), defaults.accent),
     background: choice(raw.background, [...backgrounds.map(item => item.id), 'coraline'], defaults.background),
     size: choice(raw.size, ['small', 'normal', 'large'], defaults.size),
@@ -44,9 +41,8 @@ export const reducedMotion = () => current.reduceMotion || matchMedia('(prefers-
 
 function apply() {
   const root = document.documentElement;
-  const light = current.mode === 'system' && systemLight.matches;
   const cinematic = current.background === 'coraline';
-  Object.assign(root.dataset, { theme: light ? 'light' : 'dark', background: current.background,
+  Object.assign(root.dataset, { theme: 'dark', background: current.background,
     textSize: current.size, grain: String(current.grain), compact: String(current.compact), reduceMotion: String(current.reduceMotion) });
   root.style.setProperty('--theme-accent', accents.find(item => item.id === current.accent).color);
   root.style.setProperty('--theme-backdrop', cinematic ? '#19162f' : backgrounds.find(item => item.id === current.background).color);
@@ -67,7 +63,6 @@ export function watchAppearance(listener: () => void) {
 
 export function initializeAppearance() {
   apply();
-  systemLight.addEventListener('change', () => { if (current.mode === 'system') apply(); });
   window.addEventListener('storage', event => {
     if (event.key !== key && event.key !== null) return;
     current = read(); apply();

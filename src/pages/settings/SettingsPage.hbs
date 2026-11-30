@@ -9,10 +9,6 @@
         <i></i><div><b></b><div class="appearance-preview__posters">{{#each posters}}<img src="{{this}}" alt="" width="34" height="51" />{{/each}}</div><em></em></div>
       </div>
     </header>
-    <div class="appearance__row" role="group" aria-labelledby="mode-label">
-      <div><strong id="mode-label">Режим</strong><p>«Как в системе» переключает тему вместе с ОС</p></div>
-      <div class="appearance-segment">{{#each modes}}<label><input type="radio" name="mode" value="{{id}}" /><span>{{label}}</span></label>{{/each}}</div>
-    </div>
     <div class="appearance__choices" role="group" aria-labelledby="accent-label">
       <div class="appearance__line"><strong id="accent-label">Акцентный цвет</strong><p>Кнопки, ссылки, активные элементы</p></div>
       <div class="appearance__options">{{#each accents}}<label class="appearance-option"><input type="radio" name="accent" value="{{id}}" /><span class="appearance-chip" style="--swatch: {{color}}"></span><small>{{label}}</small></label>{{/each}}</div>
