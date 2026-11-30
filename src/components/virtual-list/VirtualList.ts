@@ -162,20 +162,24 @@ export class VirtualList<T> extends Component<VirtualListProps<T>> {
     return row;
   }
 
-  #fillRow(index: number, row: Row) {
+  #fillRow(index: number, row: Row, reuse?: Map<string, Component>) {
     row.element.querySelectorAll('[data-pending-card]').forEach(card => card.remove());
     const end = Math.min((index + 1) * this.#columns, this.#revealed);
     for (let at = index * this.#columns + row.cards.length; at < end; at++) {
       const item = this.#items[at];
-      const wrapper = document.createElement('div');
+      const key = String(this.props.key(item));
+      const existing = reuse?.get(key);
+      const wrapper = existing?.element.parentElement || document.createElement('div');
       wrapper.className = 'virtual-list__item';
       wrapper.dataset.feedIndex = String(at);
-      wrapper.dataset.feedKey = String(this.props.key(item));
+      wrapper.dataset.feedKey = key;
       wrapper.setAttribute('role', 'listitem');
       wrapper.setAttribute('aria-posinset', String(at + 1));
       wrapper.setAttribute('aria-setsize', String(this.#total));
-      row.element.append(wrapper);
-      const card = this.insert(wrapper, this.props.renderItem(item));
+      const position = row.element.children[row.cards.length];
+      if (position !== wrapper) row.element.insertBefore(wrapper, position || null);
+      const card = existing || this.insert(wrapper, this.props.renderItem(item));
+      reuse?.delete(key);
       row.cards.push(card);
     }
     const missing = Math.min((index + 1) * this.#columns, this.#total) - end;
@@ -472,6 +476,33 @@ export class VirtualList<T> extends Component<VirtualListProps<T>> {
         const footer = this.#refs.footer.getBoundingClientRect();
         if (!this.#failed && !this.#done() && (this.#following && this.#targetIndex() >= this.#revealed || !this.props.prefetchRows && footer.top < window.innerHeight + 700 && footer.bottom > 0)) this.#more();
       }
+    }
+  }
+
+  /** Reconciles mounted rows by key after removing items from a local feed. */
+  setLocalItems(items: T[]) {
+    const focused = this.#focusedCard();
+    const action = document.activeElement instanceof HTMLElement && document.activeElement.dataset.list;
+    const mounted = new Map<string, Component>();
+    for (const row of this.#rows.values()) {
+      for (const card of row.cards) mounted.set(card.element.parentElement.dataset.feedKey, card);
+      row.cards = [];
+    }
+    this.props.items = this.#items = items;
+    this.#total = this.#offset = items.length;
+    this.#revealed = Math.min(this.#revealed, items.length);
+    this.#following = false;
+    this.#reindex();
+    for (const [index, row] of this.#rows) this.#fillRow(index, row, mounted);
+    for (const card of mounted.values()) {
+      card.element.parentElement.remove();
+      this.remove(card);
+    }
+    this.#draw();
+    if (focused && !this.element.contains(document.activeElement)) {
+      const index = Math.min(Number(focused.dataset.feedIndex), items.length - 1);
+      const target = this.find(`[data-feed-index="${index}"]`);
+      target?.querySelector<HTMLElement>(action ? `[data-list="${action}"]` : 'a')?.focus({ preventScroll: true });
     }
   }
 

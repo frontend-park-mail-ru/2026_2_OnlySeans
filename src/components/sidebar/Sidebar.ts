@@ -55,6 +55,7 @@ export class Sidebar extends Component {
       links: group.links.map((link) => ({
         ...link,
         active: activeRoute(link.href),
+        countKey: link.count,
         count: link.count ? countLabel(library[link.count].length) : '',
       })),
     }));
@@ -65,7 +66,13 @@ export class Sidebar extends Component {
     this.insert('logo', new Logo());
     this.delegate('click', '.sidebar__toggle', () => this.props.onToggle());
     this.watch(store.watch('user', () => this.update()));
-    this.watch(watchLibrary(() => this.update()));
+    this.watch(watchLibrary(() => {
+      const library = readLibrary();
+      for (const badge of this.findAll('[data-list-count]')) {
+        const text = String(countLabel(library[badge.dataset.listCount].length));
+        if (badge.textContent !== text) badge.textContent = text;
+      }
+    }));
   }
 
   /**

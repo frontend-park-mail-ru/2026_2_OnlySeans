@@ -87,10 +87,20 @@ export class MovieActions extends Component {
   }
 
   #refresh() {
-    const focused = this.element.contains(document.activeElement)
-      ? document.activeElement.classList[1]
-      : null;
-    this.update();
-    if (focused) this.find(`.${focused}`)?.focus({ preventScroll: true });
+    if (!this.element) return;
+    const state = this.context();
+    for (const list of ['favorite', 'watchlater', 'watched'] as const) {
+      const button = this.find<HTMLButtonElement>(`[data-list="${list}"]`);
+      const pressed = String(state[list]);
+      const label = state[`${list}Label`];
+      if (button.getAttribute('aria-pressed') !== pressed || button.title !== label) {
+        button.setAttribute('aria-pressed', pressed);
+        button.setAttribute('aria-label', `${label}: ${state.title}`);
+        button.title = label;
+        const caption = button.querySelector('.movie-actions__label');
+        if (caption) caption.textContent = label;
+      }
+      if (list === 'watched' && button.disabled !== state.watchedLocked) button.disabled = state.watchedLocked;
+    }
   }
 }

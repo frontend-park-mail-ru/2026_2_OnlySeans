@@ -15,7 +15,7 @@
           <a class="navigation-link sidebar__link" href="{{href}}" data-link title="{{text}}" {{#if active}}aria-current="page"{{/if}}>
             {{icon icon}}
             <span class="sidebar__text">{{text}}</span>
-            {{#if count}}<span class="sidebar__count">{{count}}</span>{{/if}}
+            {{#if countKey}}<span class="sidebar__count" data-list-count="{{countKey}}">{{count}}</span>{{/if}}
           </a>
         {{/each}}
       </div>

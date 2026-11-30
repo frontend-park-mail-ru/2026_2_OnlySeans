@@ -4,6 +4,7 @@
  */
 import './film-feed.css';
 import templateSource from './FilmFeed.hbs';
+import { countLabel } from '../../core/format.js';
 import { Component } from '../../core/component.js';
 import { StorageKey, readJson, writeJson } from '../../services/storage.js';
 import { SectionHeading } from '../section-heading/SectionHeading.js';
@@ -54,6 +55,24 @@ export class FilmFeed extends Component {
 
     if (anchor && location.hash === `#${anchor}` && !history.state?.virtualFeeds)
       requestAnimationFrame(() => this.element?.scrollIntoView({ block: 'start' }));
+  }
+
+  /** Updates the count and remaining cards after a confirmed library removal. */
+  retainFilms(ids: ReadonlySet<number>) {
+    const films = this.props.films.filter((film: Film) => ids.has(film.id));
+    if (films.length === this.props.films.length) return;
+    this.props.films = films;
+    const count = films.length ? countLabel(films.length, ['фильм', 'фильма', 'фильмов']) : '';
+    this.props.count = count;
+    const label = this.find('.section-heading__count');
+    if (label) label.textContent = count;
+    if (films.length) {
+      this.grid.setLocalItems(films);
+    } else {
+      this.find('.view-toggle')?.remove();
+      label?.remove();
+      this.swap(this.grid, new StatusMessage({ text: this.props.empty }));
+    }
   }
 
   #setView(view) {

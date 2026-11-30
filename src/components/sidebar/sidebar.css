@@ -133,6 +133,8 @@
   white-space: nowrap;
 }
 
+.sidebar__count:empty { display: none; }
+
 .sidebar__count {
   min-width: 17px;
   height: 17px;
