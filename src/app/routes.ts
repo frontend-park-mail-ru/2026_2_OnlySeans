@@ -13,6 +13,7 @@ import { FilmPage } from '../pages/film/FilmPage.js';
 import { PersonPage } from '../pages/person/PersonPage.js';
 import { ProfilePage } from '../pages/profile/ProfilePage.js';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage.js';
+import { LocationsMapPage } from '../pages/locations-map/LocationsMapPage.js';
 
 const GUEST_ONLY = { layout: 'auth', access: 'guest' };
 
@@ -20,6 +21,7 @@ export const routes = [
   { path: '/', page: HomePage },
   { path: '/search', mobileBack: '/', page: SearchPage },
   { path: '/releases', page: ReleasesPage },
+  { path: '/map', page: LocationsMapPage },
   { path: '/genres', page: GenresPage },
   { path: '/genres/:slug', mobileBack: '/genres', page: GenrePage },
   { path: '/discover', redirect: '/' },

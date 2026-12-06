@@ -8,7 +8,10 @@
     <span class="release-hero__date"><i aria-hidden="true"></i>{{dateText}}</span>
     <h2>{{title}}</h2><p class="release-hero__meta">{{meta}}</p>
     <p class="release-hero__desc" data-description="{{id}}">{{description}}</p>
-    <div class="release-hero__actions">{{> releaseReminder}}<a class="release-pill" href="{{href}}" data-link>Подробнее</a></div>
+    <div class="release-hero__actions">
+      {{> releaseReminder}}
+      <a class="button button--secondary release-pill" href="{{href}}" data-link>Подробнее</a>
+    </div>
   </div>
   <a class="release-hero__poster skeleton-media" href="{{href}}" data-link aria-label="О фильме «{{title}}»">{{#if poster}}<img src="{{poster}}" data-poster="{{id}}" alt="" />{{/if}}</a>
   </article>

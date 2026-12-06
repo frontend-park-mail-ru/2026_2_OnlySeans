@@ -1,0 +1,38 @@
+<div class='map-catalog'>
+  <div class='map-catalog__toolbar'>
+    <div class='map-catalog__filters' role='search' aria-label='Поиск и фильтры мест'>
+      <label class='map-catalog__search'>
+        {{icon 'search'}}
+        <span class='visually-hidden'>Город, место или фильм</span>
+        <input type='search' placeholder='Город, место или фильм' autocomplete='off' data-map-query />
+      </label>
+      {{#each groups}}
+        <div class='map-catalog__filter' data-map-filter>
+          <button type='button' class='button button--secondary map-catalog__button'
+            aria-expanded='false' aria-controls='map-filter-{{key}}' data-map-group='{{key}}'>
+            <span data-map-group-label>{{label}}</span>
+            {{icon 'chevron-down'}}
+          </button>
+          <section class='map-catalog__panel' id='map-filter-{{key}}'
+            data-map-panel='{{key}}' aria-label='{{label}}' hidden>
+            {{#if choices}}
+              <div class='map-catalog__options' role='group' aria-label='{{label}}'>
+                {{#each choices}}
+                  <button type='button' class='button button--secondary map-catalog__button'
+                    aria-pressed='false' data-map-option='{{value}}'>{{label}}</button>
+                {{/each}}
+              </div>
+            {{else}}
+              <p class='map-catalog__empty'>Пока нет данных.</p>
+            {{/if}}
+            <button type='button' class='map-catalog__reset' data-map-reset>Сбросить фильтры</button>
+          </section>
+        </div>
+      {{/each}}
+      <button type='button' class='button button--secondary map-catalog__button'
+        aria-pressed='false' data-map-visitable>Можно посетить</button>
+    </div>
+    <p class='map-catalog__count' role='status'>{{icon 'map'}} <span data-map-count></span></p>
+  </div>
+  <div data-slot='map-results'></div>
+</div>

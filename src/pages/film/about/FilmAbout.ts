@@ -9,6 +9,8 @@ import { SectionHeading } from '../../../components/section-heading/SectionHeadi
 import { MovieGrid } from '../../../components/movie-grid/MovieGrid.js';
 import { StatusMessage } from '../../../components/status-message/StatusMessage.js';
 import { loadInto } from '../../../components/status-message/load-into.js';
+import { getFilmLocations } from '../../../api/film-locations.js';
+import { FilmLocations } from '../locations/FilmLocations.js';
 import { FilmPeople } from './FilmPeople.js';
 import { isUpcoming } from '../../../services/film-premiere.js';
 import { FilmRating } from './FilmRating.js';
@@ -56,11 +58,75 @@ export class FilmAbout extends Component {
     if (people.length) this.insert('people', new FilmPeople({ people }));
     else this.find('[data-slot="people"]').remove();
     this.#loadMine();
-    this.insert('rating', new FilmRating({ film: this.props.film, onAudience: this.props.onAudience }));
-    this.insert('reviews', new FilmReviews({ film: this.props.film }));
+    this.#setupDetailsTabs();
     this.watch(store.watch('user', () => this.#loadMine()));
     this.insert('similar-heading', new SectionHeading({ title: 'Похожие фильмы и сериалы' }));
     this.#loadSimilar();
+  }
+
+  #setupDetailsTabs() {
+    this.insert('rating', new FilmRating({ film: this.props.film, onAudience: this.props.onAudience }));
+    this.insert('reviews', new FilmReviews({ film: this.props.film }));
+    const switcher = this.find<HTMLElement>('.film-about__switcher');
+    const reviewsTab = this.find<HTMLButtonElement>('#film-reviews-tab');
+    const locationsTab = this.find<HTMLButtonElement>('#film-locations-tab');
+    const reviewsPanel = this.find<HTMLElement>('#film-reviews-panel');
+    const locationsPanel = this.find<HTMLElement>('#film-locations-panel');
+    let locationSection: FilmLocations | undefined;
+
+    const select = (tab: HTMLButtonElement) => {
+      const showLocations = tab === locationsTab;
+      reviewsPanel.hidden = showLocations;
+      locationsPanel.hidden = !showLocations;
+      for (const button of [reviewsTab, locationsTab]) {
+        button.setAttribute('aria-selected', String(button === tab));
+        button.tabIndex = button === tab ? 0 : -1;
+      }
+      if (showLocations && locationSection && !locationSection.element) {
+        this.insert(locationsPanel, locationSection);
+      }
+    };
+
+    this.on('click', () => select(reviewsTab), reviewsTab);
+    this.on('click', () => select(locationsTab), locationsTab);
+    this.on('keydown', (event) => {
+      let next: HTMLButtonElement;
+      switch (event.key) {
+        case 'Home':
+          next = reviewsTab;
+          break;
+        case 'End':
+          next = locationsTab;
+          break;
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          next = event.target === reviewsTab ? locationsTab : reviewsTab;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      select(next);
+      next.focus();
+    }, switcher);
+
+    if (window.location.hash === '#film-locations-title') {
+      select(locationsTab);
+      const frame = requestAnimationFrame(() => switcher.scrollIntoView({ block: 'start' }));
+      this.watch(() => cancelAnimationFrame(frame));
+    }
+
+    const request = new AbortController();
+    this.watch(() => request.abort());
+    void loadInto(this, 'locations', {
+      loading: 'Загружаем места фильма…',
+      load: () => getFilmLocations(this.props.film.id, request.signal),
+      render: (locations) => {
+        locationSection = new FilmLocations({ locations });
+        return locationsPanel.hidden ? null : locationSection;
+      },
+      failure: () => 'Не удалось загрузить места фильма.',
+    });
   }
 
   #loadMine() {

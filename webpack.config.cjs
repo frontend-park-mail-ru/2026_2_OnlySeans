@@ -21,6 +21,18 @@ module.exports = (_, argv) => {
       extensionAlias: { '.js': ['.ts', '.js'] },
       alias: { handlebars: 'handlebars/dist/handlebars.js' }
     },
+    optimization: {
+      splitChunks: {
+        cacheGroups: {
+          mapLibre: {
+            test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/,
+            chunks: 'async',
+            name: 'maplibre',
+            enforce: true
+          }
+        }
+      }
+    },
     module: {
       rules: [
         {
@@ -38,6 +50,13 @@ module.exports = (_, argv) => {
           ]
         },
         { test: /\.hbs$/, type: 'asset/source' },
+        { test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/, parser: { url: false } },
+        {
+          test: /maplibre-gl-worker\.mjs$/,
+          type: 'asset/resource',
+          generator: { filename: 'assets/maplibre-worker.[contenthash].js' }
+        },
+        { test: /\.geojson$/, type: 'asset/resource' },
         { test: /\.(svg|png|jpe?g|webp|gif|woff2?|mp4|webm|mp3)$/, type: 'asset/resource' }
       ]
     },
@@ -60,6 +79,10 @@ module.exports = (_, argv) => {
         }
       ]
     },
-    performance: { maxEntrypointSize: 650000, maxAssetSize: 650000 }
+    performance: {
+      maxEntrypointSize: 650000,
+      maxAssetSize: 650000,
+      assetFilter: (filename) => !/(?:\.map$|^assets\/(?:maplibre\.|world-countries\.))/.test(filename)
+    }
   };
 };
