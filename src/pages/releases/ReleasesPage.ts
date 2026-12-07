@@ -1,3 +1,4 @@
+import '../../components/button/button.css';
 import './releases.css';
 import source from './ReleasesPage.hbs';
 import bodySource from './CalendarBody.hbs';
@@ -90,15 +91,23 @@ export class ReleasesPage extends Component {
     const monthNav = this.find('.releases__months');
     const links = this.findAll<HTMLAnchorElement>('.releases__months a');
     state.months.forEach((item, index) => {
-      const a = links[index] || monthNav.appendChild(document.createElement('a'));
-      a.className = 'release-pill'; a.dataset.link = ''; a.href = item.href;
-      a.title = item.full; a.textContent = item.label;
-      if (item.active) a.setAttribute('aria-current', 'date'); else a.removeAttribute('aria-current');
+      const link = links[index] || monthNav.appendChild(document.createElement('a'));
+      link.className = 'button release-pill';
+      link.dataset.link = '';
+      link.href = item.href;
+      link.title = item.full;
+      link.textContent = item.label;
+      link.classList.toggle('button--secondary', !item.active);
+      if (item.active) link.setAttribute('aria-current', 'date');
+      else link.removeAttribute('aria-current');
     });
     links.slice(state.months.length).forEach(link => link.remove());
     this.findAll<HTMLAnchorElement>('.releases__views a').forEach((link, index) => {
-      link.href = state.views[index].href;
-      if (state.views[index].active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      const { href, active } = state.views[index];
+      link.href = href;
+      link.classList.toggle('button--secondary', !active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
     for (const link of this.findAll<HTMLAnchorElement>('[data-hero] a[href^="/film/"]')) {
       link.href = releaseFilmPath(Number(new URL(link.href).pathname.split('/').pop()), this.#state);

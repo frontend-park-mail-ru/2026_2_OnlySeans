@@ -60,3 +60,63 @@
   padding: 4px 2px 12px;
 }
 .film-about__similar .movie-grid > * { scroll-snap-align: start; }
+
+.film-about__discussion {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.film-about__reviews-panel:not([hidden]) {
+  display: grid;
+  gap: 24px;
+}
+
+.film-about__reviews-panel > .film-rating,
+.film-about__reviews-panel > .film-reviews {
+  margin-top: 0;
+}
+
+.film-about__switcher {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-self: start;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-input);
+}
+
+.film-about__switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px clamp(8px, 3vw, 16px);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.film-about__switch svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+}
+
+.film-about__switch[aria-selected='true'] {
+  background: color-mix(in srgb, var(--euphoria-amber) 14%, transparent);
+  color: var(--euphoria-amber);
+}
+
+.film-about__switch[aria-selected='true'] svg {
+  color: inherit;
+}

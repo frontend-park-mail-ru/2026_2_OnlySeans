@@ -1,0 +1,126 @@
+<section class='film-locations{{#if catalog}} film-locations--catalog{{/if}}' aria-labelledby='film-locations-title'>
+  <div class='film-locations__map-section'>
+    {{#if catalog}}
+      <h1 class='film-locations__title visually-hidden' id='film-locations-title'>Места из кадров</h1>
+    {{else}}
+      <h2 class='film-locations__title' id='film-locations-title'>Места из кадров</h2>
+    {{/if}}
+    <div class='film-locations__map-layout'>
+    {{#if hasMap}}
+      <div class='film-locations__map-frame'>
+        <div class='film-locations__map' data-locations-map role='region' aria-label='{{#if catalog}}Карта мест из кадров{{else}}Карта мест фильма{{/if}}'></div>
+        {{#if catalog}}
+          <button type='button' class='button button--secondary film-locations__map-layers' data-map-layers aria-label='Границы стран' aria-pressed='true' title='Границы стран' hidden>{{icon 'grid'}}</button>
+          <button type='button' class='button button--secondary film-locations__map-reset' data-map-reset-view aria-label='Показать весь мир' title='Показать весь мир' hidden>{{icon 'map'}}</button>
+          <span class='film-locations__map-zoom' data-map-zoom hidden></span>
+          <div class='film-locations__legend' data-map-legend hidden>
+            <span>Место</span><span>Группа мест</span>
+          </div>
+        {{/if}}
+      </div>
+      <p class='film-locations__map-status' data-map-status role='status'>Загружаем карту…</p>
+    {{else if places.length}}
+      <p class='film-locations__map-status'>Пока нет отмеченных точек на карте.</p>
+    {{else}}
+      <p class='film-locations__map-status'>Пока нет локаций.</p>
+    {{/if}}
+    {{#if places.length}}
+      <aside class='film-locations__popup' id='film-location-popup' aria-label='Информация о месте' hidden>
+        <button class='film-locations__popup-close' type='button' aria-label='Закрыть описание места' data-close-location>
+          {{icon 'close'}}
+        </button>
+        <div class='film-locations__popup-content' data-location-popup-content></div>
+      </aside>
+      {{#if catalog}}
+        <div class='film-locations__popup-resize' role='separator' tabindex='0' aria-orientation='vertical'
+          aria-label='Ширина карточки места' aria-controls='film-location-popup' data-popup-resize></div>
+      {{/if}}
+    {{/if}}
+    </div>
+  </div>
+  {{#if catalog}}
+    <p class='film-locations__map-status' data-map-empty role='status' hidden>На карте нет мест по выбранным фильтрам.</p>
+    <h2 class='film-locations__list-title'>Все места</h2>
+  {{/if}}
+  {{#if places.length}}
+    <ul class='film-locations__list' aria-label='{{#if catalog}}Места из кадров{{else}}Места фильма{{/if}}'>
+      {{#each places}}
+        <li>
+          <button class='film-locations__tile' type='button' data-location-id='{{id}}' aria-pressed='false' aria-controls='film-location-popup'>
+            {{#if photo}}
+              <img class='film-locations__thumbnail' src='{{photo}}' alt='' loading='lazy' />
+            {{/if}}
+            <span class='film-locations__tile-text'>
+              <span class='film-locations__tile-name'>{{name}}</span>
+              {{#if address}}
+                <span class='film-locations__address'>{{address}}</span>
+              {{else if filmTitle}}
+                <span class='film-locations__address'>{{filmTitle}}</span>
+              {{/if}}
+            </span>
+          </button>
+          <template data-location-details='{{id}}'>
+            {{#if photo}}
+              <div class='film-locations__gallery' data-location-gallery {{#if multiplePhotos}}data-gallery-swipe{{/if}}>
+                <img class='film-locations__photo' data-gallery-photo alt='{{name}}' draggable='false' />
+                <p class='film-locations__gallery-error' data-gallery-error hidden>Не удалось загрузить фото.</p>
+                {{#if multiplePhotos}}
+                  <button class='film-locations__gallery-arrow film-locations__gallery-arrow--previous' type='button' aria-label='Предыдущее фото' data-gallery-previous>
+                    {{icon 'chevron-down'}}
+                  </button>
+                  <button class='film-locations__gallery-arrow film-locations__gallery-arrow--next' type='button' aria-label='Следующее фото' data-gallery-next>
+                    {{icon 'chevron-down'}}
+                  </button>
+                  <div class='film-locations__gallery-dots' aria-hidden='true'>
+                    {{#each photos}}
+                      <span class='film-locations__gallery-dot' data-gallery-dot></span>
+                    {{/each}}
+                  </div>
+                  <span class='visually-hidden' data-gallery-status aria-live='polite'></span>
+                {{/if}}
+              </div>
+            {{/if}}
+            <div class='film-locations__details'>
+              {{#if filmHref}}<div class='film-locations__film-link'>{{filmTitle}}{{#if filmYear}} · {{filmYear}}{{/if}}</div>{{/if}}
+              <h3 class='film-locations__name'>{{name}}</h3>
+              <div class='film-locations__labels'>
+                {{#if filming}}<span>Здесь снимали</span>{{/if}}
+                {{#if story}}<span>По сюжету</span>{{/if}}
+              </div>
+              {{#if filmHref}}
+                {{#if description}}<p class='film-locations__description'>{{description}}</p>{{/if}}
+                {{#if facts.length}}
+                  <ul class='film-locations__facts'>
+                    {{#each facts}}<li>{{icon iconName}}<span>{{text}}</span></li>{{/each}}
+                  </ul>
+                {{/if}}
+                <div class='film-locations__actions'>
+                  {{#if routeHref}}<a class='button film-locations__action' href='{{routeHref}}' target='_blank' rel='noopener noreferrer'>{{icon 'map'}}Маршрут</a>{{/if}}
+                  <a class='button button--secondary film-locations__action' href='{{filmHref}}' data-link>Открыть фильм</a>
+                </div>
+                {{#if related.length}}
+                  <div class='film-locations__related'>
+                    <p>Другие места из фильма</p>
+                    <div class='film-locations__related-list'>
+                      {{#each related}}
+                        <button class='button button--secondary film-locations__related-button' type='button' data-related-location='{{id}}'>
+                          {{name}}
+                          {{#if address}}<span>{{address}}</span>{{/if}}
+                        </button>
+                      {{/each}}
+                    </div>
+                  </div>
+                {{/if}}
+              {{else}}
+                {{#if address}}<p class='film-locations__address'>{{address}}</p>{{/if}}
+                {{#if description}}<p class='film-locations__description'>{{description}}</p>{{/if}}
+              {{/if}}
+            </div>
+          </template>
+        </li>
+      {{/each}}
+    </ul>
+  {{else if catalog}}
+    <p class='film-locations__map-status'>Пока нет локаций.</p>
+  {{/if}}
+</section>

@@ -1,6 +1,6 @@
 .releases { padding: 18px 0 36px; color: var(--text-main); }
 .releases [hidden] { display: none; }
-.releases button, .releases select, .releases input { font: inherit; color: inherit; }
+.releases :where(button:not(.button), select, input) { font: inherit; color: inherit; }
 .releases button, .releases select { cursor: pointer; }
 .releases :is(a, button, select, input):focus-visible { outline: 2px solid var(--euphoria-amber); outline-offset: 3px; }
 .releases__head, .releases__toolbar, .releases__months, .releases__pickers, .releases__views,
@@ -13,15 +13,29 @@
 .releases__toolbar { flex-wrap: wrap; justify-content: space-between; margin: 14px 0 18px; }
 .releases__months, .releases__pickers { flex-wrap: wrap; }
 .releases__mobile-title { display: none; }
-.releases .release-pill, .release-reminder, .releases__pickers :is(input, select) {
+.releases .release-pill {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+.release-reminder, .releases__pickers :is(input, select) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 38px; padding: 8px 16px; border: 1px solid var(--border-subtle); border-radius: 20px;
   color: var(--text-main); background: var(--bg-input); font-size: 14px; font-weight: 600; line-height: 20px; text-decoration: none;
 }
 .releases__pickers :is(input, select) { max-width: 100%; min-width: 0; padding: 6px 12px; font-size: 13px; }
 .releases__pickers option { background: var(--surface-solid); }
-.releases .release-pill:is([aria-current], .release-pill--primary) { border-color: var(--euphoria-amber); color: var(--on-accent); background: var(--euphoria-amber); }
-.releases .release-pill:hover, .release-reminder:hover { border-color: var(--border-active); }
+.release-reminder:hover { border-color: var(--border-active); }
+
+@media (--reduced-motion) {
+  .releases .release-pill:hover { transform: none; }
+}
 .release-empty, .release-grid, .release-card, .release-dialog {
   border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--bg-card);
 }
@@ -133,13 +147,13 @@
   .releases__head .section-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   .releases__mobile-title { display: block; font-size: clamp(16px,4.5vw,23px); font-weight: 750; line-height: 1.2; }
   .releases__views { flex: none; gap: 2px; padding: 3px; border-radius: 24px; background: var(--bg-input); }
-  .releases__views .release-pill { min-height: 34px; padding: 4px 9px; border-color: transparent; background: transparent; font-size: 12px; }
-  .releases__views .release-pill[aria-current] { border-color: var(--border-active); color: var(--euphoria-amber); background: #e6a15c20; }
+  .releases__views .release-pill { min-height: 34px; padding: 4px 9px; font-size: 12px; }
   .releases__intro { font-size: 13px; }
   .releases__months { display: none; }
   .releases__toolbar { margin: 12px 0; }
   .releases__pickers { gap: 6px; }
-  .releases__pickers :is(input,select,button) { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+  .releases__pickers :is(input, select),
+  .releases__pickers .release-pill { min-height: 32px; padding: 4px 9px; font-size: 12px; }
   .release-empty { margin-top: 18px; padding: 36px 14px; }
   .release-grid { padding: 0; border: 0; gap: 7px 5px; background: transparent; }
   .release-grid__weekday { padding: 4px 0; text-align: center; }

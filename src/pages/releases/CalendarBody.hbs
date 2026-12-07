@@ -1,8 +1,22 @@
-{{#if offline}}<p class="releases__status">Показано сохранённое расписание. Данные могут быть неактуальными. <button type="button" class="release-pill" data-retry>Обновить</button></p>{{/if}}
+{{#if offline}}
+  <p class="releases__status">
+    Показано сохранённое расписание. Данные могут быть неактуальными.
+    <button type="button" class="button button--secondary release-pill" data-retry>Обновить</button>
+  </p>
+{{/if}}
 {{#if error}}
-<div class="release-empty" role="alert"><h2>Не удалось загрузить календарь</h2><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" class="release-pill release-pill--primary" data-retry>Повторить</button></div>
+  <div class="release-empty" role="alert">
+    <h2>Не удалось загрузить календарь</h2>
+    <p>Проверьте подключение и попробуйте ещё раз.</p>
+    <button type="button" class="button release-pill" data-retry>Повторить</button>
+  </div>
 {{else if empty}}
-<div class="release-empty"><i class="release-empty__icon" aria-hidden="true"></i><h2>{{emptyTitle}}</h2><p>Расписание пополняется. Можно посмотреть релизы за другой месяц.</p><button type="button" class="release-pill release-pill--primary" data-pick>Выбрать месяц</button></div>
+  <div class="release-empty">
+    <i class="release-empty__icon" aria-hidden="true"></i>
+    <h2>{{emptyTitle}}</h2>
+    <p>Расписание пополняется. Можно посмотреть релизы за другой месяц.</p>
+    <button type="button" class="button release-pill" data-pick>Выбрать месяц</button>
+  </div>
 {{else if list}}
 <div class="release-list">{{#each groups}}<section><h2>{{label}} <small>{{weekday}}</small></h2>{{#each items}}{{> releaseCard}}{{/each}}</section>{{/each}}</div>
 {{else}}

@@ -12,8 +12,39 @@
     </dl>
   </section>
   <div data-slot="people"></div>
-  <div data-slot="rating"></div>
-  <div data-slot="reviews"></div>
+  <div class="film-about__discussion">
+    <div class="film-about__switcher" role="tablist" aria-label="Отзывы и места из кадров">
+      <button
+        class="film-about__switch"
+        type="button"
+        role="tab"
+        id="film-reviews-tab"
+        aria-selected="true"
+        aria-controls="film-reviews-panel"
+      >{{icon "list"}}<span>Отзывы</span></button>
+      <button
+        class="film-about__switch"
+        type="button"
+        role="tab"
+        id="film-locations-tab"
+        aria-selected="false"
+        aria-controls="film-locations-panel"
+        tabindex="-1"
+      >{{icon "map"}}<span>Места из кадров</span></button>
+    </div>
+    <div class="film-about__reviews-panel" id="film-reviews-panel" role="tabpanel" aria-labelledby="film-reviews-tab">
+      <div data-slot="rating"></div>
+      <div data-slot="reviews"></div>
+    </div>
+    <div
+      id="film-locations-panel"
+      role="tabpanel"
+      aria-labelledby="film-locations-tab"
+      hidden
+    >
+      <div data-slot="locations"></div>
+    </div>
+  </div>
   <section class="film-about__similar" aria-label="Похожие">
     <div data-slot="similar-heading"></div>
     <div data-slot="similar"></div>
