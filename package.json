@@ -4,12 +4,13 @@
   "private": true,
   "description": "Frame: фронтенд кинопоиска команды OnlySeans",
   "scripts": {
-    "start": "node server.js",
+    "start": "docker compose -p onlyseans-nginx -f ../backend/docker-compose.yaml up --build frontend",
     "lint": "eslint src server.js",
     "dev": "webpack serve --mode development",
     "build": "npm run typecheck && webpack --mode production --fail-on-warnings",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
     "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && npm run test:feed && npm run test:offline",
+    "test:nginx": "node test-nginx.cjs",
     "test:feed": "node test-feed-state.cjs",
     "test:sw": "npm run build && node test-service-worker.cjs",
     "test:offline": "npm run test:sw && node test-first-visit.cjs && node test-offline-edits.cjs"

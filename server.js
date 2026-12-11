@@ -31,9 +31,9 @@ if (!existsSync(index)) {
 
 function proxy(req, res, pathname, search) {
   const upstream = proxyRequest(new URL(backend.origin), {
-    path: pathname + search,
+    path: (pathname.replace(/^\/api(?=\/|$)/, '') || '/') + search,
     method: req.method,
-    headers: { ...req.headers, host: backend.host },
+    headers: { ...req.headers },
   }, (response) => {
     res.writeHead(response.statusCode, response.headers);
     response.pipe(res);
