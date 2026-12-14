@@ -18,7 +18,11 @@ export class LocationsMapPage extends Component {
       loading: 'Загружаем места съёмок…',
       load: () => getPublishedLocations(request.signal),
       render: (locations) => new MapCatalog({ locations }),
-      failure: () => 'Не удалось загрузить места съёмок.',
+      failure: () => ({
+        title: 'Не получилось загрузить места',
+        text: 'Не удалось получить данные о съёмках. Попробуйте обновить раздел чуть позже.',
+        variant: 'card',
+      }),
     });
   }
 }

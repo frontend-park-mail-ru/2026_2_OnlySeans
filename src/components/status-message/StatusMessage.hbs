@@ -1,4 +1,11 @@
-<p class="status-message" role="status">
-  {{text}}
-  {{#if canRetry}}<button class="status-message__retry" type="button">Попробовать ещё раз</button>{{/if}}
-</p>
+<div class="status-message {{#if card}}status-message--card{{/if}}" role="status">
+  {{#if card}}
+    <span class="status-message__symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+    <h2 class="status-message__title">{{title}}</h2>
+    <p class="status-message__description">{{text}}</p>
+    {{#if canRetry}}<button class="status-message__retry button" type="button">Повторить</button>{{/if}}
+  {{else}}
+    {{text}}
+    {{#if canRetry}}<button class="status-message__retry" type="button">Попробовать ещё раз</button>{{/if}}
+  {{/if}}
+</div>

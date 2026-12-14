@@ -1,4 +1,6 @@
 import './settings.css';
+import { ProfilePrivacy } from './ProfilePrivacy.js';
+import { store } from '../../core/store.js';
 import source from './SettingsPage.hbs';
 import { Component } from '../../core/component.js';
 import { loadAssets } from '../../core/assets.js';
@@ -34,5 +36,6 @@ export class SettingsPage extends Component {
       const value = input.type === 'checkbox' ? input.checked : input.type === 'range' ? input.valueAsNumber : input.value;
       setAppearance({ [input.name]: value });
     });
+    if (store.get('user')) this.insert(this.element, new ProfilePrivacy());
   }
 }
