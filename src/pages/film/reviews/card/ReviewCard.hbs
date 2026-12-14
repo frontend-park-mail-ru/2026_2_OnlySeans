@@ -1,8 +1,11 @@
 <article class="review-card">
   <header class="review-card__head">
-    <span class="review-card__avatar" aria-hidden="true">{{initials review.author.name}}</span>
+    <span class="review-card__avatar" aria-hidden="true">
+      {{#if avatarUrl}}<img src="{{avatarUrl}}" alt="" data-author-avatar />{{/if}}
+      <span data-author-initials {{#if avatarUrl}}hidden{{/if}}>{{initials review.author.name}}</span>
+    </span>
     <div class="review-card__who">
-      <span class="review-card__author">{{review.author.name}}</span>
+      {{#if review.author.id}}<a class="review-card__author" href="/users/{{review.author.id}}" data-link>{{review.author.name}}</a>{{else}}<span class="review-card__author">{{review.author.name}}</span>{{/if}}
       <span class="review-card__date">{{date review.createdAt}}{{#if review.edited}} · изменён{{/if}}{{#if own}}{{#if review.spoiler}} · со спойлерами{{/if}}{{/if}}</span>
     </div>
     {{#if review.score}}<span class="review-card__score" aria-label="Оценка автора">{{review.score}} / 10</span>{{/if}}

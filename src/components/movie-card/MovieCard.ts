@@ -1,7 +1,3 @@
-/**
- * Shared film preview card and saved-list controls.
- * @module
- */
 import './movie-card.css';
 import templateSource from './MovieCard.hbs';
 import { Component } from '../../core/component.js';
@@ -11,19 +7,20 @@ import { loadAssets } from '../../core/assets.js';
 const formatScore = new Intl.NumberFormat('ru', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const template = await loadAssets({ template: templateSource });
 
-/**
- * Card taking props.film with optional href and scoreLabel. Missing posters use the template
- * placeholder.
- */
 export class MovieCard extends Component {
   static template = template;
 
   context() {
-    const { film, scoreLabel } = this.props;
-    return { ...this.props, scoreLabel: scoreLabel || (film.rating > 0 ? formatScore.format(film.rating) : '') };
+    const { film, scoreLabel, personalScore } = this.props;
+    const personalRating = typeof personalScore === 'number' && personalScore > 0;
+    const label = personalRating ? String(personalScore) : scoreLabel || (film.rating > 0 ? formatScore.format(film.rating) : '');
+    return { ...this.props, scoreLabel: label, personalRating,
+      scoreDescription: personalRating ? `Оценка пользователя ${personalScore} из 10` : `Зрительский рейтинг ${label}`,
+      scoreTone: personalRating ? personalScore >= 7 ? 'good' : personalScore >= 5 ? 'neutral' : 'bad' : '',
+    };
   }
 
   onRender() {
-    this.insert('actions', new MovieActions({ film: this.props.film, variant: 'card' }));
+    if (!this.props.readOnly) this.insert('actions', new MovieActions({ film: this.props.film, variant: 'card' }));
   }
 }

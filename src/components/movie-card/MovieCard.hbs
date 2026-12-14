@@ -1,7 +1,7 @@
 <article class="movie-card">
   <a class="movie-card__link" href="{{#if href}}{{href}}{{else}}/film/{{film.id}}{{/if}}" data-link aria-label="О фильме: {{film.title}}">
     <span class="movie-card__cover skeleton-media">
-      {{#if scoreLabel}}<span class="movie-card__score" aria-label="Зрительский рейтинг {{scoreLabel}}"><span aria-hidden="true">★</span> {{scoreLabel}}</span>{{/if}}
+      {{#if scoreLabel}}<span class="movie-card__score {{#if personalRating}}movie-card__score--personal movie-card__score--{{scoreTone}}{{/if}}" aria-label="{{scoreDescription}}"><span aria-hidden="true">★</span> {{scoreLabel}}</span>{{/if}}
       {{#if film.poster}}
         <img class="movie-card__poster" src="{{film.poster}}" alt="" loading="lazy" decoding="async" />
       {{else}}
@@ -9,8 +9,8 @@
       {{/if}}
     </span>
     <span class="movie-card__title" title="{{film.title}}">{{film.title}}</span>
-    <span class="movie-card__meta">{{film.year}} · {{#if film.isSeries}}Сериал{{else}}Фильм{{/if}}{{#unless (eq film.ageLimit null)}} · {{film.ageLimit}}+{{else}} · Возраст не указан{{/unless}}</span>
+    <span class="movie-card__meta">{{#if metaLabel}}{{metaLabel}}{{else}}{{film.year}} · {{#if film.isSeries}}Сериал{{else}}Фильм{{/if}}{{#unless (eq film.ageLimit null)}} · {{film.ageLimit}}+{{else}} · Возраст не указан{{/unless}}{{/if}}</span>
     <span class="movie-card__description">{{film.description}}</span>
   </a>
-  <div data-slot="actions"></div>
+  {{#unless readOnly}}<div data-slot="actions"></div>{{/unless}}
 </article>
