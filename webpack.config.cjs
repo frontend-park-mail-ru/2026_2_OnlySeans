@@ -81,6 +81,12 @@ module.exports = (_, argv) => {
       historyApiFallback: true,
       proxy: [
         {
+          context: ['/api/discussions/ws'],
+          target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
+          ws: true,
+          pathRewrite: { '^/api': '' }
+        },
+        {
           context: ['/api', '/static', '/avatars'],
           target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
           changeOrigin: false,

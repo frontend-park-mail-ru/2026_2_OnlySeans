@@ -505,3 +505,42 @@ button.discussions__author:hover, .discussions__reply [data-quote]:hover { color
   .discussions__reply { gap: 6px; padding: 10px; }
   .discussions__media :is(video, img) { height: 160px; }
 }
+
+.discussions dialog {
+  background: var(--surface-solid);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 12px 42px #0005;
+  max-width: calc(100vw - 24px);
+}
+
+.discussions__actions {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 194px;
+  padding: 6px;
+}
+
+.discussions__actions::backdrop { background: transparent; }
+.discussions__actions button:not([hidden]) {
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.discussions__actions button:is(:hover, :focus-visible) { background: var(--euphoria-amber-glow); }
+.discussions__actions button[data-action="delete"]:not([hidden]) { color: var(--text-danger, #ed687b); }
+.discussions__editor { margin: auto; width: 440px; padding: 22px; }
+.discussions__editor::backdrop { background: #080a0faa; }
+.discussions__editor textarea { display: block; width: 100%; margin-top: 12px; }
+.discussions__editor .discussions__bar { margin-top: 16px; }
+.discussions__editor [data-edit-error] { color: var(--text-danger, #ed687b); }

@@ -13,7 +13,6 @@ import { saveOfflineAccount } from '../../services/offline-storage.js';
 import { notify } from '../../services/notice.js';
 import { reducedMotion } from '../../services/appearance.js';
 import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js';
-import { watchDiscussions } from '../../services/discussions.js';
 import { renderProfileDiscussions, renderProfileLibrary } from './profile-library.js';
 import { ProfileSection } from '../public-profile/ProfileSection.js';
 import { skeletonMarkup } from '../../components/skeleton/Skeleton.js';
@@ -42,17 +41,17 @@ export class ProfilePage extends Component {
     document.title = 'Мой профиль | Frame';
     const page = this.element;
     let discussionPage = history.state?.discussionPage ?? 1;
-    const refreshDiscussions = () => {
-      discussionPage = renderProfileDiscussions(page, discussionPage);
+    const refreshDiscussions = async () => {
+      discussionPage = await renderProfileDiscussions(page, discussionPage);
     };
     this.delegate('click', '[data-discussion-step]', (_, button) => {
       discussionPage += Number(button.dataset.discussionStep);
-      refreshDiscussions();
+      void refreshDiscussions();
       history.replaceState({ ...history.state, discussionPage }, '');
       this.find('#profile-discussions').scrollIntoView({ block: 'start' });
     });
-    refreshDiscussions();
-    this.watch(watchDiscussions(refreshDiscussions));
+    void refreshDiscussions();
+    this.on('focus', refreshDiscussions, window);
 
     const selected = this.props.query.get('tab');
     const sectionTitle = selected === 'ratings' ? 'Мои оценки' : selected === 'reviews' ? 'Мои отзывы' : '';

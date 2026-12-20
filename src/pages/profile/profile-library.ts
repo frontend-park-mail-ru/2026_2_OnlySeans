@@ -109,12 +109,12 @@ export async function renderProfileLibrary(page: HTMLElement, profile: Profile, 
 
 const DISCUSSIONS_PER_PAGE = 5;
 
-export function renderProfileDiscussions(page: HTMLElement, requestedPage: number) {
+export async function renderProfileDiscussions(page: HTMLElement, requestedPage: number) {
   const total = page.querySelector('[data-profile-discussion-total]');
   const list = page.querySelector('[data-profile-discussions-list]');
   const pagination = page.querySelector<HTMLElement>('.profile-page__discussion-pages');
   try {
-    const threads = myThreads();
+    const threads = await myThreads();
     const pages = Math.ceil(threads.length / DISCUSSIONS_PER_PAGE);
     const current = Math.max(1, Math.min(requestedPage, pages));
     const start = (current - 1) * DISCUSSIONS_PER_PAGE;
@@ -128,7 +128,7 @@ export function renderProfileDiscussions(page: HTMLElement, requestedPage: numbe
       const link = node('a', 'profile-page__discussion');
       link.href = '/discussions?thread=' + encodeURIComponent(thread.id);
       link.dataset.link = '';
-      const count = countLabel(thread.messages.length, ['сообщение', 'сообщения', 'сообщений']);
+      const count = countLabel(thread.count, ['сообщение', 'сообщения', 'сообщений']);
       link.append(
         node('span', '', thread.film.title),
         node('strong', '', thread.topic),
@@ -141,7 +141,7 @@ export function renderProfileDiscussions(page: HTMLElement, requestedPage: numbe
   } catch {
     pagination.hidden = true;
     total.textContent = '–';
-    list.textContent = 'Не удалось загрузить обсуждения в этом браузере.';
+    list.textContent = 'Не удалось загрузить обсуждения.';
     return 1;
   }
 }

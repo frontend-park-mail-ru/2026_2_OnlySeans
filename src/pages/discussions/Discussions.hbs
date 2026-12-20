@@ -17,7 +17,7 @@
   {{/inline}}
   <header class="discussions__header">
     <div data-slot="heading"></div>
-    <small>Темы и сообщения видны только в этом браузере.</small>
+    {{#unless creating}}<button class="button button--compact button--secondary" data-refresh>Обновить</button>{{/unless}}
     {{#if (or creating chat)}}
       <button class="button button--compact button--secondary" data-back>{{icon "arrow-left"}} К темам</button>
     {{else}}
@@ -33,7 +33,9 @@
       </div>
     {{/if}}
   </header>
-  {{#if creating}}
+  {{#if loading}}
+    <p>Загружаем обсуждения…</p>
+  {{else if creating}}
     <form class="discussions__panel" data-new>
       {{#if film}}
         <strong>{{film.title}}</strong>
@@ -65,7 +67,7 @@
         {{#each chat.messages}}
           {{#if dayLabel}}<span class="discussions__day">{{dayLabel}}</span>{{/if}}
           <div class="discussions__row" data-row="{{index}}">
-            <article class="discussions__message" data-index="{{index}}" data-own="{{own}}">
+            <article class="discussions__message" data-index="{{index}}" tabindex="0" aria-haspopup="dialog" data-own="{{own}}">
               <span class="discussions__avatar" aria-hidden="true">
                 {{initials author}}
                 {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
@@ -100,6 +102,7 @@
                       {{/each}}
                     </div>
                   {{/if}}
+                  {{#if edited}}<small>изменено</small>{{/if}}
                   <time>{{time}}</time>
                 </div>
               </div>
@@ -133,6 +136,24 @@
       {{else}}
         <p class="discussions__login"><a href="{{loginHref}}" data-link>Войдите</a>, чтобы написать сообщение.</p>
       {{/if}}
+      <dialog class="discussions__actions" data-actions aria-label="Действия с сообщением">
+        <button type="button" data-action="reply">Ответить</button>
+        <button type="button" data-action="copy">Копировать</button>
+        <button type="button" data-action="edit">Изменить</button>
+        <button type="button" data-action="delete">Удалить</button>
+      </dialog>
+      <dialog class="discussions__editor" data-editor aria-label="Изменить сообщение">
+        <form data-edit>
+          <label>Изменить сообщение
+            <textarea name="message" rows="4" maxlength="2000"></textarea>
+          </label>
+          <span data-edit-error role="status"></span>
+          <div class="discussions__bar">
+            <button type="button" class="button button--compact button--secondary" data-cancel>Отмена</button>
+            <button class="button button--compact button--primary">Сохранить</button>
+          </div>
+        </form>
+      </dialog>
     </div>
   {{else}}
     {{#each threads}}
@@ -141,7 +162,7 @@
           {{#unless ../film}}<a href="/film/{{film.id}}" data-link>{{film.title}}{{#if film.year}} ({{film.year}}){{/if}}</a>{{/unless}}
           <button data-open="{{id}}">{{topic}}</button>
           <p>{{last.author}} · {{#if last.text}}{{last.text}}{{else}}Вложение{{/if}}</p>
-          <small>{{icon "chat"}} {{messages.length}} {{plural messages.length "сообщение" "сообщения" "сообщений"}} · {{date last.created}}</small>
+          <small>{{icon "chat"}} {{count}} {{plural count "сообщение" "сообщения" "сообщений"}} · {{date last.created}}</small>
         </div>
         <button class="button button--compact button--secondary" {{#unless ../member}}disabled{{/unless}} data-like="{{id}}" aria-label="Нравится, рейтинг {{rating}}" aria-pressed="{{liked}}">{{icon "heart"}} {{rating}}</button>
       </article>

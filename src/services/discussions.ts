@@ -1,4 +1,5 @@
-import { isPhoto, saveMedia } from './discussion-media.js';
+import { encodePhoto } from './discussion-media.js';
+import { assetUrl, request } from '../api/http.js';
 import { store } from '../core/store.js';
 
 export interface DiscussionFilm {
@@ -7,15 +8,30 @@ export interface DiscussionFilm {
   year?: number;
 }
 
-export const emojis = [
-  '👍', '❤️', '😂', '😮', '😢', '🔥',
-  '👎', '😍', '🤔', '😱', '👏', '🍿',
-];
+const deletedAuthor = 'Удалённый аккаунт';
+
+interface ReactionOptions {
+  emojis: string[];
+  limit: number;
+}
+
+let options: Promise<ReactionOptions>;
+
+function reactionOptions() {
+  options ??= request<ReactionOptions>('/discussions/reactions').catch((error: unknown) => {
+    console.warn('discussions.reactions_unavailable', error);
+    options = undefined;
+    return { emojis: [], limit: 0 };
+  });
+  return options;
+}
 
 export interface Message {
+  edited?: boolean;
   avatar?: string;
   mediaId?: string;
-  quoteIndex?: number;
+  id: string;
+  quoteId?: string;
   reactions?: Record<string, string[]>;
   author: string;
   userId: string;
@@ -28,125 +44,78 @@ export interface Reactor {
   avatar: string;
 }
 
-interface Thread {
-  reactors?: Record<string, Reactor>;
+export interface Thread {
   id: string;
   film: DiscussionFilm;
   topic: string;
-  messages: Message[];
-  likes: string[];
+  created: number;
+  last: Pick<Message, 'created' | 'author' | 'text'>;
+  count: number;
+  liked: boolean;
+  participated: boolean;
+  rating: number;
 }
-
-const key = 'frame.discussions.v1';
 
 export class DiscussionError extends Error {}
 
-const REACTION_LIMIT = 5;
-
-function currentAuthor() {
-  const user = store.get('user');
-  if (!user) throw new DiscussionError('Войдите в аккаунт для участия в обсуждении.');
-  return { author: user.username, userId: String(user.id), avatar: store.get('avatarUrl') };
+async function pages<T extends { id: string }>(path: string, filmId?: number) {
+  const items: T[] = [];
+  for (;;) {
+    const batch = await request<T[]>(path, { params: { filmId, after: items.at(-1)?.id } });
+    items.push(...batch);
+    if (batch.length < 100) return items;
+  }
 }
 
-function read(): Thread[] {
-  return JSON.parse(localStorage.getItem(key) ?? '[]');
+export async function listThreads(filmId?: number) {
+  const threads = await pages<Thread>('/discussions', filmId);
+  for (const thread of threads) thread.last.author ??= deletedAuthor;
+  return threads;
 }
 
-// Serialize read-modify-write across tabs where Web Locks are available.
-async function save(change: (threads: Thread[]) => void, files: File[] = [], mediaId?: string) {
-  const { userId } = currentAuthor();
-  const commit = () => {
-    if (currentAuthor().userId !== userId) throw new DiscussionError('Аккаунт изменился. Повторите действие.');
-    const threads = read();
-    change(threads);
-    localStorage.setItem(key, JSON.stringify(threads));
-  };
-  const write = () => navigator.locks ? navigator.locks.request(key, commit) : commit();
-  if (!files.every(isPhoto)) throw new DiscussionError('Можно прикреплять только фотографии.');
-  if (mediaId) await saveMedia(mediaId, files, write);
-  else await write();
-}
-
-export function watchDiscussions(refresh: () => void) {
-  const listener = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) refresh();
-  };
-  window.addEventListener('storage', listener);
-  return () => window.removeEventListener('storage', listener);
-}
-
-export function listThreads(filmId: number | undefined, newest: boolean) {
-  const userId = store.get('user')?.id;
-  return read()
-    .filter(thread => filmId == null || thread.film.id === filmId)
-    .map(thread => ({
-      ...thread,
-      first: thread.messages[0],
-      last: thread.messages.at(-1),
-      liked: userId != null && thread.likes.includes(String(userId)),
-      rating: thread.likes.length,
-    }))
-    .sort((a, b) => {
-      if (newest) return b.first.created - a.first.created;
-      return b.rating - a.rating || b.messages.length - a.messages.length || b.last.created - a.last.created;
-    });
-}
-
-export function myThreads() {
-  const user = store.get('user');
-  if (!user) return [];
-  const userId = String(user.id);
-  return listThreads(undefined, false)
-    .filter(thread => thread.liked || thread.messages.some(message => message.userId === userId))
+export async function myThreads() {
+  if (!store.get('user')) return [];
+  return (await listThreads()).filter(t => t.liked || t.participated)
     .sort((a, b) => b.last.created - a.last.created);
 }
 
-export async function createThread({ id, title, year }: DiscussionFilm, topic: string, text: string, files: File[] = []) {
-  const threadId = crypto.randomUUID();
-  const mediaId = files.length ? crypto.randomUUID() : undefined;
-  const first = { ...currentAuthor(), text, mediaId, created: Date.now() };
-  await save(threads => {
-    threads.push({ id: threadId, film: { id, title, year }, topic, messages: [first], likes: [] });
-  }, files, mediaId);
-  return threadId;
+type Vote = { userId: string; name: string; avatar?: string; emoji: string };
+export async function listMessages(id: string) {
+  const [messages, reactions] = await Promise.all([
+    pages<Message & { votes?: Vote[] }>(`/discussions/${id}/messages`),
+    reactionOptions(),
+  ]);
+  const reactors: Record<string, Reactor> = {};
+  for (const message of messages) {
+    message.author ??= deletedAuthor;
+    message.avatar = assetUrl(message.avatar);
+    message.reactions = {};
+    for (const vote of message.votes ?? []) {
+      (message.reactions[vote.emoji] ??= []).push(vote.userId);
+      reactors[vote.userId] = { name: vote.name, avatar: assetUrl(vote.avatar) };
+    }
+  }
+  return { messages, reactors, reactions };
 }
 
-export function reply(id: string, text: string, quoteIndex?: number, files: File[] = []) {
-  const mediaId = files.length ? crypto.randomUUID() : undefined;
-  const message = { ...currentAuthor(), text, mediaId, quoteIndex, created: Date.now() };
-  return save(threads => {
-    threads.find(thread => thread.id === id).messages.push(message);
-  }, files, mediaId);
+export async function encodeDiscussionImages(files: File[]) {
+  const user = store.get('user')?.id;
+  if (files.length > 10 || files.reduce((sum, file) => sum + file.size, 0) > 3 * 1024 * 1024) {
+    throw new DiscussionError('Можно отправить до 10 фотографий общим размером до 3 МБ.');
+  }
+  const images = await Promise.all(files.map(encodePhoto));
+  if (!user || store.get('user')?.id !== user) throw new DiscussionError('Войдите в аккаунт и повторите действие.');
+  return images;
+}
+
+export async function createThread(film: DiscussionFilm, topic: string, text: string, files: File[] = []) {
+  const images = await encodeDiscussionImages(files);
+  const result = await request<{ id: string }>('/discussions', {
+    method: 'POST', body: { filmId: film.id, topic, text, images },
+  });
+  return result.id;
 }
 
 export function toggleLike(id: string) {
-  const { userId } = currentAuthor();
-  return save(threads => {
-    const thread = threads.find(item => item.id === id);
-    if (thread.likes.includes(userId)) thread.likes = thread.likes.filter(value => value !== userId);
-    else thread.likes.push(userId);
-  });
-}
-
-export function toggleReaction(id: string, index: number, emoji: string) {
-  const { userId } = currentAuthor();
-  return save(threads => {
-    const thread = threads.find(item => item.id === id);
-    const message = thread.messages[index];
-    message.reactions ??= {};
-    const users = message.reactions[emoji] ?? [];
-    if (users.includes(userId)) {
-      message.reactions[emoji] = users.filter(user => user !== userId);
-      return;
-    }
-
-    const count = Object.values(message.reactions).filter(voters => voters.includes(userId)).length;
-    if (count >= REACTION_LIMIT) {
-      throw new DiscussionError(`Вы уже поставили ${REACTION_LIMIT} реакций на это сообщение. Снимите одну, чтобы добавить новую.`);
-    }
-    thread.reactors ??= {};
-    thread.reactors[userId] = { name: currentAuthor().author, avatar: store.get('avatarUrl') };
-    message.reactions[emoji] = [...users, userId];
-  });
+  return request(`/discussions/${id}/like`, { method: 'POST' });
 }

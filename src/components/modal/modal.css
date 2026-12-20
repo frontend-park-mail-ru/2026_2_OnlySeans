@@ -41,6 +41,7 @@
 }
 
 .modal__text {
+  overflow-wrap: anywhere;
   margin: 14px 0 0;
   color: var(--text-muted);
   font-size: var(--text-small);
