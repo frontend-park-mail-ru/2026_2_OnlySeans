@@ -3,6 +3,7 @@ const ServiceWorkerPlugin = require('./build/ServiceWorkerPlugin.cjs');
 const path = require('node:path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const MinimizerPlugin = require('minimizer-webpack-plugin');
 
 module.exports = (_, argv) => {
   const production = argv.mode === 'production';
@@ -22,6 +23,13 @@ module.exports = (_, argv) => {
       alias: { handlebars: 'handlebars/dist/handlebars.js' }
     },
     optimization: {
+      minimizer: [
+        '...',
+        new MinimizerPlugin({
+          test: /\.css$/i,
+          minify: MinimizerPlugin.cssnanoMinify
+        })
+      ],
       splitChunks: {
         cacheGroups: {
           mapLibre: {
