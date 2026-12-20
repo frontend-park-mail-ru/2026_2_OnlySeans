@@ -3,7 +3,7 @@ import templateSource from './FilmAbout.hbs';
 import { Component } from '../../../core/component.js';
 import { store } from '../../../core/store.js';
 import { countLabel } from '../../../core/format.js';
-import { getFilmCards } from '../../../api/films.js';
+import { getSimilarFilms } from '../../../api/films.js';
 import { genrePath } from '../../../services/genre-state.js';
 import { SectionHeading } from '../../../components/section-heading/SectionHeading.js';
 import { MovieGrid } from '../../../components/movie-grid/MovieGrid.js';
@@ -22,17 +22,6 @@ import { loadAssets } from '../../../core/assets.js';
 const template = await loadAssets({ template: templateSource });
 
 const SIMILAR_COUNT = 6;
-
-function similarFilms(film, catalog) {
-  const genres = new Set(film.genres);
-  return catalog
-    .filter((other) => other.id !== film.id)
-    .map((other) => ({ other, shared: other.genres.filter((genre) => genres.has(genre)).length }))
-    .filter(({ shared }) => shared > 0)
-    .sort((a, b) => b.shared - a.shared)
-    .slice(0, SIMILAR_COUNT)
-    .map(({ other }) => other);
-}
 
 export class FilmAbout extends Component {
   static template = template;
@@ -145,7 +134,7 @@ export class FilmAbout extends Component {
     loadInto(this, 'similar', {
       loading: 'Подбираем похожие...',
       skeleton: { variant: 'films', count: 5 },
-      load: async () => similarFilms(film, await getFilmCards(20, controller.signal, film.genreEntries[0]?.slug)),
+      load: async () => (await getSimilarFilms(film.id, controller.signal)).slice(0, SIMILAR_COUNT),
       render: (films) =>
         films.length
           ? new MovieGrid({ films, view: 'grid' })

@@ -1,4 +1,5 @@
 import './profile-page.css';
+import '../public-profile/public-profile.css';
 import templateSource from './ProfilePage.hbs';
 import { Component } from '../../core/component.js';
 import { loadAssets } from '../../core/assets.js';
@@ -14,6 +15,7 @@ import { reducedMotion } from '../../services/appearance.js';
 import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js';
 import { watchDiscussions } from '../../services/discussions.js';
 import { renderProfileDiscussions, renderProfileLibrary } from './profile-library.js';
+import { ProfileSection } from '../public-profile/ProfileSection.js';
 import { skeletonMarkup } from '../../components/skeleton/Skeleton.js';
 import { readJson, writeJson, StorageKey, watchPreferences } from '../../services/storage.js';
 
@@ -28,6 +30,7 @@ export class ProfilePage extends Component {
   /** Reuses the profile for edit-mode changes within the same account. */
   reuse(props) {
     if (store.get('user')?.id !== this.#owner || location.hash === '#profile-content') return false;
+    if (props.query.get('tab') !== this.props.query.get('tab')) return false;
     const editing = props.query.get('edit') === '1';
     if (editing !== (this.props.query.get('edit') === '1')) this.#setEditMode(editing);
     this.props = props;
@@ -50,6 +53,16 @@ export class ProfilePage extends Component {
     });
     refreshDiscussions();
     this.watch(watchDiscussions(refreshDiscussions));
+
+    const selected = this.props.query.get('tab');
+    const sectionTitle = selected === 'ratings' ? 'Мои оценки' : selected === 'reviews' ? 'Мои отзывы' : '';
+    const sectionContainer = this.find('[data-profile-section]');
+    sectionContainer.hidden = !sectionTitle;
+    this.find('.profile-page__danger').hidden = Boolean(sectionTitle);
+    page.querySelectorAll<HTMLElement>('.profile-page__section').forEach(section => { section.hidden = Boolean(sectionTitle); });
+    page.querySelectorAll<HTMLAnchorElement>('.profile-stat').forEach(link => {
+      if (sectionTitle && link.search === `?tab=${selected}`) link.setAttribute('aria-current', 'page');
+    });
     const adultControl = this.find<HTMLInputElement>('[data-hide-adult-search]');
     const paintPreference = () => { adultControl.checked = readJson(StorageKey.HIDE_ADULT_SEARCH, false) === true; };
     paintPreference();
@@ -369,7 +382,20 @@ export class ProfilePage extends Component {
     const controller = new AbortController();
     this.watch(() => controller.abort());
     waitForFavorites().then(getProfile).then(async data => {
-      if (this.element === page) { await renderProfileLibrary(page, data, controller.signal); finishLoading(); }
+      if (this.element !== page || controller.signal.aborted) return;
+      await renderProfileLibrary(page, data, controller.signal);
+      if (controller.signal.aborted) return;
+      finishLoading();
+      if (sectionTitle) {
+        document.title = `${sectionTitle} | Frame`;
+        this.insert(sectionContainer, new ProfileSection({ section: selected, title: sectionTitle,
+          owner: data.user, avatarUrl: Promise.resolve(store.get('avatarUrl') || ''), preview: false,
+          onTotal: (section: string, total: number) => {
+            page.querySelector(`[data-profile-${section === 'reviews' ? 'review' : 'rating'}-total]`).textContent = String(total);
+          },
+          onAccessChange: () => { sectionContainer.textContent = 'Не удалось загрузить раздел. Обновите страницу.'; },
+        }));
+      }
     }).catch(() => {
       if (this.element !== page) return;
       libraryGrid.replaceChildren();
