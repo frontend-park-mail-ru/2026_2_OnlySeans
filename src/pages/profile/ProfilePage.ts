@@ -44,7 +44,7 @@ export class ProfilePage extends Component {
     const sectionTitle = selected === 'ratings' ? 'Мои оценки' : selected === 'reviews' ? 'Мои отзывы' : '';
     const sectionContainer = this.find('[data-profile-section]');
     sectionContainer.hidden = !sectionTitle;
-    this.find('[data-profile-overview]').hidden = !sectionTitle;
+    this.find('.profile-page__danger').hidden = Boolean(sectionTitle);
     page.querySelectorAll<HTMLElement>('.profile-page__section').forEach(section => { section.hidden = Boolean(sectionTitle); });
     page.querySelectorAll<HTMLAnchorElement>('.profile-stat').forEach(link => {
       if (sectionTitle && link.search === `?tab=${selected}`) link.setAttribute('aria-current', 'page');
