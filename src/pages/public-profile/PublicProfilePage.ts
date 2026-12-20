@@ -28,7 +28,12 @@ export class PublicProfilePage extends Component {
     document.title = 'Профиль пользователя | Frame';
     const id = Number(this.props.params.id);
     const viewer = store.get('user')?.id;
-    if (id === viewer) { queueMicrotask(() => this.props.navigate('/profile', { replace: true })); return; }
+    if (id === viewer) {
+      const selected = profileTab(this.props.query);
+      const path = selected === 'ratings' || selected === 'reviews' ? `/profile?tab=${selected}` : '/profile';
+      queueMicrotask(() => this.props.navigate(path, { replace: true }));
+      return;
+    }
     const page = this.element;
     const selected = profileTab(this.props.query);
     const returnPath = `/users/${id}` + (selected === 'profile' ? '' : `?tab=${selected}`);
