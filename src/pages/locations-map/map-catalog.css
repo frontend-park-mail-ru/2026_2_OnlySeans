@@ -233,7 +233,7 @@
   display: none;
 }
 
-@container (min-width: 760px) {
+@container (min-width: 761px) {
   .film-locations--catalog .film-locations__map-layout:has(.film-locations__popup:not([hidden])) {
     --popup-min-width: 280px;
     --popup-max-width: min(680px, 55cqw);
@@ -410,6 +410,32 @@
   gap: 6px;
 }
 
+.film-locations--catalog .film-locations__route.button {
+  border-color: transparent;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--euphoria-amber) 85%, white), var(--accent-deep));
+  box-shadow: 0 4px 14px var(--euphoria-amber-glow);
+}
+
+@media (hover: hover) {
+  .film-locations--catalog .film-locations__route.button:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--euphoria-amber) 40%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+.film-locations--catalog .film-locations__route.button:active {
+  filter: brightness(0.96);
+  box-shadow: 0 2px 6px var(--euphoria-amber-glow);
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-locations--catalog .film-locations__route.button {
+    transition: none;
+  }
+}
+
 .film-locations__related p {
   margin: 0 0 8px;
   font-size: var(--text-small);
@@ -484,23 +510,151 @@
 @media (width <= 760px) {
   .app-layout:has(.locations-map-page) {
     --map-gutter: 16px;
-    padding-bottom: var(--mobile-nav-height);
+    padding-bottom: calc(var(--mobile-nav-height) + 16px);
+  }
+
+  .map-catalog {
+    padding-bottom: 12px;
   }
 
   .map-catalog__toolbar {
-    padding-top: 12px;
+    gap: 6px;
+    padding-block: 8px;
+  }
+
+  .map-catalog__filters {
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .map-catalog__filters .map-catalog__button {
+    min-width: 0;
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .map-catalog__panel {
+    width: min(280px, calc(100vw - 2 * var(--map-gutter)));
+  }
+
+  .map-catalog__count {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 18px;
   }
 
   .map-catalog__search {
     flex-basis: 100%;
     max-width: none;
+    padding-inline: 12px;
+  }
+
+  .map-catalog__search input {
+    min-height: 34px;
+    font-size: max(16px, var(--text-small));
+  }
+
+  .film-locations--catalog .film-locations__map-layout {
+    gap: 10px;
+  }
+
+  .film-locations--catalog .film-locations__map-frame {
+    margin-inline: var(--map-gutter);
   }
 
   .film-locations--catalog .film-locations__map {
-    height: max(320px, 52dvh);
+    height: clamp(300px, 48dvh, 480px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .film-locations--catalog .maplibregl-ctrl-top-right {
+    top: 62px;
+    right: 12px;
+    transform: none;
+  }
+
+  .film-locations--catalog .maplibregl-ctrl-top-right .maplibregl-ctrl {
+    margin: 0;
+  }
+
+  .film-locations--catalog .maplibregl-ctrl-group button {
+    width: 42px;
+    height: 44px;
+  }
+
+  .film-locations--catalog :is(.film-locations__map-layers, .film-locations__map-reset).button {
+    right: 12px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .film-locations--catalog .film-locations__map-layers.button {
+    top: 12px;
+  }
+
+  .film-locations--catalog .film-locations__map-reset.button {
+    top: 158px;
+  }
+
+  .film-locations__map-zoom {
+    top: 208px;
+    right: 12px;
+    min-width: 44px;
+  }
+
+  .film-locations__legend {
+    position: static;
+    max-width: none;
+    margin-top: 8px;
+    font-size: var(--text-meta);
   }
 
   .film-locations--catalog .film-locations__popup {
     margin-inline: var(--map-gutter);
+    scroll-margin-top: 12px;
+  }
+
+  .film-locations--catalog .film-locations__popup-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .film-locations--catalog .film-locations__details {
+    padding: 14px;
+  }
+
+  .film-locations--catalog .film-locations__action.button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: var(--text-meta);
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .film-locations--catalog .film-locations__related-button.button {
+    flex-basis: 120px;
+    min-height: 44px;
+  }
+
+  .film-locations--catalog .film-locations__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .film-locations--catalog .film-locations__thumbnail {
+    width: 54px;
   }
 }

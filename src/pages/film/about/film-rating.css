@@ -19,6 +19,11 @@
   margin-top: 18px;
 }
 
+.film-rating__columns:has(.film-rating__guest) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
 .film-rating__audience {
   display: grid;
   gap: 6px;

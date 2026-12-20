@@ -109,9 +109,12 @@ export class FilmLocations extends Component<{ locations: FilmLocation[]; catalo
     const resizeHandle = this.find<HTMLElement>('[data-popup-resize]');
     const resetView = this.find<HTMLButtonElement>('[data-map-reset-view]');
     const legend = this.find('[data-map-legend]');
+    const gestureHint = this.find('[data-map-gesture-hint]');
     const layers = this.find<HTMLButtonElement>('[data-map-layers]');
     const zoom = this.find('[data-map-zoom]');
     const empty = this.find('[data-map-empty]');
+    const list = this.find('.film-locations__list');
+    const listTitle = this.find('.film-locations__list-title');
     let visibleIds = new Set(this.props.locations.map(({ id }) => id));
     let filtered = false;
     let popupTrigger: HTMLButtonElement | undefined;
@@ -133,8 +136,21 @@ export class FilmLocations extends Component<{ locations: FilmLocation[]; catalo
       popup.hidden = true;
       popupContent.replaceChildren();
       select(null);
-      if (restoreFocus) popupTrigger?.focus({ preventScroll: true });
+      if (restoreFocus) {
+        if (matchMedia('(max-width: 760px)').matches) popupTrigger?.scrollIntoView({ block: 'nearest' });
+        popupTrigger?.focus({ preventScroll: true });
+      }
       popupTrigger = undefined;
+    };
+
+    const syncRelated = (content: ParentNode) => {
+      const related = content.querySelector<HTMLElement>('.film-locations__related');
+      if (!related) return;
+      const buttons = [...related.querySelectorAll<HTMLButtonElement>('[data-related-location]')];
+      for (const button of buttons) {
+        button.hidden = filtered && !visibleIds.has(Number(button.dataset.relatedLocation));
+      }
+      related.hidden = buttons.every((button) => button.hidden);
     };
 
     const showPopup = (id: number, trigger: HTMLButtonElement) => {
@@ -146,12 +162,13 @@ export class FilmLocations extends Component<{ locations: FilmLocation[]; catalo
       const gallery = content.querySelector<HTMLElement>('[data-location-gallery]');
       const place = places.find((location) => location.id === id);
       if (gallery && place) mountLocationGallery(gallery, place.photos, place.name);
+      if (this.props.catalog) syncRelated(content);
       popupContent.replaceChildren(content);
       popupTrigger = trigger;
       popup.hidden = false;
       select(id);
       map?.showLocation(id);
-      popup.scrollIntoView({ block: 'nearest' });
+      popup.scrollIntoView({ block: matchMedia('(max-width: 760px)').matches ? 'start' : 'nearest' });
       closeButton.focus({ preventScroll: true });
     };
 
@@ -184,8 +201,17 @@ export class FilmLocations extends Component<{ locations: FilmLocation[]; catalo
         visibleIds = ids;
         filtered = nextFiltered;
         empty.hidden = !filtered || ids.size > 0;
-        if (selectedId !== null) closePopup(false);
-        map?.setVisible(ids, filtered);
+        for (const tile of tiles) {
+          tile.closest('li').hidden = !ids.has(Number(tile.dataset.locationId));
+        }
+        if (list) list.hidden = ids.size === 0;
+        listTitle.hidden = ids.size === 0;
+        listTitle.textContent = filtered ? 'Найденные места' : 'Все места';
+        if (selectedId !== null) {
+          if (ids.has(selectedId)) syncRelated(popupContent);
+          else closePopup(false);
+        }
+        map?.setVisible(ids);
       };
     }
 
@@ -198,9 +224,10 @@ export class FilmLocations extends Component<{ locations: FilmLocation[]; catalo
     void this.#showMap(container, points, showPopup, (nextMap) => {
       map = nextMap;
       map?.select(selectedId);
-      map?.setVisible(visibleIds, filtered);
+      map?.setVisible(visibleIds);
       if (resetView) resetView.hidden = !map;
       if (legend) legend.hidden = !map;
+      if (gestureHint) gestureHint.hidden = !map;
       if (layers) layers.hidden = !map;
       if (zoom) zoom.hidden = !map;
     }, (scale) => {

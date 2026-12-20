@@ -33,6 +33,21 @@
   background: #0f1117;
 }
 
+.film-locations__gesture-hint {
+  display: none;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+}
+
+@media (width <= 760px) and (any-pointer: coarse) {
+  .film-locations__gesture-hint:not([hidden]) {
+    display: block;
+    padding-block: 8px;
+  }
+}
+
 .film-locations__film-link {
   justify-self: start;
   color: var(--euphoria-amber);
@@ -185,6 +200,16 @@
 }
 
 @media (max-width: 650px) {
+  .film-locations__map-section {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .film-locations__popup-close {
+    width: 44px;
+    height: 44px;
+  }
+
   .film-locations__popup-content:has(> .film-locations__gallery) {
     grid-template-columns: minmax(0, 1fr);
   }

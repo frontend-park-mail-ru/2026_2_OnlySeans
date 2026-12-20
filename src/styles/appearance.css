@@ -22,7 +22,7 @@ html[data-theme='light'] {
   --bg-input: #2923330c;
   --text-main: #28232e;
   --text-muted: #61596c;
-  --euphoria-amber: color-mix(in srgb, var(--theme-accent) 52%, #321d13);
+  --euphoria-amber: color-mix(in srgb, var(--theme-accent) 52%, #181818);
   --on-accent: #fff;
   --surface-hero: linear-gradient(139deg,#e3d5c6,#f4ece5 65%,#d7e2ec);
 }

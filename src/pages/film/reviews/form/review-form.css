@@ -73,7 +73,7 @@
   border: none;
   border-radius: 100px;
   color: var(--on-accent);
-  background: linear-gradient(135deg, var(--euphoria-amber) 0%, var(--accent-deep) 100%);
+  background: var(--accent-gradient);
   font: inherit;
   font-size: var(--text-meta);
   font-weight: 800;

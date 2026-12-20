@@ -1,3 +1,4 @@
+import '../../components/button/button.css';
 import './genres.css';
 import source from './GenresPage.hbs';
 import tileSource from './GenreTiles.hbs';
@@ -59,7 +60,7 @@ export class GenresPage extends Component {
       if (signal.aborted) return;
       this.find('[data-note]').textContent = 'Не удалось загрузить жанры.';
       this.find('[data-tiles]').setAttribute('aria-busy', 'false');
-      this.find('[data-tiles]').innerHTML = '<button type="button" class="genre-control" data-retry>Повторить</button>';
+      this.find('[data-tiles]').innerHTML = '<button type="button" class="button genre-control" data-retry>Повторить</button>';
     }
   }
 

@@ -17,6 +17,7 @@
             <span>Место</span><span>Группа мест</span>
           </div>
         {{/if}}
+        <p class='film-locations__gesture-hint' data-map-gesture-hint hidden>Двумя пальцами — перемещение и масштаб карты</p>
       </div>
       <p class='film-locations__map-status' data-map-status role='status'>Загружаем карту…</p>
     {{else if places.length}}
@@ -95,7 +96,7 @@
                   </ul>
                 {{/if}}
                 <div class='film-locations__actions'>
-                  {{#if routeHref}}<a class='button film-locations__action' href='{{routeHref}}' target='_blank' rel='noopener noreferrer'>{{icon 'map'}}Маршрут</a>{{/if}}
+                  {{#if routeHref}}<a class='button film-locations__action film-locations__route' href='{{routeHref}}' target='_blank' rel='noopener noreferrer'>{{icon 'map'}}Маршрут</a>{{/if}}
                   <a class='button button--secondary film-locations__action' href='{{filmHref}}' data-link>Открыть фильм</a>
                 </div>
                 {{#if related.length}}

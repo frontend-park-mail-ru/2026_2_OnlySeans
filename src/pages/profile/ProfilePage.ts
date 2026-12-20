@@ -10,6 +10,7 @@ import { saveAvatar } from '../../services/avatar.js';
 import { logout } from '../../services/session.js';
 import { saveOfflineAccount } from '../../services/offline-storage.js';
 import { notify } from '../../services/notice.js';
+import { reducedMotion } from '../../services/appearance.js';
 import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js';
 import { renderProfileLibrary } from './profile-library.js';
 import { skeletonMarkup } from '../../components/skeleton/Skeleton.js';
@@ -179,13 +180,37 @@ export class ProfilePage extends Component {
         syncControls();
       });
     }
-    editButton.addEventListener('click', () => {
+    let editAnimation: Animation | undefined;
+    this.watch(() => editAnimation?.cancel());
+
+    this.on('click', async (event) => {
+      if (editAnimation) return;
       if (!navigator.onLine) {
         notify('Чтобы изменить данные профиля, подключитесь к сети.');
         return;
       }
+
+      const touchTap = event.detail > 0 && (
+        (event instanceof PointerEvent && event.pointerType === 'touch') ||
+        matchMedia('(max-width: 760px), (pointer: coarse)').matches
+      );
+      if (touchTap && !reducedMotion()) {
+        editAnimation = editButton.animate([
+          { transform: 'scale(0.97)', filter: 'brightness(0.96)' },
+          { transform: 'scale(0.94)', filter: 'brightness(0.9)', offset: 0.35 },
+          { transform: 'scale(1)', filter: 'brightness(1.08)' },
+        ], { duration: 180, easing: 'ease-out' });
+        try {
+          await editAnimation.finished;
+        } catch {
+          return;
+        } finally {
+          editAnimation = undefined;
+        }
+        if (!page.isConnected || profileView.hidden || location.pathname !== '/profile') return;
+      }
       this.props.navigate('/profile?edit=1');
-    });
+    }, editButton);
     cancelButton.addEventListener('click', () => this.props.navigate('/profile'));
 
     profileForm.addEventListener('submit', async (event) => {

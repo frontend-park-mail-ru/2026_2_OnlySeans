@@ -1,10 +1,13 @@
 import '../../components/button/button.css';
+import '../../components/search-filters/search-filters.css';
 import './map-catalog.css';
 import source from './MapCatalog.hbs';
 import type { FilmLocation } from '../../api/film-locations.js';
+import { RangeFilter } from '../../components/search-filters/RangeFilter.js';
 import { loadAssets } from '../../core/assets.js';
 import { Component } from '../../core/component.js';
 import { countLabel } from '../../core/format.js';
+import { MAX_YEAR, MIN_YEAR } from '../../services/search-filter-state.js';
 import { FilmLocations } from '../film/locations/FilmLocations.js';
 
 const template = await loadAssets({ template: source });
@@ -16,10 +19,9 @@ const categories = [
 ];
 const groups = [
   { key: 'genres', label: 'Жанры' },
-  { key: 'decade', label: 'Десятилетие' },
+  { key: 'year', label: 'Год выпуска' },
   { key: 'category', label: 'Тип места' },
 ] as const;
-const decadeOf = (year?: number) => year ? String(Math.floor(year / 10) * 10) : '';
 const normalize = (value: string) => value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
 
 export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
@@ -29,14 +31,12 @@ export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
     .sort((left, right) => left.localeCompare(right, 'ru'))
     .map((genre) => ({ value: genre, label: genre }));
 
-  #decades = [...new Set(this.props.locations.map((location) => decadeOf(location.film_year)).filter(Boolean))]
-    .sort((left, right) => Number(right) - Number(left))
-    .map((decade) => ({ value: decade, label: `${decade}-е` }));
-
   context() {
-    const choices = { genres: this.#genres, decade: this.#decades, category: categories };
+    const choices = { genres: this.#genres, category: categories };
     return {
-      groups: groups.map((group) => ({ ...group, choices: choices[group.key] })),
+      groups: groups.map((group) => group.key === 'year'
+        ? { ...group, range: true }
+        : { ...group, choices: choices[group.key] }),
     };
   }
 
@@ -51,9 +51,11 @@ export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
       panel: element.querySelector<HTMLElement>('[data-map-panel]'),
     }));
     const count = this.find('[data-map-count]');
+    const maxYear = this.props.locations.reduce((max, location) => Math.max(max, location.film_year || 0), MAX_YEAR);
     const filters = {
-      decade: '',
-      category: '',
+      yearFrom: MIN_YEAR,
+      yearTo: maxYear,
+      category: new Set<string>(),
       visitable: false,
       genres: new Set<string>(),
     };
@@ -82,12 +84,13 @@ export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
 
     const refresh = () => {
       const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+      const yearFiltered = filters.yearFrom !== MIN_YEAR || filters.yearTo !== maxYear;
       const visible = this.props.locations.filter((location) => {
         const genres = location.film_genres ?? [];
         const searchable = normalize([location.name, location.film_title, location.address, location.country].join(' '));
         return words.every((word) => searchable.includes(word))
-          && (!filters.decade || decadeOf(location.film_year) === filters.decade)
-          && (!filters.category || location.category === filters.category)
+          && (!yearFiltered || (location.film_year >= filters.yearFrom && location.film_year <= filters.yearTo))
+          && (!filters.category.size || filters.category.has(location.category))
           && (!filters.visitable || location.visitable)
           && (!filters.genres.size || genres.some((genre) => filters.genres.has(genre)));
       });
@@ -101,27 +104,41 @@ export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
       visit.setAttribute('aria-pressed', String(filters.visitable));
       const labels: Record<string, string> = {
         genres: filters.genres.size ? `(${filters.genres.size})` : '',
-        decade: filters.decade && `${filters.decade}-е`,
-        category: categories.find(({ value }) => value === filters.category)?.label ?? '',
+        year: yearFiltered ? `${filters.yearFrom}–${filters.yearTo}` : '',
+        category: filters.category.size ? `(${filters.category.size})` : '',
       };
       for (const { button: toggle } of filterControls) {
         const key = toggle.dataset.mapGroup;
         const label = groups.find((group) => group.key === key).label;
-        toggle.querySelector('[data-map-group-label]').textContent = key === 'genres'
-          ? [label, labels[key]].filter(Boolean).join(' ')
-          : labels[key] || label;
+        toggle.querySelector('[data-map-group-label]').textContent = key === 'year'
+          ? labels[key] || label
+          : [label, labels[key]].filter(Boolean).join(' ');
         toggle.classList.toggle('is-active', Boolean(labels[key]));
       }
       for (const option of this.findAll('[data-map-option]')) {
-        const key = option.closest<HTMLElement>('[data-map-panel]').dataset.mapPanel as typeof groups[number]['key'];
+        const key = option.closest<HTMLElement>('[data-map-panel]').dataset.mapPanel as 'genres' | 'category';
         const value = option.dataset.mapOption;
-        const selected = key === 'genres' ? filters.genres.has(value) : filters[key] === value;
-        option.setAttribute('aria-pressed', String(selected));
+        option.setAttribute('aria-pressed', String(filters[key].has(value)));
       }
-      const filtered = Boolean(words.length || filters.decade || filters.category || filters.visitable || filters.genres.size);
+      const filtered = Boolean(words.length || yearFiltered || filters.category.size || filters.visitable || filters.genres.size);
       results.setMapFilter(new Set(visible.map(({ id }) => id)), filtered);
       positionPanel();
     };
+
+    const yearRange = this.insert('map-year-range', new RangeFilter({
+      label: 'Год выпуска',
+      min: MIN_YEAR,
+      max: maxYear,
+      step: 1,
+      low: filters.yearFrom,
+      high: filters.yearTo,
+      presets: [],
+      onChange: (low, high) => {
+        filters.yearFrom = low;
+        filters.yearTo = high;
+        refresh();
+      },
+    }));
 
     this.on('input', refresh, input);
     this.on('click', () => {
@@ -137,16 +154,16 @@ export class MapCatalog extends Component<{ locations: FilmLocation[] }> {
     this.delegate('click', '[data-map-option]', (_, button) => {
       const key = button.closest<HTMLElement>('[data-map-panel]').dataset.mapPanel;
       const value = button.dataset.mapOption;
-      if (key === 'genres') {
-        if (!filters.genres.delete(value)) filters.genres.add(value);
-      } else if (key === 'decade' || key === 'category') {
-        filters[key] = filters[key] === value ? '' : value;
+      if (key === 'genres' || key === 'category') {
+        if (!filters[key].delete(value)) filters[key].add(value);
       }
       refresh();
     });
     this.delegate('click', '[data-map-reset]', () => {
       input.value = '';
-      Object.assign(filters, { decade: '', category: '', visitable: false });
+      Object.assign(filters, { yearFrom: MIN_YEAR, yearTo: maxYear, visitable: false });
+      yearRange.setValues(filters.yearFrom, filters.yearTo);
+      filters.category.clear();
       filters.genres.clear();
       refresh();
     });

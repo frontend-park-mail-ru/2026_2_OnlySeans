@@ -23,6 +23,8 @@ export function mountFilmLocationMap(
 ) {
   const map = new MapLibreMap({
     container,
+    cooperativeGestures: true,
+    scrollZoom: false,
     dragRotate: false,
     touchPitch: false,
     renderWorldCopies: !catalog,
@@ -32,6 +34,9 @@ export function mountFilmLocationMap(
       'AttributionControl.ToggleAttribution': 'Источник данных карты',
       'NavigationControl.ZoomIn': 'Приблизить',
       'NavigationControl.ZoomOut': 'Отдалить',
+      'CooperativeGesturesHandler.MobileHelpText': 'Перемещайте карту двумя пальцами',
+      'CooperativeGesturesHandler.WindowsHelpText': 'Перемещайте карту двумя пальцами',
+      'CooperativeGesturesHandler.MacHelpText': 'Перемещайте карту двумя пальцами',
     },
     style: {
       version: 8,
@@ -63,6 +68,7 @@ export function mountFilmLocationMap(
       ],
     },
   });
+  map.touchZoomRotate.disableRotation();
 
   const buttons = new Map<number, HTMLButtonElement>();
   const clusters: Marker[] = [];
@@ -139,12 +145,10 @@ export function mountFilmLocationMap(
       buttons.forEach((button, id) => button.setAttribute('aria-pressed', String(id === locationId)));
       if (ready && catalog) updateMarkers();
     },
-    setVisible(ids: Set<number>, filtered: boolean) {
+    setVisible(ids: Set<number>) {
       if (!catalog) return;
       visible = places.filter(({ id }) => ids.has(id));
-      fit(filtered ? visible : []);
       updateMarkers();
-      reportZoom();
     },
     showBorders(shown: boolean) {
       map.setLayoutProperty('borders', 'visibility', shown ? 'visible' : 'none');
@@ -184,8 +188,10 @@ export function mountFilmLocationMap(
           .addTo(map);
       }
       if (catalog) {
+        fit([]);
         map.on('moveend', updateMarkers);
         map.on('zoomend', reportZoom);
+        reportZoom();
       } else fit(places);
       map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
       ready = true;
