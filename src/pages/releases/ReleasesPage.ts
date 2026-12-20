@@ -15,6 +15,7 @@ import { SectionHeading } from '../../components/section-heading/SectionHeading.
 import { getFilm, type Film } from '../../api/films.js';
 import { monthReleases, featuredReleases, changeReminder, releaseSubscriptions, releaseNotices, type Release, type ReleaseNotice } from '../../api/releases.js';
 import { ApiError } from '../../api/http.js';
+import { prepareReleasePush } from '../../services/release-push.js';
 import { reducedMotion } from '../../services/appearance.js';
 import { notify } from '../../services/notice.js';
 import { loginPathHere } from '../../services/auth-return.js';
@@ -43,6 +44,8 @@ export class ReleasesPage extends Component {
   #subscriptionStatus: 'loading' | 'ready' | 'error' = 'loading';
   #featuredLoading = true;
   #pending = new Set<number>();
+  #pushSetup: ReturnType<typeof prepareReleasePush>;
+  #pushRequested = false;
   #slide = 0;
   #dialog: HTMLDialogElement;
   #openDay = '';
@@ -184,8 +187,12 @@ export class ReleasesPage extends Component {
     this.watch(() => { this.#monthRequest?.abort(); this.#featuredRequest?.abort(); });
     this.#requestMonth();
     this.#loadFeatured();
-    if (store.get('user')) this.#loadSubscriptions(signal);
-    else this.#subscriptionStatus = 'ready';
+    if (store.get('user')) {
+      this.#pushSetup = prepareReleasePush(signal).catch(() => null);
+      this.#loadSubscriptions(signal);
+    } else {
+      this.#subscriptionStatus = 'ready';
+    }
   }
 
   /** Loads the selected month and region, restoring their saved calendar when offline. */
@@ -433,6 +440,20 @@ export class ReleasesPage extends Component {
     if (this.#inbox) this.#drawDialog();
   }
 
+  async #enablePush(signal: AbortSignal) {
+    const enable = await this.#pushSetup;
+    if (signal.aborted || this.#pushRequested || !enable || Notification.permission === 'denied') return;
+
+    try {
+      this.#pushRequested = true;
+      await enable();
+    } catch {
+      if (signal.aborted || Notification.permission !== 'granted') return;
+      this.#pushRequested = false;
+      notify('Не удалось включить уведомления в браузере.', { type: 'error' });
+    }
+  }
+
   async #toggle(id: number) {
     if (!store.get('user')) { notify('Войдите, чтобы включить напоминание.', { action: { label: 'Войти', href: loginPathHere() } }); return; }
     if (this.#pending.has(id)) return;
@@ -453,6 +474,7 @@ export class ReleasesPage extends Component {
     this.#pending.add(id);
     this.findAll<HTMLButtonElement>('[data-remind="' + id + '"]').forEach((el) => { el.disabled = true; });
     try {
+      if (subscribe) void this.#enablePush(signal);
       await changeReminder(id, subscribe);
       if (signal.aborted) return;
       this.#subscriptions = this.#subscriptions.filter((r) => r.id !== id);
