@@ -12,7 +12,8 @@ import { saveOfflineAccount } from '../../services/offline-storage.js';
 import { notify } from '../../services/notice.js';
 import { reducedMotion } from '../../services/appearance.js';
 import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js';
-import { renderProfileLibrary } from './profile-library.js';
+import { watchDiscussions } from '../../services/discussions.js';
+import { renderProfileDiscussions, renderProfileLibrary } from './profile-library.js';
 import { skeletonMarkup } from '../../components/skeleton/Skeleton.js';
 import { readJson, writeJson, StorageKey, watchPreferences } from '../../services/storage.js';
 
@@ -37,6 +38,18 @@ export class ProfilePage extends Component {
   onRender() {
     document.title = 'Мой профиль | Frame';
     const page = this.element;
+    let discussionPage = history.state?.discussionPage ?? 1;
+    const refreshDiscussions = () => {
+      discussionPage = renderProfileDiscussions(page, discussionPage);
+    };
+    this.delegate('click', '[data-discussion-step]', (_, button) => {
+      discussionPage += Number(button.dataset.discussionStep);
+      refreshDiscussions();
+      history.replaceState({ ...history.state, discussionPage }, '');
+      this.find('#profile-discussions').scrollIntoView({ block: 'start' });
+    });
+    refreshDiscussions();
+    this.watch(watchDiscussions(refreshDiscussions));
     const adultControl = this.find<HTMLInputElement>('[data-hide-adult-search]');
     const paintPreference = () => { adultControl.checked = readJson(StorageKey.HIDE_ADULT_SEARCH, false) === true; };
     paintPreference();

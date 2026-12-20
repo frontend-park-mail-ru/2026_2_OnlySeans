@@ -488,7 +488,7 @@ html[data-reduce-motion='true'] .profile-page .profile-page__button[data-profile
   width: 20px;
   height: 20px;
 }
-.profile-page__stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.profile-page__stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 .profile-stat {
   display: grid;
   align-content: center;
@@ -526,8 +526,11 @@ html[data-reduce-motion='true'] .profile-page .profile-page__button[data-profile
   .profile-page__fields { max-width: none; }
 }
 
+@media (max-width: 1190px) {
+  .profile-page__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+
 @media (max-width: 900px) {
-  .profile-page__stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
   .profile-stat { padding: 12px; }
   .profile-page__hero { grid-template-columns: auto minmax(0, 1fr); }
   .profile-page__actions { grid-column: 1 / -1; }
@@ -582,4 +585,37 @@ html[data-reduce-motion='true'] .profile-page .profile-page__button[data-profile
   .profile-stat .icon { grid-area: 1 / 1; }
   .profile-stat span { grid-area: 1 / 2; }
   .profile-stat b { grid-area: 1 / 3; font-size: 18px; }
+}
+
+.profile-page__discussions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.profile-page__discussion {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.profile-page__discussion:is(:hover, :focus-visible) { border-color: var(--euphoria-amber); }
+.profile-page__discussion span { color: var(--euphoria-amber); }
+.profile-page__discussion strong { font-size: var(--text-title); }
+.profile-page__discussion small { color: var(--text-muted); font-size: var(--text-meta); }
+
+.profile-page__discussion-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
 }

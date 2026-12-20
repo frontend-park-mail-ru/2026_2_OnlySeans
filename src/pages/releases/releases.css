@@ -13,17 +13,6 @@
 .releases__toolbar { flex-wrap: wrap; justify-content: space-between; margin: 14px 0 18px; }
 .releases__months, .releases__pickers { flex-wrap: wrap; }
 .releases__mobile-title { display: none; }
-.releases .release-pill {
-  min-height: 38px;
-  padding: 8px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-}
 .release-reminder, .releases__pickers :is(input, select) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 38px; padding: 8px 16px; border: 1px solid var(--border-subtle); border-radius: 20px;
@@ -31,6 +20,21 @@
 }
 .releases__pickers :is(input, select) { max-width: 100%; min-width: 0; padding: 6px 12px; font-size: 13px; }
 .releases__pickers option { background: var(--surface-solid); }
+.releases__region { position: relative; }
+.releases__region select[data-region] {
+  appearance: none;
+  min-width: 120px;
+  padding-right: 36px;
+}
+.releases__region .icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 .release-reminder:hover { border-color: var(--border-active); }
 
 .release-empty, .release-grid, .release-card, .release-dialog {

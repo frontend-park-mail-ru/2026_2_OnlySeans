@@ -100,7 +100,7 @@
 @media (width <= 760px) {
   .site-header > .search-field { display: none; }
   .site-header__search-shortcut { display: inline-flex; }
-  .site-header[data-has-back] .site-header__search-shortcut,
+  .app-layout:has(.search-page:not(.search-page--catalog)) .site-header__search-shortcut,
   .app-layout:has(.search-page:not(.search-page--catalog)) .site-header__actions { display: none; }
   .site-header[data-has-back] .site-header__search-back { display: inline-flex; width: 44px; height: 44px; }
   .app-layout:has(.search-page:not(.search-page--catalog)) .site-header > .search-field { display: block; width: 100%; }
