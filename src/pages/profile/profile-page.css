@@ -462,7 +462,7 @@
 .profile-stat .icon, .profile-page__review a { color: var(--euphoria-amber); }
 .profile-stat b { font-size: 26px; line-height: 1.2; }
 .profile-stat span { line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
-.profile-stat:hover { border-color: var(--euphoria-amber); }
+  .profile-stat:hover, .profile-stat[aria-current="page"] { border-color: var(--euphoria-amber); }
 .profile-page__section { margin-top: 36px; scroll-margin-top: 90px; }
 .profile-page__film-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .profile-page__poster { aspect-ratio: 2 / 3; border-radius: 10px; }
