@@ -1,3 +1,4 @@
+import '../../components/button/button.css';
 import './catalog-page.css';
 import templateSource from './CatalogPage.hbs';
 import { Component } from '../../core/component.js';

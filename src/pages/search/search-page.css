@@ -28,12 +28,11 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.search-page__tabs a[aria-current='page'] {
+.search-page .search-page__tabs a[aria-current='page'] {
   border-color: var(--border-active);
-  color: var(--euphoria-amber);
-  background: #e6a15c17;
+  color: var(--on-accent);
+  background: var(--accent-gradient);
 }
-.search-page .search-page__tabs a[aria-current='page'] { color: var(--on-accent); background: var(--euphoria-amber); }
 .search-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
 .search-page[data-filters='closed'] .search-page__layout { grid-template-columns: minmax(0, 1fr); }
 .search-page__results, .search-page__results-frame { min-width: 0; }

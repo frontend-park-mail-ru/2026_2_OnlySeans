@@ -15,7 +15,9 @@
           </button>
           <section class='map-catalog__panel' id='map-filter-{{key}}'
             data-map-panel='{{key}}' aria-label='{{label}}' hidden>
-            {{#if choices}}
+            {{#if range}}
+              <div data-slot='map-year-range'></div>
+            {{else if choices}}
               <div class='map-catalog__options' role='group' aria-label='{{label}}'>
                 {{#each choices}}
                   <button type='button' class='button button--secondary map-catalog__button'

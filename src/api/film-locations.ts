@@ -25,8 +25,22 @@ export async function getFilmLocations(filmId: number, signal?: AbortSignal) {
   return getLocations(`/films/${encodeURIComponent(filmId)}/locations`, signal);
 }
 
-export function getPublishedLocations(signal?: AbortSignal) {
-  return getLocations('/film-locations', signal);
+export async function getMapAllLocations(signal?: AbortSignal) {
+  const locations: FilmLocation[] = [];
+  const limit = 50;
+
+  for (let offset = 0; ; offset += limit) {
+    const path = `/film-locations?limit=${limit}&offset=${offset}`;
+    const page = await request<{ locations: FilmLocation[]; has_more: boolean }>(path, { signal });
+    if (!Array.isArray(page.locations) || typeof page.has_more !== 'boolean') {
+      throw new Error('Некорректный ответ о местах фильма');
+    }
+    locations.push(...page.locations);
+    if (!page.has_more) return locations;
+    if (page.locations.length !== limit) {
+      throw new Error('Некорректная порция мест на карте');
+    }
+  }
 }
 
 async function getLocations(path: string, signal?: AbortSignal) {
