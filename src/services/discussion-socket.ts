@@ -26,19 +26,21 @@ export class DiscussionSocket {
   #ws: WebSocket;
   #retry: number;
   #heartbeat: number;
-  #opened = false;
+  #threadId: string;
   #delay = 1000;
   #seq = 0;
   #pending = new Map<string, (result: Result) => void>();
   #changed: (messageId?: string, threadId?: string, type?: string) => void;
 
-  constructor(changed: (messageId?: string, threadId?: string, type?: string) => void) {
+  constructor(threadId: string, changed: (messageId?: string, threadId?: string, type?: string) => void) {
+    this.#threadId = threadId;
     this.#changed = changed;
     this.#connect();
   }
 
   #connect() {
     const url = new URL('/api/discussions/ws', API_URL);
+    url.searchParams.set('threadId', this.#threadId);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(url);
     this.#ws = ws;
@@ -54,12 +56,11 @@ export class DiscussionSocket {
         const data = JSON.parse(event.data);
         if (data.type === 'pong') waiting = false;
         else if (data.type === 'result') this.#pending.get(data.requestId)?.(data);
-        else if (['reply', 'edit', 'delete', 'reaction'].includes(data.type)) {
+        else if (data.threadId === this.#threadId && ['reply', 'edit', 'delete', 'reaction'].includes(data.type)) {
           this.#changed(data.messageId, data.threadId, data.type);
         }
       };
-      if (this.#opened) this.#changed();
-      this.#opened = true;
+      this.#changed();
     };
     ws.onclose = () => {
       this.#reset();

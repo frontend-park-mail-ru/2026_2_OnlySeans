@@ -9,7 +9,7 @@ class Socket {
   static OPEN = 1;
   readyState = Socket.OPEN;
   constructor(url) {
-    assert.equal(url.href, 'wss://frame.test/api/discussions/ws');
+    assert.equal(url.href, 'wss://frame.test/api/discussions/ws?threadId=4');
     ws = this;
   }
   send(data) { this.command = JSON.parse(data); }
@@ -30,14 +30,16 @@ vm.runInNewContext(ts.transpileModule(source, {
 
 async function test() {
   const events = [];
-  const client = new context.exports.DiscussionSocket((...args) => events.push(args));
+  const client = new context.exports.DiscussionSocket('4', (...args) => events.push(args));
   ws.onopen();
+  assert.deepEqual(events.pop(), []);
+  ws.receive({ type: 'reply', threadId: '5', messageId: '12' });
   assert.equal(events.length, 0);
   ws.receive({ type: 'reply', threadId: '4', messageId: '12' });
   assert.deepEqual(events.pop(), ['12', '4', 'reply']);
   for (const type of ['edit', 'delete', 'reaction']) {
-    ws.receive({ type, messageId: '12' });
-    assert.deepEqual(events.pop(), ['12', undefined, type]);
+    ws.receive({ type, threadId: '4', messageId: '12' });
+    assert.deepEqual(events.pop(), ['12', '4', type]);
   }
   const reply = client.send({ type: 'reply', threadId: '4', text: 'Привет 😂', images: [] });
   assert.equal(ws.command.text, 'Привет 😂');
