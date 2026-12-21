@@ -1,14 +1,10 @@
-/**
- * Reactive favorite, watch-later and watched controls with guest notifications.
- * @module
- */
 import './movie-actions.css';
 import templateSource from './MovieActions.hbs';
 import { Component } from '../../core/component.js';
 import { store } from '../../core/store.js';
-import { isSaved, toggleSaved, watchLibrary } from '../../services/library.js';
+import { isSaved, toggleSaved, watchLibrary, watchPendingFilm } from '../../services/library.js';
 import { isUpcoming, upcomingDates, requireReleased } from '../../services/film-premiere.js';
-import { ServerError, errorMessage } from '../../api/errors.js';
+import { errorMessage } from '../../api/errors.js';
 import { notify } from '../../services/notice.js';
 import { loginPathHere } from '../../services/auth-return.js';
 import { loadAssets } from '../../core/assets.js';
@@ -27,10 +23,6 @@ const GUEST_MESSAGE = {
   watched: 'Войдите, чтобы отмечать просмотренные фильмы.',
 };
 
-/**
- * Film library controls taking props.film and a card or hero variant. Server failures are shown as
- * notifications.
- */
 export class MovieActions extends Component {
   static template = template;
 
@@ -66,6 +58,7 @@ export class MovieActions extends Component {
       }).catch(() => { /* The write checks this film's dates before saving. */ });
     }
     this.delegate('click', '[data-list]', (event, button) => this.#toggle(button.dataset.list));
+    this.watch(watchPendingFilm(film.id, () => this.#refresh()));
     this.watch(watchLibrary(() => this.#refresh()));
     this.watch(store.watch('user', () => this.#refresh()));
   }
@@ -79,10 +72,10 @@ export class MovieActions extends Component {
       return;
     }
     try {
-      if (list === 'watched' && !isSaved(list, this.props.film.id)) await requireReleased(this.props.film.id);
-      await toggleSaved(list, this.props.film.id);
+      const id = this.props.film.id;
+      await toggleSaved(list, id, list === 'watched' ? () => requireReleased(id) : undefined);
     } catch (error) {
-      notify(error.message === ServerError.FILM_UNRELEASED ? errorMessage(error) : error.message, { type: 'error' });
+      notify(errorMessage(error), { type: 'error' });
     }
   }
 

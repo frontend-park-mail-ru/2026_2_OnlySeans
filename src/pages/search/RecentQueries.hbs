@@ -1,3 +1,18 @@
-{{#if history.length}}<section class="search-page__recent"><header><h2>Недавно искали</h2><button type="button" data-clear-history>Очистить</button></header><div class="search-page__history-items">
-  {{#each history}}<span class="search-page__recent-query"><a href="{{href}}" data-link>{{name}}</a><button type="button" data-remove-query="{{name}}" aria-label="Удалить запрос «{{name}}»">{{icon "close"}}</button></span>{{/each}}
-</div></section>{{/if}}
+{{#if history.length}}
+  <section class="search-page__recent">
+    <header>
+      <h2>Недавно искали</h2>
+      <button type="button" data-clear-history>Очистить</button>
+    </header>
+    <div class="search-page__history-items">
+      {{#each history}}
+        <span class="search-page__recent-query">
+          <a href="{{href}}" title="{{name}}" data-link>{{name}}</a>
+          <button type="button" data-remove-query="{{name}}" aria-label="Удалить запрос «{{name}}»">
+            {{icon "close"}}
+          </button>
+        </span>
+      {{/each}}
+    </div>
+  </section>
+{{/if}}

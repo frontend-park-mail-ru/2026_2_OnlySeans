@@ -1,3 +1,4 @@
+import '../../components/button/button.css';
 import './releases.css';
 import source from './ReleasesPage.hbs';
 import bodySource from './CalendarBody.hbs';
@@ -14,6 +15,7 @@ import { SectionHeading } from '../../components/section-heading/SectionHeading.
 import { getFilm, type Film } from '../../api/films.js';
 import { monthReleases, featuredReleases, changeReminder, releaseSubscriptions, releaseNotices, type Release, type ReleaseNotice } from '../../api/releases.js';
 import { ApiError } from '../../api/http.js';
+import { prepareReleasePush } from '../../services/release-push.js';
 import { reducedMotion } from '../../services/appearance.js';
 import { notify } from '../../services/notice.js';
 import { loginPathHere } from '../../services/auth-return.js';
@@ -42,6 +44,8 @@ export class ReleasesPage extends Component {
   #subscriptionStatus: 'loading' | 'ready' | 'error' = 'loading';
   #featuredLoading = true;
   #pending = new Set<number>();
+  #pushSetup: ReturnType<typeof prepareReleasePush>;
+  #pushRequested = false;
   #slide = 0;
   #dialog: HTMLDialogElement;
   #openDay = '';
@@ -90,15 +94,23 @@ export class ReleasesPage extends Component {
     const monthNav = this.find('.releases__months');
     const links = this.findAll<HTMLAnchorElement>('.releases__months a');
     state.months.forEach((item, index) => {
-      const a = links[index] || monthNav.appendChild(document.createElement('a'));
-      a.className = 'release-pill'; a.dataset.link = ''; a.href = item.href;
-      a.title = item.full; a.textContent = item.label;
-      if (item.active) a.setAttribute('aria-current', 'date'); else a.removeAttribute('aria-current');
+      const link = links[index] || monthNav.appendChild(document.createElement('a'));
+      link.className = 'button release-pill';
+      link.dataset.link = '';
+      link.href = item.href;
+      link.title = item.full;
+      link.textContent = item.label;
+      link.classList.toggle('button--secondary', !item.active);
+      if (item.active) link.setAttribute('aria-current', 'date');
+      else link.removeAttribute('aria-current');
     });
     links.slice(state.months.length).forEach(link => link.remove());
     this.findAll<HTMLAnchorElement>('.releases__views a').forEach((link, index) => {
-      link.href = state.views[index].href;
-      if (state.views[index].active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      const { href, active } = state.views[index];
+      link.href = href;
+      link.classList.toggle('button--secondary', !active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
     for (const link of this.findAll<HTMLAnchorElement>('[data-hero] a[href^="/film/"]')) {
       link.href = releaseFilmPath(Number(new URL(link.href).pathname.split('/').pop()), this.#state);
@@ -175,8 +187,12 @@ export class ReleasesPage extends Component {
     this.watch(() => { this.#monthRequest?.abort(); this.#featuredRequest?.abort(); });
     this.#requestMonth();
     this.#loadFeatured();
-    if (store.get('user')) this.#loadSubscriptions(signal);
-    else this.#subscriptionStatus = 'ready';
+    if (store.get('user')) {
+      this.#pushSetup = prepareReleasePush(signal).catch(() => null);
+      this.#loadSubscriptions(signal);
+    } else {
+      this.#subscriptionStatus = 'ready';
+    }
   }
 
   /** Loads the selected month and region, restoring their saved calendar when offline. */
@@ -424,6 +440,20 @@ export class ReleasesPage extends Component {
     if (this.#inbox) this.#drawDialog();
   }
 
+  async #enablePush(signal: AbortSignal) {
+    const enable = await this.#pushSetup;
+    if (signal.aborted || this.#pushRequested || !enable || Notification.permission === 'denied') return;
+
+    try {
+      this.#pushRequested = true;
+      await enable();
+    } catch {
+      if (signal.aborted || Notification.permission !== 'granted') return;
+      this.#pushRequested = false;
+      notify('Не удалось включить уведомления в браузере.', { type: 'error' });
+    }
+  }
+
   async #toggle(id: number) {
     if (!store.get('user')) { notify('Войдите, чтобы включить напоминание.', { action: { label: 'Войти', href: loginPathHere() } }); return; }
     if (this.#pending.has(id)) return;
@@ -444,6 +474,7 @@ export class ReleasesPage extends Component {
     this.#pending.add(id);
     this.findAll<HTMLButtonElement>('[data-remind="' + id + '"]').forEach((el) => { el.disabled = true; });
     try {
+      if (subscribe) void this.#enablePush(signal);
       await changeReminder(id, subscribe);
       if (signal.aborted) return;
       this.#subscriptions = this.#subscriptions.filter((r) => r.id !== id);

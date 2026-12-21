@@ -4,12 +4,14 @@
   "private": true,
   "description": "Frame: фронтенд кинопоиска команды OnlySeans",
   "scripts": {
-    "start": "node server.js",
+    "start": "docker compose -p onlyseans-nginx -f ../backend/docker-compose.yaml up --build frontend",
     "lint": "eslint src server.js",
     "dev": "webpack serve --mode development",
     "build": "npm run typecheck && webpack --mode production --fail-on-warnings",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
-    "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && npm run test:feed && npm run test:offline",
+    "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && node test-profile-privacy.cjs && npm run test:feed && npm run test:offline",
+    "test:nginx": "node test-nginx.cjs",
+    "test:profile-privacy:e2e": "node test-profile-privacy-e2e.cjs",
     "test:feed": "node test-feed-state.cjs",
     "test:sw": "npm run build && node test-service-worker.cjs",
     "test:offline": "npm run test:sw && node test-first-visit.cjs && node test-offline-edits.cjs"
@@ -26,11 +28,14 @@
     "@eslint/markdown": "^8.0.3",
     "babel-loader": "^10.1.1",
     "css-loader": "^7.1.5",
+    "cssnano": "^7.1.9",
     "eslint": "^10.11.0",
     "globals": "^17.12.0",
     "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.10.2",
+    "minimizer-webpack-plugin": "^5.14.0",
     "postcss": "8.5.32",
+    "sharp": "0.35.6",
     "style-loader": "^4.0.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.70.1",
@@ -39,6 +44,7 @@
     "webpack-dev-server": "^6.1.0"
   },
   "dependencies": {
-    "handlebars": "^4.7.9"
+    "handlebars": "^4.7.9",
+    "maplibre-gl": "^6.21.0"
   }
 }

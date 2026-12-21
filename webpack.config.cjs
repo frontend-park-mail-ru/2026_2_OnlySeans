@@ -3,6 +3,7 @@ const ServiceWorkerPlugin = require('./build/ServiceWorkerPlugin.cjs');
 const path = require('node:path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const MinimizerPlugin = require('minimizer-webpack-plugin');
 
 module.exports = (_, argv) => {
   const production = argv.mode === 'production';
@@ -21,6 +22,37 @@ module.exports = (_, argv) => {
       extensionAlias: { '.js': ['.ts', '.js'] },
       alias: { handlebars: 'handlebars/dist/handlebars.js' }
     },
+    optimization: {
+      minimizer: [
+        '...',
+        new MinimizerPlugin({
+          test: /\.css$/i,
+          minify: MinimizerPlugin.cssnanoMinify
+        }),
+        new MinimizerPlugin({
+          test: /\.(jpe?g|png)$/i,
+          minify: {
+            implementation: MinimizerPlugin.sharpMinify,
+            options: {
+              encodeOptions: {
+                jpeg: { quality: 82, mozjpeg: true },
+                png: { compressionLevel: 9, palette: true, quality: 90 }
+              }
+            }
+          }
+        })
+      ],
+      splitChunks: {
+        cacheGroups: {
+          mapLibre: {
+            test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/,
+            chunks: 'async',
+            name: 'maplibre',
+            enforce: true
+          }
+        }
+      }
+    },
     module: {
       rules: [
         {
@@ -38,6 +70,13 @@ module.exports = (_, argv) => {
           ]
         },
         { test: /\.hbs$/, type: 'asset/source' },
+        { test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/, parser: { url: false } },
+        {
+          test: /maplibre-gl-worker\.mjs$/,
+          type: 'asset/resource',
+          generator: { filename: 'assets/maplibre-worker.[contenthash].js' }
+        },
+        { test: /\.geojson$/, type: 'asset/resource' },
         { test: /\.(svg|png|jpe?g|webp|gif|woff2?|mp4|webm|mp3)$/, type: 'asset/resource' }
       ]
     },
@@ -56,10 +95,15 @@ module.exports = (_, argv) => {
         {
           context: ['/api', '/static', '/avatars'],
           target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
-          changeOrigin: true
+          changeOrigin: false,
+          pathRewrite: { '^/api(?=/|$)': '' }
         }
       ]
     },
-    performance: { maxEntrypointSize: 650000, maxAssetSize: 650000 }
+    performance: {
+      maxEntrypointSize: 650000,
+      maxAssetSize: 650000,
+      assetFilter: (filename) => !/(?:\.map$|^assets\/(?:maplibre\.|world-countries\.))/.test(filename)
+    }
   };
 };

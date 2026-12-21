@@ -20,9 +20,10 @@
                 <a class="profile-stat" href="/watched" data-link>{{icon "eye"}}<b data-profile-watched-total>–</b><span>Просмотрено</span></a>
                 <a class="profile-stat" href="/favorites" data-link>{{icon "heart"}}<b data-profile-favorite-total>–</b><span>Избранное</span></a>
                 <a class="profile-stat" href="/watch-later" data-link>{{icon "clock"}}<b data-profile-later-total>–</b><span>Смотреть позже</span></a>
-                <a class="profile-stat" href="#profile-ratings">{{icon "star"}}<b data-profile-rating-total>–</b><span>Оценки</span></a>
-                <a class="profile-stat" href="#profile-reviews">{{icon "edit"}}<b data-profile-review-total>–</b><span>Отзывы</span></a>
+                <a class="profile-stat" href="/profile?tab=ratings" data-link>{{icon "star"}}<b data-profile-rating-total>–</b><span>Оценки</span></a>
+                <a class="profile-stat" href="/profile?tab=reviews" data-link>{{icon "edit"}}<b data-profile-review-total>–</b><span>Отзывы</span></a>
             </nav>
+            <div data-profile-section hidden></div>
             <p data-profile-library-status role="status"></p>
             <section id="profile-watched" class="profile-page__section"><div class="profile-page__section-heading"><h2>Недавно просмотрено</h2>
                     <a href="/watched" data-link>Все →</a>
@@ -30,6 +31,7 @@
                 <div class="profile-page__film-grid" data-profile-watched-list></div>
             </section>
             <section id="profile-reviews" class="profile-page__section"><div class="profile-page__section-heading"><h2>Мои отзывы</h2>
+                    <a href="/profile?tab=reviews" data-link>Все →</a>
                 </div>
                 <div class="profile-page__entries" data-profile-reviews-list></div>
             </section>
@@ -39,6 +41,7 @@
                 <div class="profile-page__film-grid" data-profile-later-list></div>
             </section>
             <section id="profile-ratings" class="profile-page__section"><div class="profile-page__section-heading"><h2>Мои оценки</h2>
+                    <a href="/profile?tab=ratings" data-link>Все →</a>
                 </div>
                 <div class="profile-page__entries" data-profile-ratings-list></div>
             </section>

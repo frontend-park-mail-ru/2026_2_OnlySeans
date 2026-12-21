@@ -5,18 +5,24 @@
     <div data-slot="heading"></div>
     <span class="releases__mobile-title" aria-hidden="true">{{mobileTitle}}</span>
     <nav class="releases__views" aria-label="Вид календаря">
-      {{#each views}}<a class="release-pill" href="{{href}}" data-link {{#if active}}aria-current="page"{{/if}}>{{label}}</a>{{/each}}
+      {{#each views}}
+        <a class="button release-pill{{#unless active}} button--secondary{{/unless}}"
+          href="{{href}}" data-link {{#if active}}aria-current="page"{{/if}}>{{label}}</a>
+      {{/each}}
     </nav>
   </div>
   <p class="releases__intro">Премьеры и повторный прокат в ближайшие недели</p>
   <div class="releases__toolbar">
     <nav class="releases__months" aria-label="Выбор месяца">{{#each months}}
-      <a class="release-pill" href="{{href}}" data-link {{#if active}}aria-current="date"{{/if}} title="{{full}}">{{label}}</a>
+      <a class="button release-pill{{#unless active}} button--secondary{{/unless}}"
+        href="{{href}}" data-link {{#if active}}aria-current="date"{{/if}} title="{{full}}">{{label}}</a>
     {{/each}}</nav>
     <div class="releases__pickers">
       <label><span class="visually-hidden">Месяц и год</span><input aria-label="Месяц и год" type="month" value="{{month}}" min="1000-01" max="9998-12" data-month /></label>
       <select aria-label="Регион премьеры" data-region><option value="russia">В России</option><option value="world" {{#if world}}selected{{/if}}>В мире</option></select>
-      {{#if member}}<button type="button" class="release-pill" data-reminders>Мои напоминания</button>{{/if}}
+      {{#if member}}
+        <button type="button" class="button button--secondary release-pill" data-reminders>Мои напоминания</button>
+      {{/if}}
     </div>
   </div>
   </div>

@@ -19,7 +19,10 @@
   transition:
     color 160ms ease,
     border-color 160ms ease,
-    background 160ms ease;
+    background 160ms ease,
+    filter 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .movie-actions__button:hover {
@@ -93,9 +96,23 @@
   background: var(--bg-input);
 }
 
+.movie-actions--hero .movie-actions__button--watchlater:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--euphoria-amber) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+html[data-reduce-motion='true'] .movie-actions--hero .movie-actions__button--watchlater:hover {
+  transform: none;
+}
+
 @media (--reduced-motion) {
   .movie-actions__button {
     transition: none;
+  }
+
+  .movie-actions--hero .movie-actions__button--watchlater:hover {
+    transform: none;
   }
 }
 

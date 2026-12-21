@@ -68,10 +68,11 @@
   height: 46px;
   margin-top: 4px;
   padding: 0 24px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: 100px;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--euphoria-amber) 85%, white), var(--accent-deep));
+  box-shadow: 0 4px 14px var(--euphoria-amber-glow);
   font-family: inherit;
   font-size: var(--text-meta);
   font-weight: 800;
@@ -79,24 +80,37 @@
   text-transform: uppercase;
   cursor: pointer;
   transition:
-    background 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
+    opacity 180ms ease,
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .auth-form__submit:disabled {
+  opacity: 0.72;
   cursor: not-allowed;
 }
 
 .auth-form__submit--ready {
-  border-color: transparent;
-  color: var(--bg-dark);
-  background: var(--auth-gradient);
   box-shadow: 0 6px 24px color-mix(in srgb, var(--euphoria-amber) 30%, transparent);
 }
 
-.auth-form__submit--ready:hover {
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--euphoria-amber) 45%, transparent);
+@media (hover: hover) {
+  .auth-form__submit--ready:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 8px 30px color-mix(in srgb, var(--euphoria-amber) 45%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+.auth-form__submit--ready:active {
+  filter: brightness(0.96);
+  box-shadow: 0 3px 12px var(--euphoria-amber-glow);
+  transform: scale(0.98);
+}
+
+html[data-reduce-motion='true'] .auth-form__submit--ready:is(:hover, :active) {
+  transform: none;
 }
 
 .auth-form__switch {
@@ -166,5 +180,13 @@
 
   .auth-form__username {
     transition: none;
+  }
+
+  .auth-form__submit {
+    transition: none;
+  }
+
+  .auth-form__submit--ready:is(:hover, :active) {
+    transform: none;
   }
 }

@@ -15,8 +15,66 @@
 .collections-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 20px;
-  align-items: start;
+}
+
+.collections-page__grid .collection-card {
+  align-items: flex-start;
+  column-gap: 12px;
+}
+
+.collections-page__grid .collection-card__count {
+  margin-bottom: 7px;
+}
+
+.collections-page__grid .collection-card__title {
+  line-height: 1.25;
+}
+
+@supports (text-wrap: balance) {
+  .collections-page__grid .collection-card__title {
+    text-wrap: balance;
+  }
+}
+
+.collections-page__grid .collection-card__description {
+  display: block;
+  line-height: 1.45;
+}
+
+.collections-page__grid .poster-stack--small {
+  align-self: center;
+  justify-content: flex-end;
+  width: 86px;
+}
+
+.collections-page__grid .poster-stack--small .poster-stack__frame {
+  width: 46px;
+  height: 74px;
+}
+
+.collections-page__grid .poster-stack--small .poster-stack__frame:not(:last-child) {
+  margin-inline-end: -26px;
+}
+
+@media (width <= 600px) {
+  .collections-page__grid {
+    gap: 12px;
+  }
+
+  .collections-page__grid .poster-stack--small {
+    width: 68px;
+  }
+
+  .collections-page__grid .poster-stack--small .poster-stack__frame {
+    width: 38px;
+    height: 57px;
+  }
+
+  .collections-page__grid .poster-stack--small .poster-stack__frame:not(:last-child) {
+    margin-inline-end: -23px;
+  }
 }
 
 .collections-page__grid > .status-message {

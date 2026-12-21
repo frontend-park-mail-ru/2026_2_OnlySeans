@@ -12,8 +12,9 @@ const sections = [
   { href: '/', icon: 'brand', text: 'Frame', label: 'Frame, на главную', routes: ['', 'discover'] },
   { href: '/films', icon: 'films', text: 'Каталог', routes: ['films', 'series', 'genres', 'collections', 'film', 'person'] },
   { href: '/search', icon: 'search', text: 'Поиск', routes: ['search'] },
+  { href: '/map', icon: 'map', text: 'Карта', label: 'Места из кадров', routes: ['map'] },
   { href: '/releases', icon: 'calendar', text: 'Скоро', routes: ['releases'] },
-  { href: '/profile', icon: 'user', text: 'Моё кино', routes: ['profile', 'favorites', 'watched', 'watch-later'] },
+  { href: '/profile', icon: 'user', text: 'Мой профиль', routes: ['profile', 'favorites', 'watched', 'watch-later'] },
 ];
 /**
  * Mobile route navigation with a Frame home link and active catalogue, search, release and account

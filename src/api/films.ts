@@ -104,6 +104,12 @@ export async function getFilms({ signal }: { signal?: AbortSignal } = {}) {
 export const getFilm = async (id: number | string, { signal }: { signal?: AbortSignal } = {}) =>
   toFilm((await request<{ film: FilmResponse }>(`/films/${encodeURIComponent(id)}`, { signal })).film);
 
+/** Reads film recommendations in the order returned by the backend. */
+export async function getSimilarFilms(id: number, signal?: AbortSignal) {
+  const { films } = await request<{ films: FilmResponse[] }>(`/films/${encodeURIComponent(id)}/similar`, { signal });
+  return films.map(toFilm);
+}
+
 /**
  * Reads one catalogue page and keeps films with an explicit poster URL.
  *
