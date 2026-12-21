@@ -98,7 +98,8 @@ export class Discussions extends Component {
 
   #connect() {
     this.#socket?.close();
-    this.#socket = new DiscussionSocket((messageId, threadId, type) => {
+    if (!this.#activeId) return;
+    this.#socket = new DiscussionSocket(this.#activeId, (messageId, threadId, type) => {
       if (!this.element || this.#creating) return;
       if (!this.#activeId || !messageId) {
         this.#ready = this.#load();
@@ -248,6 +249,7 @@ export class Discussions extends Component {
       if (!chat && id) {
         this.#initial = {};
         this.#activeId = '';
+        this.#socket?.close();
         rememberDiscussion(this.#filmId, { thread: '', scroll: undefined });
       }
       if (!chat?.messages.some(m => m.id === this.#quoteId)) this.#quoteId = undefined;
@@ -342,6 +344,7 @@ export class Discussions extends Component {
       if (this.props.threadId) return this.props.navigate('/discussions', { replace: true });
       this.#creating = false;
       this.#activeId = '';
+      this.#socket?.close();
       rememberDiscussion(this.#filmId, { creating: false, thread: '', scroll: undefined });
       this.#version++;
       this.#loading = false;
@@ -818,6 +821,7 @@ export class Discussions extends Component {
     if (!this.element) return;
     this.#creating = false;
     this.#activeId = id;
+    this.#connect();
     rememberDiscussion(this.#filmId, { creating: false, thread: id, scroll: undefined });
     this.#picker = undefined;
     this.#files = [];
