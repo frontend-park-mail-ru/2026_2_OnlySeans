@@ -1,4 +1,3 @@
-import '../../components/button/button.css';
 import './genres.css';
 import source from './GenrePage.hbs';
 import controlsSource from './GenreControls.hbs';
@@ -109,7 +108,6 @@ export class GenrePage extends Component {
         for (const link of this.findAll<HTMLAnchorElement>('[data-genre-type]')) {
           const value = link.dataset.genreType as GenreState['type'];
           link.href = this.#path({ type: value });
-          link.classList.toggle('button--secondary', value !== type);
           if (value === type) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
         }
       } else this.find('[data-controls]').innerHTML = controls({

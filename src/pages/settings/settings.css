@@ -14,7 +14,7 @@
 .appearance-preview > i::after { content: ''; display: block; height: 5px; border-radius: 5px; background: var(--text-muted); box-shadow: 0 12px var(--euphoria-amber), 0 24px var(--bg-input), 0 36px var(--bg-input); }
 .appearance-preview > div { padding: 9px 12px; }
 .appearance-preview b, .appearance-preview em { display: block; width: 110px; height: 10px; border-radius: 30px; background: var(--bg-input); }
-.appearance-preview em { width: 54px; height: 14px; background: var(--accent-gradient); }
+.appearance-preview em { width: 54px; height: 14px; background: var(--euphoria-amber); transition: background-color 200ms; }
 .appearance-preview__posters { display: flex; gap: 7px; margin: 13px 0; }
 .appearance-preview img { object-fit: cover; border-radius: 4px; }
 .appearance__row { min-height: 70px; padding: 12px 0; border-bottom: 1px solid var(--appearance-divider); }

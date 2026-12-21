@@ -20,7 +20,6 @@ const types = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8',
-  '.geojson': 'application/geo+json; charset=utf-8',
   '.woff2': 'font/woff2',
 };
 
@@ -31,9 +30,9 @@ if (!existsSync(index)) {
 
 function proxy(req, res, pathname, search) {
   const upstream = proxyRequest(new URL(backend.origin), {
-    path: (pathname.replace(/^\/api(?=\/|$)/, '') || '/') + search,
+    path: pathname + search,
     method: req.method,
-    headers: { ...req.headers },
+    headers: { ...req.headers, host: backend.host },
   }, (response) => {
     res.writeHead(response.statusCode, response.headers);
     response.pipe(res);

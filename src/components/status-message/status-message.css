@@ -14,27 +14,3 @@
   text-decoration: underline;
   cursor: pointer;
 }
-
-.status-message--card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(540px, calc(100% - 32px));
-  margin: 48px auto;
-  padding: 36px 32px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  background: var(--bg-card);
-  text-align: center;
-}
-.status-message__symbol { display: grid; width: 56px; height: 56px; margin-bottom: 4px; place-items: center; border-radius: 16px; color: var(--euphoria-amber); background: var(--euphoria-amber-glow); }
-.status-message__symbol svg { width: 26px; height: 26px; }
-.status-message__title { margin: 0; color: var(--text-main); font-size: 22px; line-height: 1.3; font-weight: 700; }
-.status-message__description { max-width: 380px; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.65; }
-.status-message--card .status-message__retry { min-height: 44px; margin-top: 6px; padding: 12px 24px; color: var(--on-accent); background: var(--euphoria-amber); font-size: 12px; font-weight: 700; text-decoration: none; }
-@media (width <= 760px) {
-  .status-message--card { margin-block: 28px; padding: 28px 20px; border-radius: 16px; }
-  .status-message__title { font-size: 19px; }
-  .status-message__description { font-size: 13px; }
-}

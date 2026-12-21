@@ -32,7 +32,6 @@ export const Icon = Object.freeze({
   HOME: 'home',
   INFO: 'info',
   LIST: 'list',
-  MAP: 'map',
   LINK: 'link',
   LOGOUT: 'logout',
   SERIES: 'series',

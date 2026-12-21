@@ -19,8 +19,8 @@
   border-radius: 7px;
   color: var(--text-muted);
   background: transparent;
-  font-size: var(--text-body);
-  line-height: 1.2;
+  font-size: var(--text-meta);
+  line-height: 18px;
   cursor: pointer;
 }
 

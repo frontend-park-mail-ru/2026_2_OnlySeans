@@ -24,7 +24,6 @@ const GROUPS = [
       { href: '/collections', text: 'Подборки', icon: Icon.GRID },
       { href: '/genres', text: 'Жанры', icon: Icon.GENRE },
       { href: '/releases', text: 'Скоро в кино', icon: Icon.CALENDAR },
-      { href: '/map', text: 'Места из кадров', icon: Icon.MAP },
     ],
   },
   {

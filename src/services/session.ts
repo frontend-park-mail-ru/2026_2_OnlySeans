@@ -5,7 +5,6 @@
 import * as authApi from '../api/auth.js';
 import { isUnavailable } from '../api/http.js';
 import { type Account, offlineAccount, saveOfflineAccount } from './offline-storage.js';
-import { disableReleasePush } from './release-push.js';
 import { loadLibrary } from './library.js';
 import { loadPreferences } from './storage.js';
 import { store } from '../core/store.js';
@@ -110,12 +109,6 @@ export async function register(data) {
  * @throws {ApiError} When the logout request fails and the local account must remain available.
  */
 export async function logout() {
-  // Удаление подписки на сервере требует действующей сессии.
-  try {
-    await disableReleasePush();
-  } catch {
-    console.warn('Не удалось отключить push-уведомления при выходе.');
-  }
   await authApi.logout();
   await setUser(null);
   lastCheck = Date.now();

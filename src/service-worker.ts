@@ -98,34 +98,3 @@ worker.addEventListener('fetch', event => {
     ));
   }
 });
-
-worker.addEventListener('push', event => {
-  if (!event.data) return;
-
-  let payload: unknown;
-  try {
-    payload = event.data.json();
-  } catch {
-    return;
-  }
-
-  if (!payload || typeof payload !== 'object') return;
-  const { title, body, url, tag, valid_until } = payload as Record<string, unknown>;
-  if (typeof title !== 'string' || typeof body !== 'string') return;
-  if (typeof valid_until !== 'string' || !(Date.parse(valid_until) > Date.now())) return;
-
-  event.waitUntil(worker.registration.showNotification(title, {
-    body,
-    tag: typeof tag === 'string' ? tag : undefined,
-    data: { url },
-  }));
-});
-
-worker.addEventListener('notificationclick', event => {
-  event.notification.close();
-
-  const url = event.notification.data?.url;
-  const film = typeof url === 'string' ? /^\/films?\/([1-9]\d*)$/.exec(url) : null;
-  const path = film ? '/film/' + film[1] : '/releases';
-  event.waitUntil(worker.clients.openWindow(path));
-});

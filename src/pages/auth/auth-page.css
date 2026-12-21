@@ -81,7 +81,7 @@
 }
 
 .auth-page__tab[aria-current='page'] {
-  color: var(--on-accent);
+  color: var(--bg-dark);
 }
 
 .auth-page__tab:focus-visible {

@@ -17,8 +17,6 @@ let library = empty();
 let owner = null;
 let queue = Promise.resolve();
 
-// The most recent click controls the button until its write settles.
-const pending = new Map<string, { saved: boolean }>();
 const currentUserId = () => store.get('user')?.id ?? null;
 
 function remember(data, userId) {
@@ -48,8 +46,6 @@ export async function ensureLibrary() {
   return readLibrary();
 }
 
-const membershipKey = (userId, list, filmId) => `${userId}:${list}:${filmId}`;
-
 /**
  * Checks film membership in one current-account library list.
  *
@@ -57,11 +53,7 @@ const membershipKey = (userId, list, filmId) => `${userId}:${list}:${filmId}`;
  * @param filmId - Numeric film identifier.
  * @returns Whether the list contains the identifier.
  */
-export const isSaved = (list, filmId) =>
-  pending.get(membershipKey(currentUserId(), list, filmId))?.saved ?? readLibrary()[list].includes(filmId);
-
-/** Updates matching controls immediately while list pages keep their confirmed snapshot. */
-export const watchPendingFilm = (filmId, listener) => eventBus.on(`library:pending:${filmId}`, listener);
+export const isSaved = (list, filmId) => readLibrary()[list].includes(filmId);
 
 /**
  * Waits for pending mutations and reads the current account library, or resets it for a guest.
@@ -76,7 +68,8 @@ export async function loadLibrary() {
     reset();
     return;
   }
-  await change(async () => remember(await request('/me/library'), userId));
+  await queue;
+  remember(await request('/me/library'), userId);
 }
 
 function change(action) {
@@ -95,36 +88,18 @@ function change(action) {
  *
  * @param list - favorite, watchlater or watched.
  * @param filmId - Numeric film identifier.
- * @param beforeSave - Optional validation before adding membership.
  * @returns Completion after the toggle and library update.
  * @throws {Error} When the user is a guest or changes before execution.
  * @throws {ApiError} When the mutation is rejected.
  */
-export async function toggleSaved(list, filmId, beforeSave?: () => Promise<void>) {
-  const userId = currentUserId();
-  if (!userId) throw new Error('Войдите, чтобы сохранять фильмы.');
-  const key = membershipKey(userId, list, filmId);
-  const intent = { saved: !isSaved(list, filmId) };
-  pending.set(key, intent);
-  const event = `library:pending:${filmId}`;
-  eventBus.emit(event, filmId);
-  try {
-    await change(async () => {
-      if (intent.saved && beforeSave) await beforeSave();
-      if (currentUserId() !== userId) throw new Error('Пользователь изменился. Повторите действие.');
-      const data = await request(`/me/library/lists/${list}/${filmId}`, {
-        method: 'PUT',
-        body: intent,
-      });
-      remember(data, userId);
+export const toggleSaved = (list, filmId) =>
+  change(async (userId) => {
+    const data = await request(`/me/library/lists/${list}/${filmId}`, {
+      method: 'PUT',
+      body: { saved: !isSaved(list, filmId) },
     });
-  } finally {
-    if (pending.get(key) === intent) {
-      pending.delete(key);
-      eventBus.emit(event, filmId);
-    }
-  }
-}
+    remember(data, userId);
+  });
 
 /**
  * Subscribes to library changes, including resets after an account change.

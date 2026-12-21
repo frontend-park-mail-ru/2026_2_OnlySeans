@@ -7,8 +7,7 @@
   --bg-dark: #080a0f;
   --bg-card: rgba(16, 18, 26, 0.72);
   --bg-input: rgba(255, 255, 255, 0.05);
-  --brand-amber: #e6a15c;
-  --euphoria-amber: var(--brand-amber);
+  --euphoria-amber: #e6a15c;
   --euphoria-amber-glow: rgba(230, 161, 92, 0.3);
   --euphoria-wine: #80162b;
   --euphoria-wine-glow: rgba(128, 22, 43, 0.45);
@@ -29,8 +28,7 @@
 }
 
 :root {
-  --accent-deep: color-mix(in srgb, var(--euphoria-amber) 80%, black);
-  --accent-gradient: linear-gradient(135deg, var(--euphoria-amber), var(--accent-deep));
+  --accent-deep: #bd763d;
   --on-accent: #21160d;
   --color-danger: #e8a0ae;
   --color-danger-strong: #d66e78;
