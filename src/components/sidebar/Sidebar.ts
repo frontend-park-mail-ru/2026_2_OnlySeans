@@ -18,12 +18,12 @@ const GROUPS = [
     caption: 'Каталог',
     links: [
       { href: '/', text: 'Главная', icon: Icon.HOME },
-      { href: '/search', text: 'Поиск', icon: Icon.SEARCH },
       { href: '/films', text: 'Фильмы', icon: Icon.FILMS },
       { href: '/series', text: 'Сериалы', icon: Icon.SERIES },
       { href: '/collections', text: 'Подборки', icon: Icon.GRID },
       { href: '/genres', text: 'Жанры', icon: Icon.GENRE },
       { href: '/releases', text: 'Скоро в кино', icon: Icon.CALENDAR },
+      { href: '/discussions', text: 'Обсуждения', icon: Icon.CHAT },
       { href: '/map', text: 'Места из кадров', icon: Icon.MAP },
     ],
   },

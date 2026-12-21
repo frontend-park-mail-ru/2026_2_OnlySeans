@@ -41,17 +41,7 @@ module.exports = (_, argv) => {
             }
           }
         })
-      ],
-      splitChunks: {
-        cacheGroups: {
-          mapLibre: {
-            test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/,
-            chunks: 'async',
-            name: 'maplibre',
-            enforce: true
-          }
-        }
-      }
+      ]
     },
     module: {
       rules: [
@@ -70,12 +60,6 @@ module.exports = (_, argv) => {
           ]
         },
         { test: /\.hbs$/, type: 'asset/source' },
-        { test: /[\\/]maplibre-gl[\\/]dist[\\/]maplibre-gl\.mjs$/, parser: { url: false } },
-        {
-          test: /maplibre-gl-worker\.mjs$/,
-          type: 'asset/resource',
-          generator: { filename: 'assets/maplibre-worker.[contenthash].js' }
-        },
         { test: /\.geojson$/, type: 'asset/resource' },
         { test: /\.(svg|png|jpe?g|webp|gif|woff2?|mp4|webm|mp3)$/, type: 'asset/resource' }
       ]
@@ -93,6 +77,12 @@ module.exports = (_, argv) => {
       historyApiFallback: true,
       proxy: [
         {
+          context: ['/api/discussions/ws'],
+          target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
+          ws: true,
+          pathRewrite: { '^/api': '' }
+        },
+        {
           context: ['/api', '/static', '/avatars'],
           target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080',
           changeOrigin: false,
@@ -103,7 +93,7 @@ module.exports = (_, argv) => {
     performance: {
       maxEntrypointSize: 650000,
       maxAssetSize: 650000,
-      assetFilter: (filename) => !/(?:\.map$|^assets\/(?:maplibre\.|world-countries\.))/.test(filename)
+      assetFilter: (filename) => !/(?:\.map$|^assets\/world-countries\.)/.test(filename)
     }
   };
 };

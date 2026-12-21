@@ -16,6 +16,7 @@ export const Icon = Object.freeze({
   CAPS_LOCK: 'caps-lock',
   CHECK: 'check',
   CHEVRON_DOWN: 'chevron-down',
+  CHAT: 'chat',
   CLOCK: 'clock',
   EDIT: 'edit',
   CLOSE: 'close',

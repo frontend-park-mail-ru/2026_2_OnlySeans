@@ -1,3 +1,4 @@
+import { discussionView, rememberDiscussion } from '../../../services/film-discussion-state.js';
 import './film-about.css';
 import templateSource from './FilmAbout.hbs';
 import { Component } from '../../../core/component.js';
@@ -14,6 +15,7 @@ import { FilmLocations } from '../locations/FilmLocations.js';
 import { FilmPeople } from './FilmPeople.js';
 import { isUpcoming } from '../../../services/film-premiere.js';
 import { FilmRating } from './FilmRating.js';
+import { loadDiscussions } from '../../discussions/DiscussionsPage.js';
 import { FilmReviews } from '../reviews/FilmReviews.js';
 import { loadMyReview } from '../../../services/my-review.js';
 import { loadAssets } from '../../../core/assets.js';
@@ -57,49 +59,47 @@ export class FilmAbout extends Component {
     this.insert('rating', new FilmRating({ film: this.props.film, onAudience: this.props.onAudience }));
     this.insert('reviews', new FilmReviews({ film: this.props.film }));
     const switcher = this.find<HTMLElement>('.film-about__switcher');
-    const reviewsTab = this.find<HTMLButtonElement>('#film-reviews-tab');
+    const tabs = this.findAll<HTMLButtonElement>('.film-about__switch');
     const locationsTab = this.find<HTMLButtonElement>('#film-locations-tab');
-    const reviewsPanel = this.find<HTMLElement>('#film-reviews-panel');
     const locationsPanel = this.find<HTMLElement>('#film-locations-panel');
     let locationSection: FilmLocations | undefined;
+    const discussionsTab = this.find<HTMLButtonElement>('#film-discussions-tab');
 
     const select = (tab: HTMLButtonElement) => {
-      const showLocations = tab === locationsTab;
-      reviewsPanel.hidden = showLocations;
-      locationsPanel.hidden = !showLocations;
-      for (const button of [reviewsTab, locationsTab]) {
-        button.setAttribute('aria-selected', String(button === tab));
-        button.tabIndex = button === tab ? 0 : -1;
+      rememberDiscussion(this.props.film.id, { open: tab === discussionsTab });
+      for (const button of tabs) {
+        const selected = button === tab;
+        this.find('#' + button.getAttribute('aria-controls')).hidden = !selected;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
       }
-      if (showLocations && locationSection && !locationSection.element) {
+      if (tab === discussionsTab && this.find('[data-slot="discussions"]')) {
+        void loadDiscussions(this, this.props.film);
+      }
+      if (tab === locationsTab && locationSection && !locationSection.element) {
         this.insert(locationsPanel, locationSection);
       }
     };
 
-    this.on('click', () => select(reviewsTab), reviewsTab);
-    this.on('click', () => select(locationsTab), locationsTab);
+    for (const tab of tabs) this.on('click', () => select(tab), tab);
     this.on('keydown', (event) => {
-      let next: HTMLButtonElement;
-      switch (event.key) {
-        case 'Home':
-          next = reviewsTab;
-          break;
-        case 'End':
-          next = locationsTab;
-          break;
-        case 'ArrowLeft':
-        case 'ArrowRight':
-          next = event.target === reviewsTab ? locationsTab : reviewsTab;
-          break;
-        default:
-          return;
-      }
+      const index = tabs.indexOf(event.target as HTMLButtonElement);
+      const destinations = {
+        Home: 0,
+        End: tabs.length - 1,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+      };
+      const next = tabs[destinations[event.key]];
+      if (!next) return;
       event.preventDefault();
       select(next);
       next.focus();
     }, switcher);
 
-    if (window.location.hash === '#film-locations-title') {
+    if (discussionView(this.props.film.id).open) {
+      select(discussionsTab);
+    } else if (window.location.hash === '#film-locations-title') {
       select(locationsTab);
       const frame = requestAnimationFrame(() => switcher.scrollIntoView({ block: 'start' }));
       this.watch(() => cancelAnimationFrame(frame));

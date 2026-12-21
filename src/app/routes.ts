@@ -1,6 +1,7 @@
 import { SettingsPage } from '../pages/settings/SettingsPage.js';
 import { PublicProfilePage } from '../pages/public-profile/PublicProfilePage.js';
 import { HomePage } from '../pages/home/HomePage.js';
+import { DiscussionsPage } from '../pages/discussions/DiscussionsPage.js';
 import { SearchPage } from '../pages/search/SearchPage.js';
 import { ReleasesPage } from '../pages/releases/ReleasesPage.js';
 import { GenresPage } from '../pages/genres/GenresPage.js';
@@ -20,6 +21,7 @@ const GUEST_ONLY = { layout: 'auth', access: 'guest' };
 
 export const routes = [
   { path: '/', page: HomePage },
+  { path: '/discussions', page: DiscussionsPage },
   { path: '/search', mobileBack: '/', page: SearchPage },
   { path: '/releases', page: ReleasesPage },
   { path: '/map', page: LocationsMapPage },
