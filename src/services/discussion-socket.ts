@@ -85,7 +85,7 @@ export class DiscussionSocket {
         this.#pending.delete(requestId);
         const expected = command.type === 'message' ? 200 : command.type === 'reply' ? 201 : 204;
         if (status === expected || (command.type === 'message' && status === 404)) resolve(result);
-        else reject(new DiscussionError(errors[status] ?? 'Изменение не подтверждено. Обновите обсуждение.'));
+        else reject(new DiscussionError(errors[status] ?? 'Изменение не подтверждено. Перезагрузите страницу.'));
       });
       this.#ws.send(JSON.stringify({ ...command, requestId }));
     });

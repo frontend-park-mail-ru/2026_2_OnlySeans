@@ -29,7 +29,6 @@
   {{/inline}}
   <header class="discussions__header">
     <div data-slot="heading"></div>
-    {{#unless creating}}<button class="button button--compact button--secondary" data-refresh>Обновить</button>{{/unless}}
     {{#if (or creating chat)}}
       <button class="button button--compact button--secondary" data-back>{{icon "arrow-left"}} К темам</button>
     {{else}}

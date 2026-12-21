@@ -62,7 +62,6 @@
   margin-bottom: 12px;
 }
 
-.discussions__header > button { justify-self: start; }
 .discussions__header > [data-back] { justify-self: end; }
 .discussions__header .discussions__bar { gap: 8px 12px; }
 .discussions__header strong { margin-right: auto; font-size: var(--text-meta); }
