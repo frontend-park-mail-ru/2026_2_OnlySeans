@@ -1,7 +1,14 @@
 import { API_URL } from '../config.js';
-import { DiscussionError } from './discussions.js';
+import { DiscussionError, type WireMessage } from './discussions.js';
+
+interface Result {
+  status: number;
+  messageId?: string;
+  message?: WireMessage;
+}
 
 type Command =
+  | { type: 'message'; threadId: string; messageId: string }
   | { type: 'reply'; threadId: string; text: string; quoteId?: string; images: string[] }
   | { type: 'edit'; messageId: string; text: string }
   | { type: 'delete'; messageId: string }
@@ -19,12 +26,13 @@ export class DiscussionSocket {
   #ws: WebSocket;
   #retry: number;
   #heartbeat: number;
+  #opened = false;
   #delay = 1000;
   #seq = 0;
-  #pending = new Map<string, (status: number) => void>();
-  #changed: (messageId?: string, threadId?: string) => void;
+  #pending = new Map<string, (result: Result) => void>();
+  #changed: (messageId?: string, threadId?: string, type?: string) => void;
 
-  constructor(changed: (messageId?: string, threadId?: string) => void) {
+  constructor(changed: (messageId?: string, threadId?: string, type?: string) => void) {
     this.#changed = changed;
     this.#connect();
   }
@@ -45,11 +53,13 @@ export class DiscussionSocket {
       ws.onmessage = event => {
         const data = JSON.parse(event.data);
         if (data.type === 'pong') waiting = false;
-        else if (data.type === 'result') this.#pending.get(data.requestId)?.(data.status);
-        else if (data.type === 'reply') this.#changed(undefined, data.threadId);
-        else if (['edit', 'delete', 'reaction'].includes(data.type)) this.#changed(data.messageId);
+        else if (data.type === 'result') this.#pending.get(data.requestId)?.(data);
+        else if (['reply', 'edit', 'delete', 'reaction'].includes(data.type)) {
+          this.#changed(data.messageId, data.threadId, data.type);
+        }
       };
-      this.#changed();
+      if (this.#opened) this.#changed();
+      this.#opened = true;
     };
     ws.onclose = () => {
       this.#reset();
@@ -63,15 +73,17 @@ export class DiscussionSocket {
       throw new DiscussionError('Нет связи с обсуждением. Повторите действие после подключения.');
     }
     const requestId = String(++this.#seq);
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<Result>((resolve, reject) => {
       const timer = window.setTimeout(() => {
-        this.#pending.get(requestId)?.(0);
+        this.#pending.get(requestId)?.({ status: 0 });
         this.#ws.close();
       }, command.type === 'reply' ? 60000 : 12000);
-      this.#pending.set(requestId, status => {
+      this.#pending.set(requestId, result => {
+        const { status } = result;
         clearTimeout(timer);
         this.#pending.delete(requestId);
-        if (status === (command.type === 'reply' ? 201 : 204)) resolve();
+        const expected = command.type === 'message' ? 200 : command.type === 'reply' ? 201 : 204;
+        if (status === expected || (command.type === 'message' && status === 404)) resolve(result);
         else reject(new DiscussionError(errors[status] ?? 'Изменение не подтверждено. Обновите обсуждение.'));
       });
       this.#ws.send(JSON.stringify({ ...command, requestId }));
@@ -80,7 +92,7 @@ export class DiscussionSocket {
 
   #reset() {
     clearInterval(this.#heartbeat);
-    for (const finish of this.#pending.values()) finish(0);
+    for (const finish of this.#pending.values()) finish({ status: 0 });
   }
 
   close() {

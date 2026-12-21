@@ -6,6 +6,18 @@
       <a class="button button--compact" href="{{loginHref}}" data-link>Войти для создания темы</a>
     {{/if}}
   {{/inline}}
+  {{#*inline "emojis"}}
+    <div class="discussions__emoji">
+      <button type="button" class="discussions__attach" data-smile aria-label="Смайлики" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M9 10v.5m6-.5v.5M8 14a5 5 0 0 0 8 0"/>
+        </svg>
+      </button>
+      <div class="discussions__emojis" role="group" aria-label="Выберите смайлик" hidden>
+        {{#each emojis}}<button type="button" data-emoji="{{this}}">{{this}}</button>{{/each}}
+      </div>
+    </div>
+  {{/inline}}
   {{#*inline "attachments"}}
     <div class="discussions__media" data-preview></div>
     <input type="file" accept="{{photoTypes}}" multiple hidden data-files />
@@ -51,7 +63,7 @@
       <label>Первое сообщение
         <textarea name="message" rows="3" maxlength="2000"></textarea>
       </label>
-      {{> attachments}}
+      <div class="discussions__tools">{{> attachments}}{{> emojis}}</div>
       <button class="button button--compact button--primary">Создать чат</button>
     </form>
   {{else if chat}}
@@ -64,73 +76,21 @@
         <button class="button button--compact button--secondary" {{#unless member}}disabled{{/unless}} data-like="{{chat.id}}" aria-label="Нравится, рейтинг {{chat.rating}}" aria-pressed="{{chat.liked}}">{{icon "heart"}} {{chat.rating}}</button>
       </div>
       <div class="discussions__log" role="log" aria-label="Сообщения" tabindex="0">
-        {{#each chat.messages}}
-          {{#if dayLabel}}<span class="discussions__day">{{dayLabel}}</span>{{/if}}
-          <div class="discussions__row" data-row="{{index}}">
-            <article class="discussions__message" data-index="{{index}}" tabindex="0" aria-haspopup="dialog" data-own="{{own}}">
-              <span class="discussions__avatar" aria-hidden="true">
-                {{initials author}}
-                {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
-              </span>
-              {{#if @root.member}}
-                <button type="button" class="discussions__author" data-quote="{{index}}"
-                  title="Цитировать сообщение" aria-label="Цитировать сообщение от {{author}}">{{author}}</button>
-              {{else}}
-                <span class="discussions__author">{{author}}</span>
-              {{/if}}
-              <div class="discussions__bubble">
-                {{#if quote}}
-                  <blockquote><strong>{{quote.author}}</strong><span>{{#if quote.text}}{{quote.text}}{{else}}Вложение{{/if}}</span></blockquote>
-                {{/if}}
-                {{#if mediaId}}<div class="discussions__media" data-media="{{mediaId}}"></div>{{/if}}
-                {{#if text}}<p>{{text}}</p>{{/if}}
-                <div class="discussions__meta">
-                  {{#if selected.length}}
-                    <div class="discussions__reactions">
-                      {{#each selected}}
-                        <button data-reaction="{{emoji}}" aria-pressed="{{active}}" aria-label="{{emoji}} · {{count}}"
-                          {{#unless @root.member}}disabled{{/unless}}>
-                          <span>{{emoji}}</span>
-                          {{#each people}}
-                            <span class="discussions__reactor" title="{{name}}">
-                              {{initials name}}
-                              {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
-                            </span>
-                          {{/each}}
-                          {{#if more}}<span>+{{more}}</span>{{/if}}
-                        </button>
-                      {{/each}}
-                    </div>
-                  {{/if}}
-                  {{#if edited}}<small>изменено</small>{{/if}}
-                  <time>{{time}}</time>
-                </div>
-              </div>
-              {{#if @root.member}}
-                <div class="discussions__picker" role="group" aria-label="Реакции">
-                  {{#each reactions}}
-                    <button data-reaction="{{emoji}}" aria-pressed="{{active}}">{{emoji}}</button>
-                  {{/each}}
-                </div>
-              {{/if}}
-            </article>
-          </div>
-        {{/each}}
       </div>
       {{#if member}}
         <form class="discussions__reply" data-reply>
-          {{#if quote}}
+          <div data-citation hidden>
             <svg class="discussions__reply-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 4 2 11l8 7v-4c6 0 9 2 12 6-1-8-5-11-12-12Z"/>
             </svg>
             <blockquote aria-live="polite">
-              <strong>В ответ {{quote.author}}</strong>
-              <span>{{#if quote.text}}{{quote.text}}{{else}}Вложение{{/if}}</span>
+              <strong></strong><span></span>
             </blockquote>
             <button type="button" data-quote="" aria-label="Убрать цитату">{{icon "close"}}</button>
-          {{/if}}
+          </div>
           {{> attachments}}
           <textarea name="message" rows="1" aria-label="Сообщение" placeholder="Сообщение" maxlength="2000"></textarea>
+          {{> emojis}}
           <button class="button button--compact button--primary" aria-label="Отправить">{{icon "arrow-right"}}</button>
         </form>
       {{else}}
@@ -174,6 +134,15 @@
         {{> createDiscussion}}
       </div>
     {{/each}}
+  {{/if}}
+  {{#if (or chat creating)}}
+    <dialog class="discussions__viewer" data-viewer aria-label="Просмотр фотографий">
+      <button type="button" data-close-photo aria-label="Закрыть фото" autofocus>{{icon "close"}}</button>
+      <button type="button" data-prev-photo aria-label="Предыдущее фото">{{icon "arrow-left"}}</button>
+      <img alt="" />
+      <button type="button" data-next-photo aria-label="Следующее фото">{{icon "arrow-right"}}</button>
+      <span data-photo-count aria-live="polite"></span>
+    </dialog>
   {{/if}}
   <div role="alert">{{error}}</div>
 </section>

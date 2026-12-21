@@ -1,3 +1,4 @@
+import { discussionDraft, discussionView, rememberDiscussion } from '../../services/film-discussion-state.js';
 import { DiscussionSocket } from '../../services/discussion-socket.js';
 import '../../components/button/button.css';
 import './discussions.css';
@@ -5,23 +6,28 @@ import { ConfirmDialog } from '../../components/confirm-dialog/ConfirmDialog.js'
 import { SectionHeading } from '../../components/section-heading/SectionHeading.js';
 import { loadMessageMedia, renderMedia } from './media.js';
 import { errorMessage } from '../../api/errors.js';
+import rowsSource from './Messages.hbs';
 import source from './Discussions.hbs';
 import { loadAssets } from '../../core/assets.js';
 import { Component } from '../../core/component.js';
 import { store } from '../../core/store.js';
-import { isPhoto, photoTypes } from '../../services/discussion-media.js';
+import { pastedImages, photoError, photoTypes } from '../../services/discussion-media.js';
 import { loginPathHere } from '../../services/auth-return.js';
 import { filmSearchPage } from '../../api/search.js';
 import {
-  createThread, DiscussionError, listThreads, encodeDiscussionImages, toggleLike, listMessages, type Thread,
+  createThread, DiscussionError, listThreads, encodeDiscussionImages, toggleLike, listMessages, normalizeMessages, type Thread,
   type DiscussionFilm, type Message, type Reactor,
 } from '../../services/discussions.js';
 
 const template = await loadAssets({ template: source });
+const renderRows = await loadAssets({ template: rowsSource });
+const emojis = '😀 😃 😂 🤣 😊 😍 🥰 😎 🤩 🥹 😅 🙃 🤔 🫡 😱 😭 😢 😡 👍 👎 👏 🙌 ❤️ 🔥 🎬 🍿 🎥 ⭐ 💯 👀'.split(' ');
 const clock = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
 const calendar = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' });
 
-function presentMessages({ messages, reactors, reactions: options }: Awaited<ReturnType<typeof listMessages>>) {
+type Chat = Awaited<ReturnType<typeof listMessages>>;
+
+function presentMessages({ messages, reactors, reactions: options }: Chat, changed?: Set<string>) {
   const user = store.get('user');
   const userId = user?.id;
   const authors = new Map(messages.map(message => [message.userId, message.author]));
@@ -35,7 +41,11 @@ function presentMessages({ messages, reactors, reactions: options }: Awaited<Ret
   const currentYear = new Date().getFullYear();
   let previousDay = '';
   const byId = new Map(messages.map(m => [m.id, m]));
-  return messages.map(message => {
+  return messages.flatMap(message => {
+    if (changed && !changed.has(message.id)) {
+      previousDay = new Date(message.created).toDateString();
+      return [];
+    }
     const date = new Date(message.created);
     const day = date.toDateString();
     const year = date.getFullYear() === currentYear ? '' : ' ' + date.getFullYear();
@@ -54,7 +64,7 @@ function presentMessages({ messages, reactors, reactions: options }: Awaited<Ret
     return {
       ...message, index: message.id, dayLabel, time: clock.format(date), own,
       avatar: own ? store.get('avatarUrl') : message.avatar || reactors[message.userId]?.avatar,
-      quote: byId.get(message.quoteId), reactions,
+      quote: byId.get(message.quoteId) ?? message.quote, reactions,
       selected: reactions.filter(reaction => reaction.count > 0),
     };
   });
@@ -64,15 +74,23 @@ export class Discussions extends Component {
   static template = template;
 
   #newest = false;
-  #creating = false;
-  #activeId: string = this.props.threadId || '';
+  #filmId: number = this.props.film?.id;
+  #initial = discussionView(this.#filmId);
+  #creating = Boolean(this.#initial.creating && store.get('user'));
+  #activeId: string = this.props.threadId || this.#initial.thread || '';
   #scrollOnLoad = Boolean(this.#activeId);
-  #selected: DiscussionFilm;
+  #selected: DiscussionFilm = this.props.film;
   #saving = false;
   #files: File[] = [];
-  #quoteId?: string;
+  #picker?: HTMLInputElement;
+  #refreshAfterPhoto = false;
+  #quoteId = discussionDraft(this.#filmId, this.#activeId)?.read()?.quoteId;
   #threads: Thread[] = [];
-  #chat: Awaited<ReturnType<typeof listMessages>>;
+  #chat: Chat;
+  #media = new Map<HTMLElement, () => void>();
+  #refreshPreview?: () => void;
+  #events = Promise.resolve();
+  #ready = Promise.resolve();
   #loading = true;
   #started = false;
   #version = 0;
@@ -80,12 +98,137 @@ export class Discussions extends Component {
 
   #connect() {
     this.#socket?.close();
-    this.#socket = new DiscussionSocket((messageId, threadId) => {
+    this.#socket = new DiscussionSocket((messageId, threadId, type) => {
       if (!this.element || this.#creating) return;
-      if (threadId && this.#activeId && threadId !== this.#activeId) return;
-      if (messageId && this.#activeId && this.#chat && !this.#chat.messages.some(m => m.id === messageId)) return;
-      void this.#load();
+      if (!this.#activeId || !messageId) {
+        this.#ready = this.#load();
+        return;
+      }
+      if (threadId && threadId !== this.#activeId) return;
+      void this.#sync(messageId, type);
     });
+  }
+
+  #sync(id: string, type: string) {
+    const version = this.#version;
+    const ready = this.#ready;
+    this.#events = this.#events.then(async () => {
+      await ready;
+      if (!this.element || version !== this.#version || !this.#chat) return;
+      const { messages, reactors } = this.#chat;
+      const index = messages.findIndex(m => m.id === id);
+      const quotes = messages.filter(m => m.quoteId === id);
+      if (type !== 'reply' && index < 0 && !quotes.length) return;
+      const result = type === 'delete' ? undefined :
+        await this.#socket.send({ type: 'message', threadId: this.#activeId, messageId: id });
+      if (!this.element || version !== this.#version) return;
+      const data = normalizeMessages(result?.message ? [result.message] : []);
+      const message = data.messages[0];
+      const changed = new Set([id]);
+      Object.assign(reactors, data.reactors);
+      if (type !== 'reaction') {
+        for (const quote of quotes) {
+          quote.quote = message && { author: message.author, text: message.text };
+          changed.add(quote.id);
+        }
+      }
+      const current = messages.findIndex(m => m.id === id);
+      if (!message) {
+        if (current >= 0) {
+          messages.splice(current, 1);
+          if (messages[current]) changed.add(messages[current].id);
+        }
+        if (this.#quoteId === id) this.#quoteId = undefined;
+      } else if (current >= 0) messages[current] = message;
+      else if (type === 'reply') {
+        const next = messages.findIndex(m => BigInt(m.id) > BigInt(id));
+        if (next < 0) messages.push(message);
+        else {
+          changed.add(messages[next].id);
+          messages.splice(next, 0, message);
+        }
+      }
+      this.#patch(changed);
+      this.#showQuote();
+    }).catch(() => {
+      if (this.element && version === this.#version) this.#error('Не удалось получить сообщение. Нажмите «Обновить».');
+    });
+    return this.#events;
+  }
+
+  #patch(changed?: Set<string>, prepend = false) {
+    const log = this.find('[role="log"]');
+    if (!log) return;
+    const top = log.scrollTop;
+    const height = log.scrollHeight;
+    const bottom = height - top - log.clientHeight < 16;
+    const messages = presentMessages(this.#chat, changed);
+    const fragment = document.createElement('template');
+    fragment.innerHTML = renderRows({ messages, member: Boolean(store.get('user')) });
+    const old = new Map(this.findAll('[data-row]').map(row => [row.dataset.row, row]));
+    const days = new Map(this.findAll('[data-day]').map(day => [day.dataset.day, day]));
+    const rows = new Map(Array.from(fragment.content.querySelectorAll<HTMLElement>('[data-row]'), row => [row.dataset.row, row]));
+    const labels = new Map(Array.from(fragment.content.querySelectorAll<HTMLElement>('[data-day]'), day => [day.dataset.day, day]));
+    for (const id of changed ?? []) {
+      const row = old.get(id);
+      const media = row?.querySelector<HTMLElement>('[data-media]');
+      const slot = rows.get(id)?.querySelector('[data-media]');
+      if (media && slot) slot.replaceWith(media);
+      else if (media) {
+        this.#media.get(media)?.();
+        this.#media.delete(media);
+      }
+      row?.remove();
+      days.get(id)?.remove();
+    }
+    let anchor: HTMLElement = null;
+    for (let i = this.#chat.messages.length - 1; i >= 0; i--) {
+      const id = this.#chat.messages[i].id;
+      const row = rows.get(id);
+      if (row) {
+        log.insertBefore(row, anchor);
+        const label = labels.get(id);
+        if (label) log.insertBefore(label, row);
+        anchor = label ?? row;
+        const media = row.querySelector<HTMLElement>('[data-media]');
+        if (media && !this.#media.has(media)) this.#media.set(media, loadMessageMedia(media));
+      } else anchor = days.get(id) ?? old.get(id);
+    }
+    if (prepend) log.scrollTop = top + log.scrollHeight - height;
+    else if (bottom) log.scrollTop = log.scrollHeight;
+  }
+
+  #setupHistory(log: HTMLElement) {
+    this.#patch();
+    this.#showQuote();
+    this.watch(() => {
+      for (const clear of this.#media.values()) clear();
+      this.#media.clear();
+    });
+    let busy = false;
+    const chat = this.#chat;
+    this.on('scroll', async () => {
+      if (busy || !chat.more || log.scrollTop > 80 || this.#scrollOnLoad) return;
+      busy = true;
+      try {
+        const first = chat.messages[0]?.id;
+        const page = await listMessages(this.#activeId, first);
+        if (!log.isConnected || chat !== this.#chat) return;
+        chat.more = page.more;
+        const older = page.messages.filter(m => BigInt(m.id) < BigInt(first));
+        if (!older.length) {
+          chat.more = false;
+          return;
+        }
+        Object.assign(chat.reactors, page.reactors);
+        chat.messages.unshift(...older);
+        this.#patch(new Set([first, ...older.map(m => m.id)]), true);
+      } catch {
+        if (log.isConnected) this.#error('Не удалось загрузить историю. Прокрутите вверх ещё раз.');
+      } finally {
+        busy = false;
+      }
+    }, log);
   }
 
   destroy() {
@@ -93,16 +236,20 @@ export class Discussions extends Component {
     super.destroy();
   }
 
-  async #load() {
+  async #load(reuseThreads = false) {
     const version = ++this.#version;
     const id = this.#activeId;
     try {
-      const threads = await listThreads(this.props.film?.id);
+      const threads = reuseThreads ? this.#threads : await listThreads(this.props.film?.id);
       const chat = threads.some(t => t.id === id) ? await listMessages(id) : undefined;
       if (!this.element || version !== this.#version) return;
       this.#threads = threads;
       this.#chat = chat;
-      if (!chat) this.#activeId = '';
+      if (!chat && id) {
+        this.#initial = {};
+        this.#activeId = '';
+        rememberDiscussion(this.#filmId, { thread: '', scroll: undefined });
+      }
       if (!chat?.messages.some(m => m.id === this.#quoteId)) this.#quoteId = undefined;
       this.#loading = false;
       this.#refresh();
@@ -117,7 +264,7 @@ export class Discussions extends Component {
   context() {
     const film: DiscussionFilm = this.props.film;
     const base = {
-      film, photoTypes: photoTypes.join(','), newest: this.#newest, creating: this.#creating,
+      film, emojis, photoTypes: photoTypes.join(','), newest: this.#newest, creating: this.#creating,
       member: Boolean(store.get('user')), loginHref: loginPathHere(),
     };
     if (this.#creating) return base;
@@ -127,8 +274,7 @@ export class Discussions extends Component {
       : b.rating - a.rating || b.count - a.count || b.last.created - a.last.created);
     const active = threads.find(thread => thread.id === this.#activeId);
     if (!active || !this.#chat) return { ...base, threads };
-    const messages = presentMessages(this.#chat);
-    return { ...base, chat: { ...active, messages }, quote: messages.find(m => m.id === this.#quoteId) };
+    return { ...base, chat: active };
   }
 
   onRender() {
@@ -139,35 +285,45 @@ export class Discussions extends Component {
     if (!this.#started) {
       this.#started = true;
       this.#connect();
-      void this.#load();
+      if (!this.#creating) this.#ready = this.#load();
     }
     const reload = () => {
-      if (!this.#creating && !this.#saving && !this.#loading && !this.find('dialog[open]')) void this.#load();
+      if (!this.#creating && !this.#saving && !this.#loading && !this.find('dialog[open]')) this.#ready = this.#load();
     };
     this.delegate('click', '[data-refresh]', reload);
-    this.on('focus', reload, window);
+    this.on('focus', () => { if (!this.#activeId && !this.#picker) reload(); }, window);
     const user = store.get('user');
     this.watch(store.watch('user', next => {
       if (next?.id === user?.id) return;
       this.#connect();
       this.#creating = false;
+      this.#picker = undefined;
       this.#files = [];
       this.#quoteId = undefined;
       this.#loading = true;
       this.update();
-      void this.#load();
+      this.#ready = this.#load();
     }));
-    for (const container of this.findAll('[data-media]')) this.watch(loadMessageMedia(container));
+    if (this.find('[data-smile]')) this.#setupEmojis();
+    const viewer = this.find<HTMLDialogElement>('[data-viewer]');
+    if (viewer) this.#setupViewer(viewer);
     if (this.find('[data-files]')) this.#setupFiles();
     const log = this.find('[role="log"]');
-    if (log) this.#setupActions();
+    if (this.#filmId && user) this.#setupDraft(log);
+    if (log) {
+      this.#setupHistory(log);
+      this.#setupActions();
+    }
     if (user && log) {
       this.watch(store.watch('avatarUrl', () => this.#refresh()));
       this.#setupGestures();
     }
     if (log && this.#scrollOnLoad) {
-      this.#scrollOnLoad = false;
-      const frame = requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+      const frame = requestAnimationFrame(() => {
+        log.scrollTop = this.#initial.scroll ?? log.scrollHeight;
+        this.#initial = {};
+        this.#scrollOnLoad = false;
+      });
       this.watch(() => cancelAnimationFrame(frame));
     }
     this.delegate('change', 'select', (_, select) => {
@@ -177,6 +333,7 @@ export class Discussions extends Component {
     });
     this.delegate('click', '[data-create]', () => {
       this.#creating = true;
+      rememberDiscussion(this.#filmId, { creating: true, thread: '', scroll: undefined });
       this.#selected = this.props.film;
       this.update();
       this.find('input:not([type=file])').focus();
@@ -185,12 +342,15 @@ export class Discussions extends Component {
       if (this.props.threadId) return this.props.navigate('/discussions', { replace: true });
       this.#creating = false;
       this.#activeId = '';
+      rememberDiscussion(this.#filmId, { creating: false, thread: '', scroll: undefined });
       this.#version++;
       this.#loading = false;
+      this.#picker = undefined;
       this.#files = [];
       this.#quoteId = undefined;
       this.update();
       this.find('[data-create], [data-open], select')?.focus();
+      this.#ready = this.#load();
     });
     this.delegate('click', '[data-open]', (_, button) => this.#open(button.dataset.open));
     this.delegate('click', '[data-like]', (_, button) => {
@@ -219,7 +379,7 @@ export class Discussions extends Component {
           throw new DiscussionError(`Лимит реакций на сообщение — ${limit}. Сначала снимите одну из них.`);
         }
         await this.#socket.send({ type: 'reaction', messageId: index, emoji: button.dataset.reaction });
-        if (this.element && this.#activeId === id) await this.#load();
+        if (this.element && this.#activeId === id) await this.#sync(index, 'reaction');
       });
     });
     this.delegate('submit', '[data-new], [data-reply]', (event, form) => {
@@ -235,8 +395,88 @@ export class Discussions extends Component {
     if (this.#creating && !this.props.film) this.#setupSearch();
   }
 
+  #setupDraft(log: HTMLElement) {
+    const input = this.find<HTMLTextAreaElement>('[data-reply] textarea, [data-new] textarea');
+    if (!input) return;
+    const topic = this.find<HTMLInputElement>('[data-new] [name="topic"]');
+    const storage = discussionDraft(this.#filmId, this.#activeId);
+    const saved = storage.read();
+    if (saved) {
+      input.value = saved.text;
+      if (topic) topic.value = saved.topic ?? '';
+      const field = saved.field === 'topic' && topic ? topic : input;
+      field.setSelectionRange(saved.start ?? field.value.length, saved.end ?? field.value.length);
+      if (saved.field && (this.#scrollOnLoad || this.#creating)) {
+        const frame = requestAnimationFrame(() => {
+          if (document.activeElement === document.body) field.focus({ preventScroll: true });
+        });
+        this.watch(() => cancelAnimationFrame(frame));
+      }
+    }
+    const save = () => {
+      const field = topic && document.activeElement === topic ? topic : input;
+      storage.save({
+        text: input.value, topic: topic?.value, quoteId: this.#quoteId,
+        field: document.activeElement === field ? field.name : undefined,
+        start: field.selectionStart, end: field.selectionEnd,
+      });
+    };
+    this.on('input', save, input);
+    if (topic) this.on('input', save, topic);
+    const leave = () => {
+      if (this.element.closest('[hidden]')) return;
+      save();
+      if (log) rememberDiscussion(this.#filmId, { scroll: log.scrollTop });
+    };
+    window.addEventListener('pagehide', leave);
+    this.watch(() => window.removeEventListener('pagehide', leave));
+  }
+
+  #setupViewer(viewer: HTMLDialogElement) {
+    const image = viewer.querySelector('img');
+    const previous = viewer.querySelector<HTMLButtonElement>('[data-prev-photo]');
+    const next = viewer.querySelector<HTMLButtonElement>('[data-next-photo]');
+    const count = viewer.querySelector('[data-photo-count]');
+    let photos: HTMLImageElement[] = [];
+    let index = 0;
+    const show = (position: number) => {
+      index = (position + photos.length) % photos.length;
+      image.src = photos[index].src;
+      image.alt = photos[index].alt;
+      previous.hidden = next.hidden = photos.length < 2;
+      count.textContent = photos.length > 1 ? (index + 1) + ' / ' + photos.length : '';
+    };
+    this.delegate('click', '[data-photo]', (_, button) => {
+      const group = button.closest('.discussions__media');
+      photos = Array.from(group.querySelectorAll<HTMLImageElement>('[data-photo] img'));
+      const position = photos.indexOf(button.querySelector('img'));
+      if (position < 0) return;
+      show(position);
+      viewer.showModal();
+    });
+    this.on('click', event => {
+      if (event.target === viewer) viewer.close();
+    }, viewer);
+    this.on('click', () => viewer.close(), viewer.querySelector('[data-close-photo]'));
+    this.on('click', () => show(index - 1), previous);
+    this.on('click', () => show(index + 1), next);
+    this.on('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    }, viewer);
+    this.on('close', () => {
+      image.removeAttribute('src');
+      photos = [];
+      if (this.#refreshAfterPhoto) this.#refresh();
+    }, viewer);
+  }
+
   #setupFiles() {
-    const input = this.find<HTMLInputElement>('[data-files]');
+    // Window focus or a socket event can redraw the chat before the picker fires change.
+    const slot = this.find<HTMLInputElement>('[data-files]');
+    const input = this.#picker ?? slot;
+    if (input !== slot) slot.replaceWith(input);
     const preview = this.find('[data-preview]');
     let clear = renderMedia(preview, this.#files, true);
     this.watch(() => clear());
@@ -245,14 +485,30 @@ export class Discussions extends Component {
       clear = renderMedia(preview, this.#files, true);
       this.#error('');
     };
-    this.delegate('click', '[data-attach]', () => input.click());
-    this.on('change', () => {
-      const files = Array.from(input.files);
-      input.value = '';
-      if (!files.every(isPhoto)) return this.#error('Можно прикреплять только фотографии.');
-      this.#files = [...this.#files, ...files];
+    this.#refreshPreview = refresh;
+    const attach = (files: File[]) => {
+      const next = [...this.#files, ...files];
+      const error = photoError(next);
+      if (error) return this.#error(error);
+      this.#files = next;
       refresh();
+    };
+    this.delegate('click', '[data-attach]', () => {
+      this.#picker = input;
+      input.click();
+    });
+    this.on('cancel', () => { this.#picker = undefined; }, input);
+    this.on('change', () => {
+      this.#picker = undefined;
+      attach(Array.from(input.files));
+      input.value = '';
     }, input);
+    this.on('paste', event => {
+      const images = pastedImages(event.clipboardData);
+      if (!images.length) return;
+      event.preventDefault();
+      attach(images);
+    }, this.find('[data-reply] textarea, [data-new] textarea'));
     this.delegate('click', '[data-remove-file]', (_, button) => {
       this.#files = this.#files.filter((_, index) => index !== Number(button.dataset.removeFile));
       refresh();
@@ -261,14 +517,54 @@ export class Discussions extends Component {
 
   #quote(index?: string) {
     this.#quoteId = index;
-    this.#refresh();
+    const storage = discussionDraft(this.#filmId, this.#activeId);
+    storage?.save({ text: '', ...storage.read(), quoteId: index });
+    this.#showQuote();
     this.find('textarea').focus();
+  }
+
+  #showQuote() {
+    const element = this.find('[data-citation]');
+    if (!element) return;
+    const quote = this.#chat.messages.find(m => m.id === this.#quoteId);
+    element.hidden = !quote;
+    element.querySelector('strong').textContent = quote ? 'В ответ ' + quote.author : '';
+    element.querySelector('span').textContent = quote ? quote.text || 'Вложение' : '';
+  }
+
+  #setupEmojis() {
+    const toggle = this.find('[data-smile]');
+    const panel = this.find('.discussions__emojis');
+    const input = this.find<HTMLTextAreaElement>('[data-reply] textarea, [data-new] textarea');
+    const show = (visible: boolean) => {
+      panel.hidden = !visible;
+      toggle.setAttribute('aria-expanded', String(visible));
+    };
+    this.on('click', () => show(panel.hidden), toggle);
+    this.on('click', event => {
+      if (event.target instanceof Element && !toggle.parentElement.contains(event.target)) show(false);
+    }, document);
+    this.on('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        show(false);
+        toggle.focus();
+      }
+    }, document);
+    this.delegate('click', '[data-emoji]', (_, button) => {
+      const emoji = button.dataset.emoji;
+      if (input.value.length + emoji.length - (input.selectionEnd - input.selectionStart) > input.maxLength) {
+        return this.#error('Достигнут лимит символов.');
+      }
+      input.setRangeText(emoji, input.selectionStart, input.selectionEnd, 'end');
+      input.focus({ preventScroll: true });
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      show(false);
+    });
   }
 
   #setupActions() {
     const menu = this.find<HTMLDialogElement>('[data-actions]');
     const editor = this.find<HTMLDialogElement>('[data-editor]');
-    this.on('close', () => { if (!this.#saving) void this.#load(); }, editor);
     const input = editor.querySelector('textarea');
     const error = editor.querySelector<HTMLElement>('[data-edit-error]');
     let selected: Message;
@@ -368,7 +664,7 @@ export class Discussions extends Component {
             });
             if (!confirmed || !this.element || String(store.get('user')?.id) !== selected.userId) return;
             await this.#socket.send({ type: 'delete', messageId: id });
-            await this.#load();
+            await this.#sync(id, 'delete');
           });
           break;
       }
@@ -385,7 +681,7 @@ export class Discussions extends Component {
       void this.#save(async () => {
         await this.#socket.send({ type: 'edit', messageId: selected.id, text });
         editor.close();
-        await this.#load();
+        await this.#sync(selected.id, 'edit');
       });
     });
   }
@@ -398,18 +694,18 @@ export class Discussions extends Component {
     });
 
     let hoverTimer: number;
-    for (const message of this.findAll('[data-index]')) {
-      this.on('pointerenter', event => {
-        if (event.pointerType !== 'mouse') return;
-        clearTimeout(hoverTimer);
-        hoverTimer = window.setTimeout(() => message.setAttribute('data-picker', ''), 1000);
-      }, message);
-      this.on('pointerleave', event => {
-        if (event.pointerType !== 'mouse') return;
-        clearTimeout(hoverTimer);
-        message.removeAttribute('data-picker');
-      }, message);
-    }
+    this.delegate('pointerover', '[data-index]', (event, message) => {
+      const pointer = event as PointerEvent;
+      if (pointer.pointerType !== 'mouse' || message.contains(pointer.relatedTarget as Node)) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => message.setAttribute('data-picker', ''), 1000);
+    });
+    this.delegate('pointerout', '[data-index]', (event, message) => {
+      const pointer = event as PointerEvent;
+      if (pointer.pointerType !== 'mouse' || message.contains(pointer.relatedTarget as Node)) return;
+      clearTimeout(hoverTimer);
+      message.removeAttribute('data-picker');
+    });
     this.watch(() => clearTimeout(hoverTimer));
 
     let previousTap: { time: number; x: number; y: number; row: HTMLElement };
@@ -471,8 +767,11 @@ export class Discussions extends Component {
     if (this.find('[data-preview] [data-invalid]')) return this.#error('Уберите фотографии, которые не удалось открыть.');
 
     void this.#save(async () => {
+      const draft = discussionDraft(this.#filmId, this.#activeId);
+      const submitted = draft?.read();
       if (this.#creating) {
         const id = await createThread(this.#selected, topic, message, this.#files);
+        draft?.clearSubmitted(submitted);
         if (form.isConnected) this.#open(id);
         return;
       }
@@ -480,10 +779,20 @@ export class Discussions extends Component {
       const id = this.#activeId;
       const socket = this.#socket;
       const quoteId = this.#quoteId;
-      const images = await encodeDiscussionImages(this.#files);
+      const files = this.#files;
+      const images = await encodeDiscussionImages(files);
       if (!this.element || this.#activeId !== id || this.#socket !== socket) return;
-      await socket.send({ type: 'reply', threadId: id, text: message, quoteId, images });
-      if (this.#activeId === id) this.#open(id);
+      const result = await socket.send({ type: 'reply', threadId: id, text: message, quoteId, images });
+      draft?.clearSubmitted(submitted);
+      if (!this.element || this.#activeId !== id || this.#socket !== socket) return;
+      const input = this.find<HTMLTextAreaElement>('[data-reply] textarea');
+      if (input.value === data.get('message')) input.value = '';
+      if (this.#quoteId === quoteId) this.#quoteId = undefined;
+      this.#files = this.#files.filter(file => !files.includes(file));
+      this.#refreshPreview();
+      this.#showQuote();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await this.#sync(result.messageId, 'reply');
     });
   }
 
@@ -509,26 +818,31 @@ export class Discussions extends Component {
     if (!this.element) return;
     this.#creating = false;
     this.#activeId = id;
+    rememberDiscussion(this.#filmId, { creating: false, thread: id, scroll: undefined });
+    this.#picker = undefined;
     this.#files = [];
-    this.#quoteId = undefined;
+    this.#quoteId = discussionDraft(this.#filmId, id)?.read()?.quoteId;
     this.#loading = true;
     this.#scrollOnLoad = true;
     this.update();
-    void this.#load().then(() => {
+    this.#ready = this.#load(this.#threads.some(thread => thread.id === id)).then(() => {
       if (this.element && this.#activeId === id) this.find('[data-reply] textarea')?.focus();
     });
   }
 
   #refresh() {
+    this.#refreshAfterPhoto = Boolean(this.find('[data-viewer][open]'));
+    if (this.#refreshAfterPhoto) return;
     if (this.#creating || this.find('[data-editor][open]')) return;
     const draft = this.find<HTMLTextAreaElement>('[data-reply] textarea');
     const focused = draft && draft === document.activeElement;
     const log = this.find('[role="log"]');
-    const atBottom = log && log.scrollHeight - log.clientHeight - log.scrollTop < 10;
+    const top = log?.scrollTop;
+    const atBottom = log && log.scrollHeight - log.clientHeight - top < 10;
     this.update();
     const next = this.find<HTMLTextAreaElement>('[data-reply] textarea');
     const updated = this.find('[role="log"]');
-    if (updated && log) updated.scrollTop = atBottom ? updated.scrollHeight : log.scrollTop;
+    if (updated && log) updated.scrollTop = atBottom ? updated.scrollHeight : top;
     if (!draft || !next) return;
     next.value = draft.value;
     if (focused) {

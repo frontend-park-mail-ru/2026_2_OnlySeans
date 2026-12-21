@@ -1,3 +1,4 @@
+import { discussionView, rememberDiscussion } from '../../../services/film-discussion-state.js';
 import './film-about.css';
 import templateSource from './FilmAbout.hbs';
 import { Component } from '../../../core/component.js';
@@ -62,9 +63,10 @@ export class FilmAbout extends Component {
     const locationsTab = this.find<HTMLButtonElement>('#film-locations-tab');
     const locationsPanel = this.find<HTMLElement>('#film-locations-panel');
     let locationSection: FilmLocations | undefined;
-    const discussionsTab = this.find('#film-discussions-tab');
+    const discussionsTab = this.find<HTMLButtonElement>('#film-discussions-tab');
 
     const select = (tab: HTMLButtonElement) => {
+      rememberDiscussion(this.props.film.id, { open: tab === discussionsTab });
       for (const button of tabs) {
         const selected = button === tab;
         this.find('#' + button.getAttribute('aria-controls')).hidden = !selected;
@@ -95,7 +97,9 @@ export class FilmAbout extends Component {
       next.focus();
     }, switcher);
 
-    if (window.location.hash === '#film-locations-title') {
+    if (discussionView(this.props.film.id).open) {
+      select(discussionsTab);
+    } else if (window.location.hash === '#film-locations-title') {
       select(locationsTab);
       const frame = requestAnimationFrame(() => switcher.scrollIntoView({ block: 'start' }));
       this.watch(() => cancelAnimationFrame(frame));

@@ -1,4 +1,4 @@
-import { encodePhoto } from './discussion-media.js';
+import { encodePhoto, photoError } from './discussion-media.js';
 import { assetUrl, request } from '../api/http.js';
 import { store } from '../core/store.js';
 
@@ -32,6 +32,7 @@ export interface Message {
   mediaId?: string;
   id: string;
   quoteId?: string;
+  quote?: { author: string; text: string };
   reactions?: Record<string, string[]>;
   author: string;
   userId: string;
@@ -80,13 +81,21 @@ export async function myThreads() {
 }
 
 type Vote = { userId: string; name: string; avatar?: string; emoji: string };
-export async function listMessages(id: string) {
+export type WireMessage = Message & { votes?: Vote[] };
+const historySize = 20;
+
+export async function listMessages(id: string, before?: string) {
   const [messages, reactions] = await Promise.all([
-    pages<Message & { votes?: Vote[] }>(`/discussions/${id}/messages`),
+    request<WireMessage[]>(`/discussions/${id}/messages`, { params: { before, limit: historySize }, fresh: true }),
     reactionOptions(),
   ]);
+  return { ...normalizeMessages(messages), reactions, more: messages.length === historySize };
+}
+
+export function normalizeMessages(messages: WireMessage[]) {
   const reactors: Record<string, Reactor> = {};
   for (const message of messages) {
+    if (message.quote) message.quote.author ??= deletedAuthor;
     message.author ??= deletedAuthor;
     message.avatar = assetUrl(message.avatar);
     message.reactions = {};
@@ -95,14 +104,13 @@ export async function listMessages(id: string) {
       reactors[vote.userId] = { name: vote.name, avatar: assetUrl(vote.avatar) };
     }
   }
-  return { messages, reactors, reactions };
+  return { messages, reactors };
 }
 
 export async function encodeDiscussionImages(files: File[]) {
   const user = store.get('user')?.id;
-  if (files.length > 10 || files.reduce((sum, file) => sum + file.size, 0) > 3 * 1024 * 1024) {
-    throw new DiscussionError('Можно отправить до 10 фотографий общим размером до 3 МБ.');
-  }
+  const error = photoError(files);
+  if (error) throw new DiscussionError(error);
   const images = await Promise.all(files.map(encodePhoto));
   if (!user || store.get('user')?.id !== user) throw new DiscussionError('Войдите в аккаунт и повторите действие.');
   return images;

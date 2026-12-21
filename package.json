@@ -9,7 +9,7 @@
     "dev": "webpack serve --mode development",
     "build": "npm run typecheck && webpack --mode production --fail-on-warnings",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
-    "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && node test-profile-privacy.cjs && npm run test:feed && npm run test:offline",
+    "test": "npm run lint -- --max-warnings=0 && node test-search-filters.cjs && node test-profile-privacy.cjs && node test-film-discussion-state.cjs && node test-discussion-socket.cjs && npm run test:feed && npm run test:offline",
     "test:nginx": "node test-nginx.cjs",
     "test:profile-privacy:e2e": "node test-profile-privacy-e2e.cjs",
     "test:feed": "node test-feed-state.cjs",

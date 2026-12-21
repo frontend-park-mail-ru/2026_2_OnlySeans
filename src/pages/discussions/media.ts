@@ -23,12 +23,12 @@ export function renderMedia(container: HTMLElement, files: File[], preview = fal
       item.append(media);
     } else {
       media.alt = file.name;
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.append(media);
-      item.append(link);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.photo = '';
+      button.setAttribute('aria-label', 'Открыть фото ' + (index + 1));
+      button.append(media);
+      item.append(button);
     }
     media.src = url;
     if (preview) {
@@ -52,7 +52,7 @@ export function loadMessageMedia(container: HTMLElement) {
   let clear: () => void;
   const log = container.closest<HTMLElement>('[role="log"]');
   container.textContent = 'Загрузка…';
-  void readMedia(container.dataset.media).then(files => {
+  const load = () => readMedia(container.dataset.media).then(files => {
     if (disposed) return;
     if (!files?.length) throw new Error('Вложения отсутствуют');
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 10;
@@ -62,7 +62,15 @@ export function loadMessageMedia(container: HTMLElement) {
   }).catch(() => {
     if (!disposed) container.textContent = 'Не удалось загрузить вложения.';
   });
+  const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (!disposed) void load();
+  }, { root: log });
+  if (observer) observer.observe(container);
+  else void load();
   return () => {
+    observer?.disconnect();
     disposed = true;
     clear?.();
   };
