@@ -1,11 +1,9 @@
 import './settings.css';
-import { ProfilePrivacy } from './ProfilePrivacy.js';
-import { store } from '../../core/store.js';
 import source from './SettingsPage.hbs';
 import { Component } from '../../core/component.js';
 import { loadAssets } from '../../core/assets.js';
 import { SectionHeading } from '../../components/section-heading/SectionHeading.js';
-import { accents, appearance, backgrounds, setAppearance, watchAppearance } from '../../services/appearance.js';
+import { accents, appearance, backgrounds, modes, setAppearance, watchAppearance } from '../../services/appearance.js';
 
 const template = await loadAssets({ template: source });
 const sizes = [{ id: 'small', label: 'Мелкий' }, { id: 'normal', label: 'Обычный' }, { id: 'large', label: 'Крупный' }];
@@ -13,7 +11,7 @@ const posters = [1, 2, 3, 4].map(i => String(new URL(`../../assets/appearance/po
 
 export class SettingsPage extends Component {
   static template = template;
-  context() { return { sizes, accents, backgrounds, posters }; }
+  context() { return { modes, sizes, accents, backgrounds, posters }; }
 
   onRender() {
     document.title = 'Настройки оформления | Frame';
@@ -36,6 +34,5 @@ export class SettingsPage extends Component {
       const value = input.type === 'checkbox' ? input.checked : input.type === 'range' ? input.valueAsNumber : input.value;
       setAppearance({ [input.name]: value });
     });
-    if (store.get('user')) this.insert(this.element, new ProfilePrivacy());
   }
 }

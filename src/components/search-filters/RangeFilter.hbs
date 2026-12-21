@@ -9,7 +9,7 @@
     <input type="range" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="low" data-slider aria-label="{{label}}: нижняя граница" />
     <input type="range" min="{{min}}" max="{{max}}" step="{{step}}" data-bound="high" data-slider aria-label="{{label}}: верхняя граница" />
   </div>
-  {{#if presets}}<div class="filter-range__presets" role="group" aria-label="{{label}}: быстрый выбор">{{#each presets}}
+  <div class="filter-range__presets" role="group" aria-label="{{label}}: быстрый выбор">{{#each presets}}
     <button type="button" data-low="{{low}}" data-high="{{high}}" aria-pressed="false">{{label}}</button>
-  {{/each}}</div>{{/if}}
+  {{/each}}</div>
 </div>

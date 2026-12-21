@@ -14,12 +14,10 @@
 }
 
 .review-card__avatar {
-  position: relative;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  overflow: hidden;
   border-radius: 50%;
   color: var(--on-accent);
   background: var(--euphoria-amber);
@@ -30,16 +28,6 @@
 .review-card__who {
   display: grid;
   min-width: 0;
-}
-
-.review-card__avatar img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
 }
 
 .review-card__author {

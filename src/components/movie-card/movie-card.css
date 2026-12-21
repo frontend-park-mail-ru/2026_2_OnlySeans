@@ -25,11 +25,6 @@
 
 .movie-card__score { position: absolute; z-index: 1; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px; background: #101217ce; color: #fff; font-size: 12px; font-weight: 700; }
 .movie-card__score span { color: var(--euphoria-amber); }
-.movie-card__score--personal { min-width: 28px; justify-content: center; padding: 3px 7px; border-radius: 6px; }
-.movie-card__score--personal span { color: inherit; }
-.movie-card__score--good { background: #32754a; }
-.movie-card__score--neutral { background: #62656b; }
-.movie-card__score--bad { background: #a63d42; }
 
 .movie-card__poster {
   display: block;

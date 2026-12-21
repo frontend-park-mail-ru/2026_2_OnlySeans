@@ -21,17 +21,11 @@ export class ReviewCard extends Component {
       review: { ...review, title: shortDashes(review.title), text: shortDashes(review.text) },
       expanded: this.#expanded,
       own: this.props.own,
-      avatarUrl: this.props.avatarUrl,
       hidden: review.spoiler && !this.props.own && !this.#revealed,
     };
   }
 
   onRender() {
-    const avatar = this.find<HTMLImageElement>('[data-author-avatar]');
-    if (avatar) this.on('error', () => {
-      avatar.remove();
-      this.find('[data-author-initials]').hidden = false;
-    }, avatar);
     this.delegate('click', '[data-expand]', () => this.#toggleText());
     const frame = requestAnimationFrame(() => {
       const text = this.find('[data-review-text]');
@@ -95,7 +89,7 @@ export class ReviewCard extends Component {
         if (wasExpanded) this.element.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     } catch {
-      return;
+      // The card was removed while the animation was running.
     } finally {
       this.#animating = false;
     }

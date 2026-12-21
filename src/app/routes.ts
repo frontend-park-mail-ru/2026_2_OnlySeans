@@ -1,5 +1,4 @@
 import { SettingsPage } from '../pages/settings/SettingsPage.js';
-import { PublicProfilePage } from '../pages/public-profile/PublicProfilePage.js';
 import { HomePage } from '../pages/home/HomePage.js';
 import { SearchPage } from '../pages/search/SearchPage.js';
 import { ReleasesPage } from '../pages/releases/ReleasesPage.js';
@@ -14,7 +13,6 @@ import { FilmPage } from '../pages/film/FilmPage.js';
 import { PersonPage } from '../pages/person/PersonPage.js';
 import { ProfilePage } from '../pages/profile/ProfilePage.js';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage.js';
-import { LocationsMapPage } from '../pages/locations-map/LocationsMapPage.js';
 
 const GUEST_ONLY = { layout: 'auth', access: 'guest' };
 
@@ -22,7 +20,6 @@ export const routes = [
   { path: '/', page: HomePage },
   { path: '/search', mobileBack: '/', page: SearchPage },
   { path: '/releases', page: ReleasesPage },
-  { path: '/map', page: LocationsMapPage },
   { path: '/genres', page: GenresPage },
   { path: '/genres/:slug', mobileBack: '/genres', page: GenrePage },
   { path: '/discover', redirect: '/' },
@@ -37,7 +34,6 @@ export const routes = [
   { path: '/watched', mobileBack: '/profile', page: LibraryListPage, props: { list: 'watched' } },
   { path: '/settings', mobileBack: '/', page: SettingsPage },
   { path: '/profile', page: ProfilePage, access: 'user' },
-  { path: '/users/:id', page: PublicProfilePage, access: 'user', mobileBack: '/' },
   { path: '/login', page: AuthPage, props: { mode: 'login' }, ...GUEST_ONLY },
   { path: '/register', page: AuthPage, props: { mode: 'register' }, ...GUEST_ONLY },
 ];

@@ -3,7 +3,6 @@ import type { Profile, ProfileFilm } from '../../api/profile.js';
 import { assetUrl } from '../../api/http.js';
 import { ensureLibrary } from '../../services/library.js';
 import { filmsByIds } from '../../services/catalog.js';
-import { getProfileSection } from '../../api/profile-privacy.js';
 
 const node = <Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className?: string, text: string | number = '') => {
   const element = document.createElement(tag);
@@ -66,16 +65,12 @@ function ratingRow(film: ProfileFilm) {
 
 /** Renders account totals and resolves only the posters visible in the two profile shelves. */
 export async function renderProfileLibrary(page: HTMLElement, profile: Profile, signal: AbortSignal) {
-  const { user, favorites, ratings } = profile;
+  const { user, favorites, ratings, reviews, latest_review: latest } = profile;
   const lists = await ensureLibrary();
-  const reviewPage = await getProfileSection(user.id, 'reviews', 0, signal, 1);
-  const latestEntry = reviewPage.entries[0];
-  const latest = latestEntry?.review ? { ...latestEntry.review, film_id: latestEntry.film.id,
-    film_title: latestEntry.film.title, score: latestEntry.film.score } : undefined;
   if (signal.aborted) return;
   const date = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(user.created_at));
   page.querySelector('[data-profile-since]').textContent = 'На Frame с ' + date;
-  const totals = { watched: lists.watched.length, favorite: favorites.length, later: lists.watchlater.length, rating: ratings.length, review: reviewPage.total };
+  const totals = { watched: lists.watched.length, favorite: favorites.length, later: lists.watchlater.length, rating: ratings.length, review: reviews };
   for (const [key, count] of Object.entries(totals)) page.querySelector('[data-profile-' + key + '-total]').textContent = String(count);
   const ratingsList = page.querySelector('[data-profile-ratings-list]');
   ratingsList.replaceChildren(...ratings.map(ratingRow));
@@ -89,7 +84,7 @@ export async function renderProfileLibrary(page: HTMLElement, profile: Profile, 
     card.append(link, node('p', 'profile-page__byline', user.username + (latest.score ? ' · ★ ' + latest.score : '')),
       node('h3', '', shortDashes(latest.title)), node('p', '', shortDashes(latest.content)));
     reviewList.replaceChildren(card);
-  } else reviewList.textContent = 'Вы пока не оставили отзывов.';
+  } else reviewList.textContent = reviews ? 'Отзывы доступны в карточках фильмов.' : 'Вы пока не оставили отзывов.';
   const shelves = [
     { key: 'watched', ids: lists.watched.slice(0, 5), empty: 'Здесь появятся фильмы, которые вы отметите как просмотренные.' },
     { key: 'later', ids: lists.watchlater.slice(0, 5), empty: 'Сохраните фильм на потом, и он появится здесь.' },
