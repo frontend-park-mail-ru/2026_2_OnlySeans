@@ -290,20 +290,13 @@
   margin-inline: var(--map-gutter);
 }
 
-.film-locations--catalog .maplibregl-ctrl-top-right {
+.film-locations--catalog .film-locations__navigation {
   top: 50%;
-  right: 6px;
+  right: 16px;
   transform: translateY(-50%);
 }
 
-.film-locations--catalog .maplibregl-ctrl-group {
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: var(--bg-card);
-  box-shadow: none;
-}
-
-.film-locations--catalog .maplibregl-ctrl-group button {
+.film-locations--catalog .film-locations__navigation button {
   width: 34px;
   height: 34px;
 }
@@ -577,17 +570,13 @@
     border-radius: var(--radius-md);
   }
 
-  .film-locations--catalog .maplibregl-ctrl-top-right {
+  .film-locations--catalog .film-locations__navigation {
     top: 62px;
     right: 12px;
     transform: none;
   }
 
-  .film-locations--catalog .maplibregl-ctrl-top-right .maplibregl-ctrl {
-    margin: 0;
-  }
-
-  .film-locations--catalog .maplibregl-ctrl-group button {
+  .film-locations--catalog .film-locations__navigation button {
     width: 42px;
     height: 44px;
   }
