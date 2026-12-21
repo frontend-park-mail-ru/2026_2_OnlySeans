@@ -19,7 +19,13 @@
     {{/each}}</nav>
     <div class="releases__pickers">
       <label><span class="visually-hidden">Месяц и год</span><input aria-label="Месяц и год" type="month" value="{{month}}" min="1000-01" max="9998-12" data-month /></label>
-      <select aria-label="Регион премьеры" data-region><option value="russia">В России</option><option value="world" {{#if world}}selected{{/if}}>В мире</option></select>
+      <div class="releases__region">
+        <select aria-label="Регион премьеры" data-region>
+          <option value="russia">В России</option>
+          <option value="world" {{#if world}}selected{{/if}}>В мире</option>
+        </select>
+        {{icon "chevron-down"}}
+      </div>
       {{#if member}}
         <button type="button" class="button button--secondary release-pill" data-reminders>Мои напоминания</button>
       {{/if}}

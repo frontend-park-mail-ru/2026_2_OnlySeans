@@ -28,8 +28,7 @@
 
 .sidebar__brand {
   display: flex;
-  justify-content: center;
-  padding: 8px 0 16px;
+  padding: 8px 0 16px 2px;
 }
 
 [data-sidebar-collapsed='true'] .sidebar__brand .logo__word {

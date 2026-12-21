@@ -1,0 +1,52 @@
+{{#each messages}}
+  {{#if dayLabel}}<span data-day="{{index}}" class="discussions__day">{{dayLabel}}</span>{{/if}}
+  <div class="discussions__row" data-row="{{index}}">
+    <article class="discussions__message" data-index="{{index}}" tabindex="0" aria-haspopup="dialog" data-own="{{own}}">
+      <span class="discussions__avatar" aria-hidden="true">
+        {{initials author}}
+        {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
+      </span>
+      {{#if @root.member}}
+        <button type="button" class="discussions__author" data-quote="{{index}}"
+          title="Цитировать сообщение" aria-label="Цитировать сообщение от {{author}}">{{author}}</button>
+      {{else}}
+        <span class="discussions__author">{{author}}</span>
+      {{/if}}
+      <div class="discussions__bubble">
+        {{#if quote}}
+          <blockquote><strong>{{quote.author}}</strong><span>{{#if quote.text}}{{quote.text}}{{else}}Вложение{{/if}}</span></blockquote>
+        {{/if}}
+        {{#if mediaId}}<div class="discussions__media" data-media="{{mediaId}}"></div>{{/if}}
+        {{#if text}}<p>{{text}}</p>{{/if}}
+        <div class="discussions__meta">
+          <time>{{time}}</time>
+          {{#if selected.length}}
+            <div class="discussions__reactions">
+              {{#each selected}}
+                <button data-reaction="{{emoji}}" aria-pressed="{{active}}" aria-label="{{emoji}} · {{count}}"
+                  {{#unless @root.member}}disabled{{/unless}}>
+                  <span>{{emoji}}</span>
+                  {{#each people}}
+                    <span class="discussions__reactor" title="{{name}}">
+                      {{initials name}}
+                      {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
+                    </span>
+                  {{/each}}
+                  {{#if more}}<span>+{{more}}</span>{{/if}}
+                </button>
+              {{/each}}
+            </div>
+          {{/if}}
+          {{#if edited}}<small>изменено</small>{{/if}}
+        </div>
+      </div>
+      {{#if @root.member}}
+        <div class="discussions__picker" role="group" aria-label="Реакции">
+          {{#each reactions}}
+            <button data-reaction="{{emoji}}" aria-pressed="{{active}}">{{emoji}}</button>
+          {{/each}}
+        </div>
+      {{/if}}
+    </article>
+  </div>
+{{/each}}

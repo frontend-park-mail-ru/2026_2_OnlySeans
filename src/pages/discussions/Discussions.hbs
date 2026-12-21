@@ -1,0 +1,148 @@
+<section class="discussions{{#unless film}} discussions--page{{/unless}}" aria-label="Обсуждения">
+  {{#*inline "createDiscussion"}}
+    {{#if member}}
+      <button class="button button--compact button--primary" data-create>Создать обсуждение</button>
+    {{else}}
+      <a class="button button--compact" href="{{loginHref}}" data-link>Войти для создания темы</a>
+    {{/if}}
+  {{/inline}}
+  {{#*inline "emojis"}}
+    <div class="discussions__emoji">
+      <button type="button" class="discussions__attach" data-smile aria-label="Смайлики" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M9 10v.5m6-.5v.5M8 14a5 5 0 0 0 8 0"/>
+        </svg>
+      </button>
+      <div class="discussions__emojis" role="group" aria-label="Выберите смайлик" hidden>
+        {{#each emojis}}<button type="button" data-emoji="{{this}}">{{this}}</button>{{/each}}
+      </div>
+    </div>
+  {{/inline}}
+  {{#*inline "attachments"}}
+    <div class="discussions__media" data-preview></div>
+    <input type="file" accept="{{photoTypes}}" multiple hidden data-files />
+    <button class="discussions__attach" type="button" data-attach title="Прикрепить фото" aria-label="Прикрепить фото">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/>
+      </svg>{{#if creating}}Прикрепить фото{{/if}}
+    </button>
+  {{/inline}}
+  <header class="discussions__header">
+    <div data-slot="heading"></div>
+    {{#unless creating}}<button class="button button--compact button--secondary" data-refresh>Обновить</button>{{/unless}}
+    {{#if (or creating chat)}}
+      <button class="button button--compact button--secondary" data-back>{{icon "arrow-left"}} К темам</button>
+    {{else}}
+      <div class="discussions__bar">
+        <strong>{{threads.length}} {{plural threads.length "тема" "темы" "тем"}}</strong>
+        {{#if threads.length}}
+          {{> createDiscussion}}
+        {{/if}}
+        <select aria-label="Сортировка обсуждений">
+          <option value="popular">Сначала популярные</option>
+          <option value="new" {{#if newest}}selected{{/if}}>Сначала новые</option>
+        </select>
+      </div>
+    {{/if}}
+  </header>
+  {{#if loading}}
+    <p>Загружаем обсуждения…</p>
+  {{else if creating}}
+    <form class="discussions__panel" data-new>
+      {{#if film}}
+        <strong>{{film.title}}</strong>
+      {{else}}
+        <label>Фильм или сериал
+          <input type="search" data-search placeholder="Введите название" autocomplete="off" maxlength="200" required />
+        </label>
+        <div data-results aria-live="polite"></div>
+      {{/if}}
+      <label>Тема обсуждения
+        <input name="topic" placeholder="Как вы поняли финал?" maxlength="120" required />
+      </label>
+      <label>Первое сообщение
+        <textarea name="message" rows="3" maxlength="2000"></textarea>
+      </label>
+      <div class="discussions__tools">{{> attachments}}{{> emojis}}</div>
+      <button class="button button--compact button--primary">Создать чат</button>
+    </form>
+  {{else if chat}}
+    <div class="discussions__panel discussions__chat">
+      <div class="discussions__bar">
+        <div>
+          <a data-link href="/film/{{chat.film.id}}">{{chat.film.title}}</a>
+          <h3>{{chat.topic}}</h3>
+        </div>
+        <button class="button button--compact button--secondary" {{#unless member}}disabled{{/unless}} data-like="{{chat.id}}" aria-label="Нравится, рейтинг {{chat.rating}}" aria-pressed="{{chat.liked}}">{{icon "heart"}} {{chat.rating}}</button>
+      </div>
+      <div class="discussions__log" role="log" aria-label="Сообщения" tabindex="0">
+      </div>
+      {{#if member}}
+        <form class="discussions__reply" data-reply>
+          <div data-citation hidden>
+            <svg class="discussions__reply-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 4 2 11l8 7v-4c6 0 9 2 12 6-1-8-5-11-12-12Z"/>
+            </svg>
+            <blockquote aria-live="polite">
+              <strong></strong><span></span>
+            </blockquote>
+            <button type="button" data-quote="" aria-label="Убрать цитату">{{icon "close"}}</button>
+          </div>
+          {{> attachments}}
+          <textarea name="message" rows="1" aria-label="Сообщение" placeholder="Сообщение" maxlength="2000"></textarea>
+          {{> emojis}}
+          <button class="button button--compact button--primary" aria-label="Отправить">{{icon "arrow-right"}}</button>
+        </form>
+      {{else}}
+        <p class="discussions__login"><a href="{{loginHref}}" data-link>Войдите</a>, чтобы написать сообщение.</p>
+      {{/if}}
+      <dialog class="discussions__actions" data-actions aria-label="Действия с сообщением">
+        <button type="button" data-action="reply">Ответить</button>
+        <button type="button" data-action="copy">Копировать</button>
+        <button type="button" data-action="edit">Изменить</button>
+        <button type="button" data-action="delete">Удалить</button>
+      </dialog>
+      <dialog class="discussions__editor" data-editor aria-label="Изменить сообщение">
+        <form data-edit>
+          <label>Изменить сообщение
+            <textarea name="message" rows="4" maxlength="2000"></textarea>
+          </label>
+          <span data-edit-error role="status"></span>
+          <div class="discussions__bar">
+            <button type="button" class="button button--compact button--secondary" data-cancel>Отмена</button>
+            <button class="button button--compact button--primary">Сохранить</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  {{else}}
+    {{#each threads}}
+      <article class="discussions__panel discussions__thread">
+        <div>
+          {{#unless ../film}}<a href="/film/{{film.id}}" data-link>{{film.title}}{{#if film.year}} ({{film.year}}){{/if}}</a>{{/unless}}
+          <button data-open="{{id}}">{{topic}}</button>
+          <p>{{last.author}} · {{#if last.text}}{{last.text}}{{else}}Вложение{{/if}}</p>
+          <small>{{icon "chat"}} {{count}} {{plural count "сообщение" "сообщения" "сообщений"}} · {{date last.created}}</small>
+        </div>
+        <button class="button button--compact button--secondary" {{#unless ../member}}disabled{{/unless}} data-like="{{id}}" aria-label="Нравится, рейтинг {{rating}}" aria-pressed="{{liked}}">{{icon "heart"}} {{rating}}</button>
+      </article>
+    {{else}}
+      <div class="discussions__panel discussions__empty">
+        {{icon "chat"}}
+        <h3>Обсуждений пока нет</h3>
+        <span>Начните разговор о любимой сцене или неожиданном финале.</span>
+        {{> createDiscussion}}
+      </div>
+    {{/each}}
+  {{/if}}
+  {{#if (or chat creating)}}
+    <dialog class="discussions__viewer" data-viewer aria-label="Просмотр фотографий">
+      <button type="button" data-close-photo aria-label="Закрыть фото" autofocus>{{icon "close"}}</button>
+      <button type="button" data-prev-photo aria-label="Предыдущее фото">{{icon "arrow-left"}}</button>
+      <img alt="" />
+      <button type="button" data-next-photo aria-label="Следующее фото">{{icon "arrow-right"}}</button>
+      <span data-photo-count aria-live="polite"></span>
+    </dialog>
+  {{/if}}
+  <div role="alert">{{error}}</div>
+</section>

@@ -1,6 +1,7 @@
-import { shortDashes } from '../../core/format.js';
+import { countLabel, relativeDate, shortDashes } from '../../core/format.js';
 import type { Profile, ProfileFilm } from '../../api/profile.js';
 import { assetUrl } from '../../api/http.js';
+import { myThreads } from '../../services/discussions.js';
 import { ensureLibrary } from '../../services/library.js';
 import { filmsByIds } from '../../services/catalog.js';
 import { getProfileSection } from '../../api/profile-privacy.js';
@@ -103,5 +104,44 @@ export async function renderProfileLibrary(page: HTMLElement, profile: Profile, 
       ...film, genres: film.genres.join(' · '), age_limit: film.ageLimit, average: 0,
     })));
     if (!list.childElementCount) list.append(node('p', 'profile-page__shelf-empty', empty));
+  }
+}
+
+const DISCUSSIONS_PER_PAGE = 5;
+
+export async function renderProfileDiscussions(page: HTMLElement, requestedPage: number) {
+  const total = page.querySelector('[data-profile-discussion-total]');
+  const list = page.querySelector('[data-profile-discussions-list]');
+  const pagination = page.querySelector<HTMLElement>('.profile-page__discussion-pages');
+  try {
+    const threads = await myThreads();
+    const pages = Math.ceil(threads.length / DISCUSSIONS_PER_PAGE);
+    const current = Math.max(1, Math.min(requestedPage, pages));
+    const start = (current - 1) * DISCUSSIONS_PER_PAGE;
+    const visible = threads.slice(start, start + DISCUSSIONS_PER_PAGE);
+    pagination.hidden = pages <= 1;
+    pagination.querySelector('[data-discussion-position]').textContent = current + ' из ' + pages;
+    pagination.querySelector<HTMLButtonElement>('[data-discussion-step="-1"]').disabled = current === 1;
+    pagination.querySelector<HTMLButtonElement>('[data-discussion-step="1"]').disabled = current >= pages;
+    total.textContent = String(threads.length);
+    list.replaceChildren(...visible.map(thread => {
+      const link = node('a', 'profile-page__discussion');
+      link.href = '/discussions?thread=' + encodeURIComponent(thread.id);
+      link.dataset.link = '';
+      const count = countLabel(thread.count, ['сообщение', 'сообщения', 'сообщений']);
+      link.append(
+        node('span', '', thread.film.title),
+        node('strong', '', thread.topic),
+        node('small', '', count + ' · ' + relativeDate(thread.last.created)),
+      );
+      return link;
+    }));
+    if (!threads.length) list.textContent = 'Здесь появятся обсуждения, в которых вы написали сообщение или поставили лайк теме.';
+    return current;
+  } catch {
+    pagination.hidden = true;
+    total.textContent = '–';
+    list.textContent = 'Не удалось загрузить обсуждения.';
+    return 1;
   }
 }

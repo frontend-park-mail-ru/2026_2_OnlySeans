@@ -46,7 +46,7 @@ function proxy(req, res, pathname, search) {
   req.pipe(upstream);
 }
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   let url;
   let pathname;
   try {
@@ -86,3 +86,26 @@ createServer(async (req, res) => {
   if (req.method === 'HEAD') res.end();
   else createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`Frame: http://localhost:${port}`));
+
+server.on('upgrade', (req, socket, head) => {
+  if (req.url !== '/api/discussions/ws') return socket.destroy();
+  const upstream = proxyRequest(backend, { path: '/discussions/ws', headers: req.headers });
+  upstream.on('error', () => socket.destroy());
+  upstream.on('response', response => {
+    response.resume();
+    socket.destroy();
+  });
+  upstream.on('upgrade', (response, peer, data) => {
+    socket.on('error', () => peer.destroy());
+    peer.on('error', () => socket.destroy());
+    socket.on('close', () => peer.destroy());
+    peer.on('close', () => socket.destroy());
+    socket.write('HTTP/1.1 101 Switching Protocols\r\n');
+    for (const [key, value] of Object.entries(response.headers)) socket.write(key + ': ' + value + '\r\n');
+    socket.write('\r\n');
+    if (head.length) peer.write(head);
+    if (data.length) socket.write(data);
+    socket.pipe(peer).pipe(socket);
+  });
+  upstream.end();
+});

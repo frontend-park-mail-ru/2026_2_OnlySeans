@@ -79,7 +79,7 @@
 
 .film-about__switcher {
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   justify-self: start;
   gap: 4px;
   max-width: 100%;
@@ -119,4 +119,21 @@
 
 .film-about__switch[aria-selected='true'] svg {
   color: inherit;
+}
+
+@media (width <= 600px) {
+  .film-about__switcher {
+    width: 100%;
+    grid-template-columns: 1fr 1.3fr 1.25fr;
+    gap: 2px;
+  }
+
+  .film-about__switch {
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: clamp(12px, 3.4vw, 15px);
+    line-height: 1.2;
+  }
+
+  .film-about__switch svg { display: none; }
 }

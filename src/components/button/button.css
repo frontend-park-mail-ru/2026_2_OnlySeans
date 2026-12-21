@@ -50,3 +50,22 @@
   filter: brightness(1.2);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
+
+.button.release-pill,
+.button.button--compact {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+html[data-reduce-motion='true'] .button--compact:hover { transform: none; }
+
+@media (--reduced-motion) {
+  .button--compact:hover { transform: none; }
+}
