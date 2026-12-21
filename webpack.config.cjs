@@ -28,6 +28,18 @@ module.exports = (_, argv) => {
         new MinimizerPlugin({
           test: /\.css$/i,
           minify: MinimizerPlugin.cssnanoMinify
+        }),
+        new MinimizerPlugin({
+          test: /\.(jpe?g|png)$/i,
+          minify: {
+            implementation: MinimizerPlugin.sharpMinify,
+            options: {
+              encodeOptions: {
+                jpeg: { quality: 82, mozjpeg: true },
+                png: { compressionLevel: 9, palette: true, quality: 90 }
+              }
+            }
+          }
         })
       ],
       splitChunks: {
