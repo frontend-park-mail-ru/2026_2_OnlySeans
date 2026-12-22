@@ -27,6 +27,17 @@ const calendar = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' }
 
 type Chat = Awaited<ReturnType<typeof listMessages>>;
 
+// Count joined emoji (families, skin tones, flags) as one symbol.
+const emojiSequence = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)/gu;
+
+function emojiSize(text: string) {
+  if (!text) return;
+  const symbols = text.replace(/\s+/g, '');
+  const matches = symbols.match(emojiSequence);
+  if (!matches || matches.join('') !== symbols) return;
+  return matches.length === 1 ? 'single' : matches.length <= 3 ? 'few' : 'many';
+}
+
 function presentMessages({ messages, reactors, reactions: options }: Chat, changed?: Set<string>) {
   const user = store.get('user');
   const userId = user?.id;
@@ -63,6 +74,8 @@ function presentMessages({ messages, reactors, reactions: options }: Chat, chang
     const own = userId != null && message.userId === String(userId);
     return {
       ...message, index: message.id, dayLabel, time: clock.format(date), own,
+      emojiSize: message.mediaId ? undefined : emojiSize(message.text),
+      profileHref: own ? '/profile' : Number(message.userId) > 0 ? '/users/' + message.userId : undefined,
       avatar: own ? store.get('avatarUrl') : message.avatar || reactors[message.userId]?.avatar,
       quote: byId.get(message.quoteId) ?? message.quote, reactions,
       selected: reactions.filter(reaction => reaction.count > 0),
@@ -322,6 +335,9 @@ export class Discussions extends Component {
     if (log && this.#scrollOnLoad) {
       const frame = requestAnimationFrame(() => {
         log.scrollTop = this.#initial.scroll ?? log.scrollHeight;
+        if (document.activeElement === document.body) {
+          this.find('[data-reply] textarea')?.focus({ preventScroll: true });
+        }
         this.#initial = {};
         this.#scrollOnLoad = false;
       });
@@ -409,7 +425,7 @@ export class Discussions extends Component {
       if (topic) topic.value = saved.topic ?? '';
       const field = saved.field === 'topic' && topic ? topic : input;
       field.setSelectionRange(saved.start ?? field.value.length, saved.end ?? field.value.length);
-      if (saved.field && (this.#scrollOnLoad || this.#creating)) {
+      if (saved.field && this.#creating) {
         const frame = requestAnimationFrame(() => {
           if (document.activeElement === document.body) field.focus({ preventScroll: true });
         });
@@ -588,6 +604,7 @@ export class Discussions extends Component {
       menu.style.top = Math.max(12, Math.min(y, innerHeight - menu.offsetHeight - 12)) + 'px';
     };
     this.delegate('contextmenu', '[data-index]', (event, row) => {
+      if (event.target instanceof Element && event.target.closest('a')) return;
       event.preventDefault();
       const { clientX, clientY } = event as MouseEvent;
       show(row, clientX, clientY);
@@ -829,9 +846,7 @@ export class Discussions extends Component {
     this.#loading = true;
     this.#scrollOnLoad = true;
     this.update();
-    this.#ready = this.#load(this.#threads.some(thread => thread.id === id)).then(() => {
-      if (this.element && this.#activeId === id) this.find('[data-reply] textarea')?.focus();
-    });
+    this.#ready = this.#load(this.#threads.some(thread => thread.id === id));
   }
 
   #refresh() {

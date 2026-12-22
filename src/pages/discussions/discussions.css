@@ -71,8 +71,8 @@
 .discussions h3 { font-size: var(--text-title); }
 .discussions small { font-size: var(--text-meta); }
 .discussions small, .discussions__empty span { color: var(--text-muted); }
-.discussions a:not(.button) { color: var(--euphoria-amber); text-decoration: none; }
-.discussions a:not(.button):hover { text-decoration: underline; }
+.discussions a:not(.button, .discussions__avatar) { color: var(--euphoria-amber); text-decoration: none; }
+.discussions a:not(.button, .discussions__avatar):hover { text-decoration: underline; }
 .discussions [role='alert'] { color: var(--color-danger); }
 .discussions :is([role='alert'], [data-results]):empty { display: none; }
 
@@ -231,6 +231,12 @@
   font-weight: 800;
 }
 
+.discussions__avatar[href] { text-decoration: none; }
+.discussions__avatar[href]:is(:hover, :focus-visible) {
+  outline: 2px solid var(--euphoria-amber);
+  outline-offset: 2px;
+}
+
 .discussions__author, .discussions__bubble { grid-column: 2; }
 .discussions__author, .discussions__reply [data-quote] {
   justify-self: start;
@@ -307,6 +313,32 @@ button.discussions__author:hover, .discussions__reply [data-quote]:hover { color
 .discussions__message[data-own='true'] .discussions__bubble {
   border-radius: 18px 5px 18px 18px;
   background: color-mix(in srgb, var(--euphoria-amber) 12%, transparent);
+}
+
+.discussions__message .discussions__bubble[data-emoji-size] {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.discussions__message[data-own='true'] [data-emoji-size] { justify-self: end; text-align: right; }
+.discussions__bubble[data-emoji-size] p {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.discussions__bubble[data-emoji-size='few'] p { font-size: clamp(40px, 11vw, 56px); }
+.discussions__bubble[data-emoji-size='single'] p { font-size: clamp(76px, 20vw, 112px); }
+.discussions__bubble[data-emoji-size] .discussions__meta { margin-top: 0; }
+.discussions__bubble[data-emoji-size] time {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-main);
 }
 
 .discussions__login { padding: 18px var(--chat-inset); background: var(--bg-dark); }
