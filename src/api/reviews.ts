@@ -14,6 +14,7 @@ const review = (id: number) => `/reviews/${encodeURIComponent(id)}`;
 interface ReviewResponse {
   id: number;
   author_id: number;
+  author_is_private?: boolean;
   author_username?: string;
   author_score?: number;
   title: string;
@@ -135,7 +136,7 @@ export async function getReviewsPage(filmId: number, offset = 0, options: Reques
   });
   const nextOffset = offset + PAGE;
   return {
-    reviews: data.reviews.map(toReview),
+    reviews: data.reviews.map(item => toReview(item.author_is_private ? { ...item, author_id: 0 } : item)),
     nextOffset,
     hasMore: nextOffset < data.total,
   };

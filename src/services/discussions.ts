@@ -1,5 +1,5 @@
 import { encodePhoto, photoError } from './discussion-media.js';
-import { assetUrl, request } from '../api/http.js';
+import { request } from '../api/http.js';
 import { store } from '../core/store.js';
 
 export interface DiscussionFilm {
@@ -28,7 +28,6 @@ function reactionOptions() {
 
 export interface Message {
   edited?: boolean;
-  avatar?: string;
   mediaId?: string;
   id: string;
   quoteId?: string;
@@ -42,7 +41,6 @@ export interface Message {
 
 export interface Reactor {
   name: string;
-  avatar: string;
 }
 
 export interface Thread {
@@ -80,7 +78,7 @@ export async function myThreads() {
     .sort((a, b) => b.last.created - a.last.created);
 }
 
-type Vote = { userId: string; name: string; avatar?: string; emoji: string };
+type Vote = { userId: string; name: string; emoji: string };
 export type WireMessage = Message & { votes?: Vote[] };
 const historySize = 20;
 
@@ -97,11 +95,10 @@ export function normalizeMessages(messages: WireMessage[]) {
   for (const message of messages) {
     if (message.quote) message.quote.author ??= deletedAuthor;
     message.author ??= deletedAuthor;
-    message.avatar = assetUrl(message.avatar);
     message.reactions = {};
     for (const vote of message.votes ?? []) {
       (message.reactions[vote.emoji] ??= []).push(vote.userId);
-      reactors[vote.userId] = { name: vote.name, avatar: assetUrl(vote.avatar) };
+      reactors[vote.userId] = { name: vote.name };
     }
   }
   return { messages, reactors };
