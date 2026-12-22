@@ -1,4 +1,4 @@
-import { discussionDraft, discussionView, rememberDiscussion } from '../../services/film-discussion-state.js';
+import { type DiscussionScope, discussionDraft, discussionView, rememberDiscussion } from '../../services/film-discussion-state.js';
 import { DiscussionSocket } from '../../services/discussion-socket.js';
 import '../../components/button/button.css';
 import './discussions.css';
@@ -74,8 +74,8 @@ export class Discussions extends Component {
   static template = template;
 
   #newest = false;
-  #filmId: number = this.props.film?.id;
-  #initial = discussionView(this.#filmId);
+  #scope: DiscussionScope = this.props.film?.id ?? 'all';
+  #initial = discussionView(this.#scope);
   #creating = Boolean(this.#initial.creating && store.get('user'));
   #activeId: string = this.props.threadId || this.#initial.thread || '';
   #scrollOnLoad = Boolean(this.#activeId);
@@ -84,7 +84,7 @@ export class Discussions extends Component {
   #files: File[] = [];
   #picker?: HTMLInputElement;
   #refreshAfterPhoto = false;
-  #quoteId = discussionDraft(this.#filmId, this.#activeId)?.read()?.quoteId;
+  #quoteId = discussionDraft(this.#scope, this.#activeId)?.read()?.quoteId;
   #threads: Thread[] = [];
   #chat: Chat;
   #media = new Map<HTMLElement, () => void>();
@@ -250,7 +250,7 @@ export class Discussions extends Component {
         this.#initial = {};
         this.#activeId = '';
         this.#socket?.close();
-        rememberDiscussion(this.#filmId, { thread: '', scroll: undefined });
+        rememberDiscussion(this.#scope, { thread: '', scroll: undefined });
       }
       if (!chat?.messages.some(m => m.id === this.#quoteId)) this.#quoteId = undefined;
       this.#loading = false;
@@ -310,7 +310,7 @@ export class Discussions extends Component {
     if (viewer) this.#setupViewer(viewer);
     if (this.find('[data-files]')) this.#setupFiles();
     const log = this.find('[role="log"]');
-    if (this.#filmId && user) this.#setupDraft(log);
+    if (user) this.#setupDraft(log);
     if (log) {
       this.#setupHistory(log);
       this.#setupActions();
@@ -334,7 +334,7 @@ export class Discussions extends Component {
     });
     this.delegate('click', '[data-create]', () => {
       this.#creating = true;
-      rememberDiscussion(this.#filmId, { creating: true, thread: '', scroll: undefined });
+      rememberDiscussion(this.#scope, { creating: true, thread: '', scroll: undefined });
       this.#selected = this.props.film;
       this.update();
       this.find('input:not([type=file])').focus();
@@ -344,7 +344,7 @@ export class Discussions extends Component {
       this.#creating = false;
       this.#activeId = '';
       this.#socket?.close();
-      rememberDiscussion(this.#filmId, { creating: false, thread: '', scroll: undefined });
+      rememberDiscussion(this.#scope, { creating: false, thread: '', scroll: undefined });
       this.#version++;
       this.#loading = false;
       this.#picker = undefined;
@@ -401,7 +401,8 @@ export class Discussions extends Component {
     const input = this.find<HTMLTextAreaElement>('[data-reply] textarea, [data-new] textarea');
     if (!input) return;
     const topic = this.find<HTMLInputElement>('[data-new] [name="topic"]');
-    const storage = discussionDraft(this.#filmId, this.#activeId);
+    const storage = discussionDraft(this.#scope, this.#activeId);
+    if (!storage) return;
     const saved = storage.read();
     if (saved) {
       input.value = saved.text;
@@ -428,7 +429,7 @@ export class Discussions extends Component {
     const leave = () => {
       if (this.element.closest('[hidden]')) return;
       save();
-      if (log) rememberDiscussion(this.#filmId, { scroll: log.scrollTop });
+      if (log) rememberDiscussion(this.#scope, { scroll: log.scrollTop });
     };
     window.addEventListener('pagehide', leave);
     this.watch(() => window.removeEventListener('pagehide', leave));
@@ -519,7 +520,7 @@ export class Discussions extends Component {
 
   #quote(index?: string) {
     this.#quoteId = index;
-    const storage = discussionDraft(this.#filmId, this.#activeId);
+    const storage = discussionDraft(this.#scope, this.#activeId);
     storage?.save({ text: '', ...storage.read(), quoteId: index });
     this.#showQuote();
     this.find('textarea').focus();
@@ -769,7 +770,7 @@ export class Discussions extends Component {
     if (this.find('[data-preview] [data-invalid]')) return this.#error('Уберите фотографии, которые не удалось открыть.');
 
     void this.#save(async () => {
-      const draft = discussionDraft(this.#filmId, this.#activeId);
+      const draft = discussionDraft(this.#scope, this.#activeId);
       const submitted = draft?.read();
       if (this.#creating) {
         const id = await createThread(this.#selected, topic, message, this.#files);
@@ -821,10 +822,10 @@ export class Discussions extends Component {
     this.#creating = false;
     this.#activeId = id;
     this.#connect();
-    rememberDiscussion(this.#filmId, { creating: false, thread: id, scroll: undefined });
+    rememberDiscussion(this.#scope, { creating: false, thread: id, scroll: undefined });
     this.#picker = undefined;
     this.#files = [];
-    this.#quoteId = discussionDraft(this.#filmId, id)?.read()?.quoteId;
+    this.#quoteId = discussionDraft(this.#scope, id)?.read()?.quoteId;
     this.#loading = true;
     this.#scrollOnLoad = true;
     this.update();
