@@ -42,13 +42,10 @@ function presentMessages({ messages, reactors, reactions: options }: Chat, chang
   const user = store.get('user');
   const userId = user?.id;
   const authors = new Map(messages.map(message => [message.userId, message.author]));
-  function profile(id: string): Reactor {
-    const saved = reactors[id];
-    if (user && String(user.id) === id) {
-      return { name: user.username, avatar: store.get('avatarUrl') || saved?.avatar };
-    }
-    return saved ?? { name: authors.get(id) || '?', avatar: '' };
-  }
+  const profile = (id: string): Reactor => reactors[id] ?? {
+    name: authors.get(id) || '?',
+    avatar: messages.find(message => message.userId === id)?.avatar,
+  };
   const currentYear = new Date().getFullYear();
   let previousDay = '';
   const byId = new Map(messages.map(m => [m.id, m]));
@@ -76,7 +73,7 @@ function presentMessages({ messages, reactors, reactions: options }: Chat, chang
       ...message, index: message.id, dayLabel, time: clock.format(date), own,
       emojiSize: message.mediaId ? undefined : emojiSize(message.text),
       profileHref: own ? '/profile' : Number(message.userId) > 0 ? '/users/' + message.userId : undefined,
-      avatar: own ? store.get('avatarUrl') : message.avatar || reactors[message.userId]?.avatar,
+      avatar: own ? store.get('avatarUrl') : message.avatar,
       quote: byId.get(message.quoteId) ?? message.quote, reactions,
       selected: reactions.filter(reaction => reaction.count > 0),
     };

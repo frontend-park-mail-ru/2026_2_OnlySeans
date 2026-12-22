@@ -42,7 +42,7 @@ export interface Message {
 
 export interface Reactor {
   name: string;
-  avatar: string;
+  avatar?: string;
 }
 
 export interface Thread {
