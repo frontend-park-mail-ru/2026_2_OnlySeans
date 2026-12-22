@@ -152,7 +152,7 @@ export class Discussions extends Component {
       this.#patch(changed);
       this.#showQuote();
     }).catch(() => {
-      if (this.element && version === this.#version) this.#error('Не удалось получить сообщение. Нажмите «Обновить».');
+      if (this.element && version === this.#version) this.#error('Не удалось получить сообщение. Попробуйте перезагрузить страницу.');
     });
     return this.#events;
   }
@@ -259,7 +259,7 @@ export class Discussions extends Component {
       if (!this.element || version !== this.#version) return;
       this.#loading = false;
       this.#refresh();
-      this.#error('Не удалось загрузить обсуждения. Нажмите «Обновить».');
+      this.#error('Не удалось загрузить обсуждения. Попробуйте перезагрузить страницу.');
     }
   }
 
@@ -292,7 +292,6 @@ export class Discussions extends Component {
     const reload = () => {
       if (!this.#creating && !this.#saving && !this.#loading && !this.find('dialog[open]')) this.#ready = this.#load();
     };
-    this.delegate('click', '[data-refresh]', reload);
     this.on('focus', () => { if (!this.#activeId && !this.#picker) reload(); }, window);
     const user = store.get('user');
     this.watch(store.watch('user', next => {
