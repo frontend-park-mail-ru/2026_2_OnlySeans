@@ -4,6 +4,9 @@ import './review-card.css';
 import templateSource from './ReviewCard.hbs';
 import { Component } from '../../../../core/component.js';
 import { loadAssets } from '../../../../core/assets.js';
+import { assetUrl } from '../../../../api/http.js';
+import { getProfileAvatar, getProfileIdentity } from '../../../../api/profile-privacy.js';
+import { store } from '../../../../core/store.js';
 
 const template = await loadAssets({ template: templateSource });
 
@@ -14,6 +17,7 @@ export class ReviewCard extends Component {
   #revealing = false;
   #expanded = false;
   #animating = false;
+  #avatarUrl = '';
 
   context() {
     const { review } = this.props;
@@ -21,12 +25,13 @@ export class ReviewCard extends Component {
       review: { ...review, title: shortDashes(review.title), text: shortDashes(review.text) },
       expanded: this.#expanded,
       own: this.props.own,
-      avatarUrl: this.props.avatarUrl,
+      avatarUrl: this.props.avatarUrl || this.#avatarUrl,
       hidden: review.spoiler && !this.props.own && !this.#revealed,
     };
   }
 
   onRender() {
+    void this.#loadAvatar();
     const avatar = this.find<HTMLImageElement>('[data-author-avatar]');
     if (avatar) this.on('error', () => {
       avatar.remove();
@@ -40,6 +45,21 @@ export class ReviewCard extends Component {
     });
     this.watch(() => cancelAnimationFrame(frame));
     this.delegate('click', '[data-reveal]', () => this.#revealSpoiler());
+  }
+
+  async #loadAvatar() {
+    if (this.props.avatarUrl || this.#avatarUrl) return;
+    const authorId = this.props.review?.author?.id;
+    if (!authorId) return;
+    const ownAvatar = store.get('user')?.id === authorId ? store.get('avatarUrl') : '';
+    if (ownAvatar) { this.#avatarUrl = ownAvatar; this.update(); return; }
+    try {
+      const identity = await getProfileIdentity(authorId, new AbortController().signal);
+      if (identity.is_private || !identity.avatar_filename) return;
+      const data = await getProfileAvatar(identity.avatar_filename, new AbortController().signal);
+      this.#avatarUrl = assetUrl(data.url);
+      if (this.element) this.update();
+    } catch { /* initials remain a safe fallback when avatar loading fails */ }
   }
 
   #revealSpoiler() {

@@ -5,6 +5,7 @@
       <a class="discussions__avatar"
         {{#if profileHref}}href="{{profileHref}}" data-link aria-label="Профиль пользователя {{author}}"{{else}}aria-hidden="true"{{/if}}>
         {{initials author}}
+        {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
       </a>
       {{#if @root.member}}
         <button type="button" class="discussions__author" data-quote="{{index}}"
@@ -29,6 +30,7 @@
                   {{#each people}}
                     <span class="discussions__reactor" title="{{name}}">
                       {{initials name}}
+                      {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
                     </span>
                   {{/each}}
                   {{#if more}}<span>+{{more}}</span>{{/if}}
