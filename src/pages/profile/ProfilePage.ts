@@ -57,10 +57,14 @@ export class ProfilePage extends Component {
     const sectionTitle = selected === 'ratings' ? 'Мои оценки' : selected === 'reviews' ? 'Мои отзывы' : '';
     const sectionContainer = this.find('[data-profile-section]');
     sectionContainer.hidden = !sectionTitle;
-    this.find('.profile-page__danger').hidden = Boolean(sectionTitle);
-    page.querySelectorAll<HTMLElement>('.profile-page__section').forEach(section => { section.hidden = Boolean(sectionTitle); });
+    const discussionsOnly = selected === 'discussions';
+    if (discussionsOnly) document.title = 'Мои обсуждения | Frame';
+    this.find('.profile-page__danger').hidden = Boolean(sectionTitle) || discussionsOnly;
+    page.querySelectorAll<HTMLElement>('.profile-page__section').forEach(section => {
+      section.hidden = Boolean(sectionTitle) || (discussionsOnly && section.id !== 'profile-discussions');
+    });
     page.querySelectorAll<HTMLAnchorElement>('.profile-stat').forEach(link => {
-      if (sectionTitle && link.search === `?tab=${selected}`) link.setAttribute('aria-current', 'page');
+      if (link.search === `?tab=${selected}`) link.setAttribute('aria-current', 'page');
     });
     const adultControl = this.find<HTMLInputElement>('[data-hide-adult-search]');
     const paintPreference = () => { adultControl.checked = readJson(StorageKey.HIDE_ADULT_SEARCH, false) === true; };

@@ -101,6 +101,9 @@ export class Router {
     rememberRouteScroll();
     const visit = ++this.#visit;
     const { route, params } = this.#match(location.pathname);
+    if (route.path === '/profile' && location.hash === '#profile-discussions' && !location.search) {
+      history.replaceState(history.state, '', '/profile?tab=discussions');
+    }
     const here = `${location.pathname}${location.search}`;
 
     if (route.redirect) {
