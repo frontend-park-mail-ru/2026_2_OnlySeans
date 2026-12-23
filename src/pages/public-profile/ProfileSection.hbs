@@ -1,5 +1,5 @@
 <section class="public-profile__section" aria-labelledby="profile-section-{{section}}">
-  <div class="public-profile__section-heading">
+  <div class="{{#if personal}}profile-page__section-heading{{else}}public-profile__section-heading{{/if}}">
     <div><h2 id="profile-section-{{section}}">{{title}}</h2><p class="public-profile__section-total" data-total></p></div>
     <a class="public-profile__view-all" href="{{fullHref}}" data-link data-view-all hidden>Все →</a>
   </div>

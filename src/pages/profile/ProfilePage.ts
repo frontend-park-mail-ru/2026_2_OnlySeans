@@ -391,7 +391,7 @@ export class ProfilePage extends Component {
       finishLoading();
       if (sectionTitle) {
         document.title = `${sectionTitle} | Frame`;
-        this.insert(sectionContainer, new ProfileSection({ section: selected, title: sectionTitle,
+        this.insert(sectionContainer, new ProfileSection({ section: selected, title: sectionTitle, personal: true,
           owner: data.user, avatarUrl: Promise.resolve(store.get('avatarUrl') || ''), preview: false,
           onTotal: (section: string, total: number) => {
             page.querySelector(`[data-profile-${section === 'reviews' ? 'review' : 'rating'}-total]`).textContent = String(total);

@@ -101,6 +101,8 @@
   gap: 12px;
   margin-bottom: 24px;
 }
+.profile-page__section-heading > div { flex: 1 1 100%; }
+[data-profile-section] .profile-page__section-heading h2 { white-space: nowrap; }
 .profile-page__section-heading :is(h1, h2) {
   display: flex;
   flex: 1 1 0;
