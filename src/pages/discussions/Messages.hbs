@@ -2,17 +2,18 @@
   {{#if dayLabel}}<span data-day="{{index}}" class="discussions__day">{{dayLabel}}</span>{{/if}}
   <div class="discussions__row" data-row="{{index}}">
     <article class="discussions__message" data-index="{{index}}" tabindex="0" aria-haspopup="dialog" data-own="{{own}}">
-      <span class="discussions__avatar" aria-hidden="true">
+      <a class="discussions__avatar"
+        {{#if profileHref}}href="{{profileHref}}" data-link aria-label="Профиль пользователя {{author}}"{{else}}aria-hidden="true"{{/if}}>
         {{initials author}}
         {{#if avatar}}<img src="{{avatar}}" alt="" />{{/if}}
-      </span>
+      </a>
       {{#if @root.member}}
         <button type="button" class="discussions__author" data-quote="{{index}}"
           title="Цитировать сообщение" aria-label="Цитировать сообщение от {{author}}">{{author}}</button>
       {{else}}
         <span class="discussions__author">{{author}}</span>
       {{/if}}
-      <div class="discussions__bubble">
+      <div class="discussions__bubble"{{#if emojiSize}} data-emoji-size="{{emojiSize}}"{{/if}}>
         {{#if quote}}
           <blockquote><strong>{{quote.author}}</strong><span>{{#if quote.text}}{{quote.text}}{{else}}Вложение{{/if}}</span></blockquote>
         {{/if}}

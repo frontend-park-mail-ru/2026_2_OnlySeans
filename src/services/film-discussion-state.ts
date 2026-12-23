@@ -1,5 +1,7 @@
 import { store } from '../core/store.js';
 
+export type DiscussionScope = number | 'all';
+
 interface View {
   open?: boolean;
   thread?: string;
@@ -7,14 +9,13 @@ interface View {
   scroll?: number;
 }
 
-export function discussionView(filmId: number): View {
+export function discussionView(filmId: DiscussionScope): View {
   const view = history.state?.filmDiscussion;
-  return filmId && view?.filmId === filmId && view.userId === store.get('user')?.id ? view : {};
+  return view?.filmId === filmId && view.userId === store.get('user')?.id ? view : {};
 }
 
 // Keep navigation in the current history entry. Text belongs only in tab storage.
-export function rememberDiscussion(filmId: number, patch: View) {
-  if (!filmId) return;
+export function rememberDiscussion(filmId: DiscussionScope, patch: View) {
   const filmDiscussion = { ...discussionView(filmId), filmId, userId: store.get('user')?.id, ...patch };
   try {
     history.replaceState({ ...history.state, filmDiscussion }, '');
@@ -30,9 +31,9 @@ interface Draft {
   end?: number;
 }
 
-export function discussionDraft(filmId: number, thread: string) {
+export function discussionDraft(filmId: DiscussionScope, thread: string) {
   const userId = store.get('user')?.id;
-  if (!filmId || !userId) return;
+  if (!userId) return;
   const key = `frame:discussion:${userId}:${filmId}:${thread || 'new'}`;
   return {
     read(): Draft | undefined {
